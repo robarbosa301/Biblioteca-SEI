@@ -221,15 +221,29 @@
   });
 
   /* ---------- puxar do cadastro e do diário ---------- */
+  // situação de cada aluno: aprovado, em recuperação (ainda sem a nota da recuperação) ou não aprovado
+  const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
+  function situacaoDe(a, bol) {
+    if (a.situacao === 'Retido') return 'reprovado';
+    const b = (((bol.find(x => x.id === a.id) || {}).anos || {})[st.ano]) || {}, ns = b.notas || {};
+    if (!Object.keys(ns).length) return 'semNota';
+    let pend = false, rep = false;
+    Object.values(ns).forEach(d => {
+      const v = ['1ª Avaliação', '2ª Avaliação', '3ª Avaliação', '4ª Avaliação'].map(k => num(d[k])).filter(x => x !== null); if (!v.length) return;
+      const media = v.reduce((s2, x) => s2 + x, 0) / v.length; if (media >= 6) return;
+      const rec = [d['Recuperação Final'], d['Recuperação']].map(num).filter(x => x !== null);
+      if (!rec.length) pend = true; else if (Math.max(...rec) < 6) rep = true;
+    });
+    return rep ? 'reprovado' : pend ? 'recuperacao' : 'aprovado';
+  }
   async function puxar(turma) {
     const D = window.seiDados; if (!D) return null; const [al, bol] = await Promise.all([D.listar('alunos'), D.listar('boletins')]);
-    const lista = al.filter(a => a.turma === turma && (a.situacao || 'Ativo') !== 'Transferido' && a.situacao !== 'Desistente').sort((a, b) => a.nome.localeCompare(b.nome)); let fora = 0, semNota = 0;
-    const ok = lista.filter(a => { const b = (((bol.find(x => x.id === a.id) || {}).anos || {})[st.ano]) || {}; const ns = b.notas || {}; if (!Object.keys(ns).length) { semNota++; return true; }
-      const rec = Object.values(ns).some(d => d['Recuperação'] !== undefined || d['Recuperação Final'] !== undefined);
-      const baixa = Object.values(ns).some(d => { const v = ['1ª Avaliação', '2ª Avaliação', '3ª Avaliação', '4ª Avaliação'].map(k => d[k]).filter(x => x !== undefined); return v.length && v.reduce((s, x) => s + x, 0) / v.length < 6; });
-      if (rec || baixa) { fora++; return false; } return true; });
-    return { nomes: ok.map(a => a.nome), fora, semNota, total: lista.length };
+    const lista = al.filter(a => a.turma === turma && (a.situacao || 'Ativo') !== 'Transferido' && a.situacao !== 'Desistente').sort((a, b) => a.nome.localeCompare(b.nome));
+    const g = { aprovado: [], semNota: [], recuperacao: [], reprovado: [] }; lista.forEach(a => g[situacaoDe(a, bol)].push(a.nome));
+    return { nomes: g.aprovado.concat(g.semNota), rec: g.recuperacao, rep: g.reprovado, sem: g.semNota, fora: g.recuperacao.length + g.reprovado.length, semNota: g.semNota.length, total: lista.length };
   }
+  const resumo = (rs) => { const rec = rs.flatMap(r => r.rec), rep = rs.flatMap(r => r.rep), sem = rs.flatMap(r => r.sem);
+    return (rec.length ? `\n\n⏳ Em recuperação (não entram até sair a nota): ${rec.length}\n• ${rec.join('\n• ')}` : '') + (rep.length ? `\n\n❌ Não aprovados (não entram): ${rep.length}\n• ${rep.join('\n• ')}` : '') + (sem.length ? `\n\n⚠️ Sem notas no diário (entraram, confira): ${sem.length}\n• ${sem.join('\n• ')}` : ''); };
 
   /* ---------- tela ---------- */
   function desenhar() {
@@ -244,7 +258,7 @@
       <label>Estilo<select name="fundo"><option value="arte" ${st.fundo === 'arte' ? 'selected' : ''}>Arte nova (como os certificados)</option><option value="festa" ${st.fundo === 'festa' ? 'selected' : ''}>Neon (fundo escuro)</option><option value="leve" ${st.fundo === 'leve' ? 'selected' : ''}>Claro (gasta menos tinta)</option></select></label></div>
       <p class="es-dica" style="margin:0">📐 <b>Folhas A4:</b> ${md.c * md.r} folha(s) por painel (${md.c} × ${md.r}), painel montado de ${Math.round(md.W / 10)} × ${Math.round(md.H / 10)} cm · <b>Impressão só:</b> arte de ${Math.round(md.Wf / 10)} × ${Math.round(md.Hf / 10)} cm${st.modo === 'turma' ? ` · ${n} painel(is)` : ''}.</p>
       <div class="es-acoes" style="margin:0"><button type="button" class="b" id="lt-padrao">↺ Voltar os textos ao padrão</button></div></form>
-      <h2 style="margin-top:16px">🎓 Turmas e nomes</h2><p class="es-dica">Um nome por linha. A quantidade pode mudar à vontade: o site recalcula o tamanho das letras.</p><div class="es-acoes"><button class="b main" id="lt-todas">↧ Puxar todas as turmas do cadastro</button><select id="lt-add" class="es-busca" style="flex:0 1 220px"><option value="">➕ Adicionar turma…</option>${TURMAS.filter(t => !st.turmas.some(x => x.turma === t)).map(t => `<option>${t}</option>`).join('')}</select></div>
+      <h2 style="margin-top:16px">🎓 Turmas e nomes</h2><p class="es-dica">Um nome por linha. A quantidade pode mudar à vontade: o site recalcula o tamanho das letras. Ao <b>puxar do cadastro</b>, entram <b>só os aprovados</b>: quem está <b>em recuperação</b> (ainda sem a nota) e quem <b>não foi aprovado</b> fica de fora, e o site mostra a lista de cada um.</p><div class="es-acoes"><button class="b main" id="lt-todas">↧ Puxar todas as turmas do cadastro</button><select id="lt-add" class="es-busca" style="flex:0 1 220px"><option value="">➕ Adicionar turma…</option>${TURMAS.filter(t => !st.turmas.some(x => x.turma === t)).map(t => `<option>${t}</option>`).join('')}</select></div>
       <div class="lt-turmas">${st.turmas.map((t, i) => `<div class="lt-turma" style="--c:${neonDe(t.turma)[1]}"><div class="es-linha"><b style="font-size:17px;flex:1">${esc(t.turma)}</b><span class="chip">${nomesDe(t).length} nome(s)</span><button class="b" data-puxa="${i}">↧ Puxar do cadastro</button><button class="b" data-tira="${i}" title="Tirar a turma">🗑️</button></div><textarea data-nomes="${i}" placeholder="Um nome por linha">${esc(t.nomes)}</textarea></div>`).join('') || '<div class="es-vazio"><b>Nenhuma turma ainda.</b>Adicione as turmas e digite (ou cole) um nome por linha — ou puxe do cadastro da Gestão Escolar.</div>'}</div>
       <div class="es-acoes" style="margin-top:14px"><button class="b" id="lt-ver">👀 Ver prévia</button><button class="b main" id="lt-pdf">🧩 PDF em folhas A4 (para montar)</button><button class="b main" id="lt-arte">🖼️ Arte inteira (uma impressão só)</button><button class="b main" id="lt-doc">⬇ Word editável (uma folha por turma)</button><button class="b" id="lt-png">📱 Imagem para postar</button></div><div id="lt-prev"></div></section>`;
     $('#lt-f').oninput = $('#lt-f').onchange = e => { const f = new FormData($('#lt-f')); const antes = st.modo + st.tam + st.ori; Object.assign(st, { titulo: f.get('titulo'), chamada: f.get('chamada'), balao: f.get('balao'), fala1: f.get('fala1'), fala2: f.get('fala2'), tags: f.get('tags'), ano: f.get('ano').trim(), sub: f.get('sub'), modo: f.get('modo'), tam: +f.get('tam'), ori: f.get('ori'), fundo: f.get('fundo') }); guardar(); if (e.type === 'change' && antes !== st.modo + st.tam + st.ori) desenhar(); };
@@ -257,10 +271,10 @@
     if (d.tira) { if (confirm('Tirar esta turma do painel?')) { st.turmas.splice(+d.tira, 1); guardar(); desenhar(); } return; }
     if (d.puxa) { const t = st.turmas[+d.puxa]; const r = await puxar(t.turma); if (!r || !r.total) return alert('Nenhum aluno do ' + t.turma + ' no cadastro deste aparelho. Cadastre na Gestão Escolar ou digite os nomes.');
       if (t.nomes.trim() && !confirm('Trocar os nomes digitados pelos do cadastro?')) return; t.nomes = r.nomes.join('\n'); guardar(); desenhar();
-      alert(`${r.nomes.length} aluno(s) no listão do ${t.turma}.` + (r.fora ? `\n${r.fora} ficaram de fora (recuperação ou média abaixo de 6 no diário).` : '') + (r.semNota ? `\n${r.semNota} sem notas no diário: confira antes de imprimir.` : '')); return; }
+      alert(`✅ ${r.nomes.length} aprovado(s) no listão do ${t.turma}.` + resumo([r])); return; }
     if (b.id === 'lt-todas') { const D = window.seiDados; const al = D ? await D.listar('alunos') : []; const ts = TURMAS.filter(t => al.some(a => a.turma === t)); if (!ts.length) return alert('Nenhum aluno cadastrado neste aparelho. Cadastre na Gestão Escolar ou adicione as turmas e digite os nomes.');
-      let fora = 0, sem = 0; for (const t of ts) { const r = await puxar(t); fora += r.fora; sem += r.semNota; const x = st.turmas.find(y => y.turma === t); if (x) x.nomes = r.nomes.join('\n'); else st.turmas.push({ turma: t, nomes: r.nomes.join('\n') }); }
-      st.turmas.sort((a, c) => TURMAS.indexOf(a.turma) - TURMAS.indexOf(c.turma)); guardar(); desenhar(); alert(`${ts.length} turma(s) puxada(s).` + (fora ? `\n${fora} aluno(s) ficaram de fora (recuperação ou média abaixo de 6).` : '') + (sem ? `\n${sem} aluno(s) sem notas no diário: confira os nomes.` : '')); return; }
+      const rs = []; for (const t of ts) { const r = await puxar(t); rs.push(r); const x = st.turmas.find(y => y.turma === t); if (x) x.nomes = r.nomes.join('\n'); else st.turmas.push({ turma: t, nomes: r.nomes.join('\n') }); }
+      st.turmas.sort((a, c) => TURMAS.indexOf(a.turma) - TURMAS.indexOf(c.turma)); guardar(); desenhar(); alert(`✅ ${ts.length} turma(s) puxada(s): ${rs.reduce((a, r) => a + r.nomes.length, 0)} aprovado(s) no listão.` + resumo(rs)); return; }
     if (b.id === 'lt-ver') { const ps = paineis(); if (!ps.length) return alert('Coloque pelo menos uma turma com nomes.'); b.disabled = true; b.textContent = '⏳ Montando…';
       try { const md = medidas(); const { canvas, fit } = await render(ps[0], { escala: Math.min(1, 1100 / (md.W * 96 / 25.4)) }); const g = canvas.getContext('2d'); g.strokeStyle = 'rgba(255,211,77,.9)'; g.setLineDash([12, 8]); g.lineWidth = 3;
         for (let c = 1; c < md.c; c++) { const x = canvas.width * c / md.c; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, canvas.height); g.stroke(); } for (let r = 1; r < md.r; r++) { const y = canvas.height * r / md.r; g.beginPath(); g.moveTo(0, y); g.lineTo(canvas.width, y); g.stroke(); }
