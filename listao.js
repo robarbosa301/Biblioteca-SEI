@@ -48,7 +48,7 @@
     Object.assign(el.style, { width: W + 'mm', height: H + 'mm', padding: `${moldura * 2.2}mm ${p}mm 0` });
     const rot = uma ? `${esc(lista[0].turma)} · ${esc(st.ano)}` : `Ano letivo ${esc(st.ano)}`;
     el.innerHTML = `<img class="za-fundo" src="assets/certificados/fundo-listao.jpg?v=1" alt=""><div class="za-veu"></div><div class="za-moldura" style="inset:${moldura}mm;border-width:${moldura * .3}mm;border-radius:${moldura * 1.2}mm"></div>
-      <img class="za-logo" src="assets/docs/logo-sei.png" alt="" style="left:${p * .9}mm;top:${moldura * 2.2}mm;width:${hero * .52}mm">
+      <div class="za-papel-logo" style="left:${p * .55}mm;top:${moldura * 1.6}mm;width:${hero * .62}mm;height:${hero * .42}mm"></div><img class="za-logo" src="assets/docs/logo-sei.png" alt="" style="left:${p * .55 + hero * .045}mm;top:${moldura * 1.6 + hero * .025}mm;width:${hero * .53}mm">
       <div class="za-qt" style="right:${p * .9}mm;top:${moldura * 2.6}mm;font-size:${hero * .07}mm">🎓 ${tot} aprovado${tot === 1 ? '' : 's'}</div>
       <div class="za-hero" style="height:${hero}mm">
         <img class="za-estrela" src="assets/certificados/estrela.webp?v=1" alt="" style="height:${hero * .42}mm">
