@@ -42,21 +42,21 @@
   // estilo "arte nova": mesmo visual dos certificados (fundo da arte, emblema, papel cortado, mascote e rodapé)
   function montarArte(lista, W, H) {
     const s = Math.min(W, H * .78), p = s * .045, uma = st.modo === 'turma' && lista.length === 1, tot = lista.reduce((a, t) => a + t.nomes.length, 0);
-    const hero = Math.min(H * .29, W * .46), rod = Math.max(s * .07, 10), moldura = s * .018;
-    const tit = Math.min(hero * .3, (W * .5) / (Math.max(5, (st.titulo || 'APROVADOS').length) * .72));
+    const hero = Math.min(H * .34, W * .5), rod = Math.max(s * .07, 10), moldura = s * .018;
+    const tit = Math.min(hero * .36, (W * .64) / (Math.max(5, (st.titulo || 'APROVADOS').length) * .72));
     const el = document.createElement('div'); el.className = 'cz arte' + (uma ? ' cz-uma' : '');
     Object.assign(el.style, { width: W + 'mm', height: H + 'mm', padding: `${moldura * 2.2}mm ${p}mm 0` });
     const rot = uma ? `${esc(lista[0].turma)} · ${esc(st.ano)}` : `Ano letivo ${esc(st.ano)}`;
     el.innerHTML = `<img class="za-fundo" src="assets/certificados/fundo-listao.jpg?v=2" alt=""><div class="za-veu"></div><div class="za-moldura" style="inset:${moldura}mm;border-width:${moldura * .3}mm;border-radius:${moldura * 1.2}mm"></div>
       <div class="za-papel-logo" style="left:${p * .55}mm;top:${moldura * 1.6}mm;width:${hero * .62}mm;height:${hero * .42}mm"></div><img class="za-logo" src="assets/docs/logo-sei.png" alt="" style="left:${p * .55 + hero * .045}mm;top:${moldura * 1.6 + hero * .025}mm;width:${hero * .53}mm">
-      <div class="za-qt" style="right:${p * .9}mm;top:${moldura * 2.6}mm;font-size:${hero * .07}mm">🎓 ${tot} aprovado${tot === 1 ? '' : 's'}</div>
+      <div class="za-qt" style="right:${p * .7}mm;top:${moldura * 2.4}mm;font-size:${hero * .06}mm"><b style="font-size:2.3em;line-height:.9;display:block">${tot}</b>aprovado${tot === 1 ? '' : 's'} 🎓</div>
       <div class="za-hero" style="height:${hero}mm">
-        <img class="za-estrela" src="assets/certificados/estrela.webp?v=1" alt="" style="height:${hero * .42}mm">
-        <b class="za-tit" style="font-size:${tit}mm;margin-top:-${hero * .07}mm">${esc(st.titulo || 'APROVADOS')}</b>
-        <div class="za-pincel" style="font-size:${hero * .1}mm;margin-top:-${hero * .045}mm;background-image:url(assets/certificados/pincel.webp?v=1)">${rot}</div>
-        <div class="za-pilha" style="right:${-p * .15}mm;bottom:${-hero * .13}mm;width:${hero * .42}mm"><img class="za-masc2" src="assets/docs/mascote-sei.png?v=14" alt="" style="height:${hero * .43}mm"><img class="za-livros" src="assets/certificados/livros.webp?v=1" alt=""></div>
-        <img class="za-medalha" src="assets/certificados/medalha.webp?v=1" alt="" style="left:${-p * .1}mm;bottom:${-hero * .16}mm;width:${hero * .3}mm">
-        ${st.sub ? `<span class="za-sub" style="font-size:${Math.min(hero * .062, (W * .52) / (st.sub.length * .52 + 2))}mm">${esc(st.sub)}</span>` : ''}</div>
+        <img class="za-estrela" src="assets/certificados/estrela.webp?v=2" alt="" style="height:${hero * .5}mm">
+        <b class="za-tit" style="font-size:${tit}mm;margin-top:-${hero * .09}mm">${esc(st.titulo || 'APROVADOS')}</b>
+        <div class="za-pincel" style="font-size:${hero * .115}mm;margin-top:-${hero * .045}mm;background-image:url(assets/certificados/pincel.webp?v=1)">${rot}</div>
+        <img class="za-masc3" src="assets/docs/mascote-sei.png?v=14" alt="" style="right:${-p * .2}mm;bottom:${-hero * .12}mm;height:${hero * .46}mm">
+        <img class="za-medalha" src="assets/certificados/medalha.webp?v=1" alt="" style="left:${-p * .1}mm;bottom:${-hero * .12}mm;width:${hero * .24}mm">
+        ${st.sub ? `<span class="za-sub" style="font-size:${Math.min(hero * .055, (W * .44) / (st.sub.length * .52 + 2))}mm">${esc(st.sub)}</span>` : ''}</div>
       <div class="za-papel" style="padding:${p * .75}mm ${p * .85}mm ${p * .6}mm ${p * .85}mm;margin-bottom:${p * .35}mm"><div class="cz-corpo"><div class="cz-cols"></div></div></div>
       
       <div class="za-rod" style="height:${rod}mm;font-size:${Math.min(rod * .24, (W - 2 * p) / 70)}mm;margin:0 -${p}mm;padding:0 ${p}mm"><span>📍 Travessa Padre Sátiro, nº 442 · São Miguel do Guamá – PA</span><span>📞 (91) 9 8124-8323</span><span>📷 @_sei01</span><span class="za-frase">INCENTIVO É SÓ PARA <b>QUEM ACREDITA.</b></span></div>`;
