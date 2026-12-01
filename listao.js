@@ -48,7 +48,7 @@
     Object.assign(el.style, { width: W + 'mm', height: H + 'mm', padding: `${moldura * 2.2}mm ${p}mm 0` });
     const rot = uma ? `${esc(lista[0].turma)} · ${esc(st.ano)}` : `Ano letivo ${esc(st.ano)}`;
     el.innerHTML = `<img class="za-fundo" src="assets/certificados/fundo-listao.jpg?v=5" alt=""><div class="za-veu"></div><div class="za-moldura" style="inset:${moldura}mm;border-width:${moldura * .3}mm;border-radius:${moldura * 1.2}mm"></div>
-      <div class="za-papel-logo" style="left:${p * .55}mm;top:${moldura * 1.6}mm;width:${hero * .62}mm;height:${hero * .42}mm"></div><img class="za-logo" src="assets/docs/logo-sei.png" alt="" style="left:${p * .55 + hero * .045}mm;top:${moldura * 1.6 + hero * .025}mm;width:${hero * .53}mm">
+      <div class="za-papel-logo" style="left:${p * .35}mm;top:${moldura * 1.4}mm;width:${hero * .78}mm;height:${hero * .53}mm"></div><img class="za-logo" src="assets/docs/logo-sei.png" alt="" style="left:${p * .35 + hero * .055}mm;top:${moldura * 1.4 + hero * .03}mm;width:${hero * .67}mm">
       <div class="za-qt" style="right:${p * .7}mm;top:${moldura * 2.4}mm;font-size:${hero * .06}mm"><b style="font-size:2.3em;line-height:.9;display:block">${tot}</b>aprovado${tot === 1 ? '' : 's'} 🎓</div>
       <div class="za-hero" style="height:${hero}mm"><img class="za-pincelada" src="assets/certificados/pincel-azul.webp?v=1" alt="" style="width:${W * .95}mm;top:${hero * .08}mm">
         <img class="za-estrela" src="assets/certificados/estrela.webp?v=2" alt="" style="height:${hero * .5}mm">
