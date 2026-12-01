@@ -24,11 +24,11 @@
 /* estilo arte nova */
 .cz.arte{background:#0b2a6b;color:#0b2a6b}
 .za-fundo{left:0;top:0;width:100%;height:100%;object-fit:cover}
-.za-veu{inset:0;background:linear-gradient(180deg,rgba(4,18,70,.25) 0,rgba(4,18,70,.05) 30%,rgba(4,18,70,.35) 100%)}
+.za-veu{inset:0;background:none}
 .za-moldura{position:absolute;border:solid #ffd21c;box-shadow:inset 0 0 0 .6em rgba(255,210,28,.15);pointer-events:none}
 .za-papel-logo{z-index:2;background:url(assets/certificados/papel-logo.webp?v=1) 0 0/100% 100% no-repeat;filter:drop-shadow(0 .4em .6em rgba(0,0,0,.4))}.za-logo{z-index:3}
 .za-qt{position:absolute;z-index:2;background:#ffd21c;color:#0b2a6b;font-family:SeiRubik,Arial Black,sans-serif;font-weight:800;padding:.25em .8em;border-radius:99em;box-shadow:0 .2em 0 #c79400}
-.za-hero{position:relative;z-index:1;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.za-hero{position:relative;z-index:2;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 .za-estrela{display:block;filter:drop-shadow(0 .6mm 1.2mm rgba(0,0,30,.55))}
 .za-tit{position:relative;font-family:SeiRubik,Arial Black,sans-serif;font-weight:900;line-height:1;color:#fff;letter-spacing:.02em;text-shadow:0 .03em 0 #c9d6ea,0 .06em 0 #1e4fb8,0 .09em 0 #12318c,0 .12em 0 #0b2370,0 .18em .2em rgba(0,0,0,.5)}
 .za-pincel{position:relative;font-family:SeiRubik,Arial Black,sans-serif;font-weight:900;color:#0b2370;padding:.32em 1.6em .38em;background:center/100% 100% no-repeat;transform:rotate(-1.5deg) skewX(-8deg);white-space:nowrap;filter:drop-shadow(0 .15em .2em rgba(0,0,0,.35))}
@@ -38,7 +38,8 @@
 .cz.arte .cz-bloco{background:transparent}
 .cz.arte .cz-faixa h3,.cz.arte .cz-faixa span{color:#fff}.cz.arte .cz-qt{color:#ffd21c}
 .cz.arte .cz-bloco li{background:#eef3fc!important;border-left-color:#ffd21c!important;color:#0b2a6b!important}
-.za-masc{position:absolute;z-index:3;filter:drop-shadow(0 .4em .5em rgba(0,0,0,.45))}
+.za-pilha{position:absolute;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 .6mm 1.2mm rgba(0,0,0,.5))}.za-pilha .za-livros{width:100%;display:block}.za-masc2{display:block;margin-bottom:-6%;margin-left:-8%}
+.za-medalha{position:absolute;filter:drop-shadow(0 .6mm 1.2mm rgba(0,0,0,.5));transform:rotate(-8deg)}
 .za-rod{position:relative;z-index:2;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:1em;background:linear-gradient(180deg,#0d2f86,#071c5a);color:#fff;border-top:.12em solid #ffd21c;white-space:nowrap;font-family:SeiPoppins,Arial,sans-serif}
 .za-frase{font-family:SeiRubik,Arial Black,sans-serif;font-weight:800}.za-frase b{color:#ffd21c}
 .cz{position:relative;overflow:hidden;font-family:SeiPoppins,Arial,sans-serif;color:#0b1a4a;box-sizing:border-box;display:flex;flex-direction:column}
@@ -101,7 +102,7 @@
 <main id="lt"></main>
 <footer class="no-print"><p>O rascunho fica guardado <b>neste aparelho</b>. Imprima sempre em <b>tamanho real (100%)</b>, depois corte nas marcas e monte o painel seguindo o número de cada folha.</p></footer>
 <script src="escola-dados.js?v=2"></script>
-<script src="listao.js?v=6"></script>
+<script src="listao.js?v=7"></script>
 <script src="offline.js?v=3"></script>
 </body>
 </html>

@@ -25,8 +25,8 @@
   function medidas() {
     const [, c0, r0, o0] = TAM[st.tam] || TAM[2]; const deitado = st.ori === 'l';
     const c = deitado ? r0 : c0, r = deitado ? c0 : r0, o = deitado ? (o0 === 'p' ? 'l' : 'p') : o0;
-    const pw = o === 'p' ? 210 : 297, ph = o === 'p' ? 297 : 210, tw = pw - 2 * M, th = ph - 2 * M;
-    return { c, r, o, pw, ph, tw, th, W: c * tw, H: r * th, Wf: c * pw, Hf: r * ph };
+    const m = c * r === 1 ? 0 : M, pw = o === 'p' ? 210 : 297, ph = o === 'p' ? 297 : 210, tw = pw - 2 * m, th = ph - 2 * m;
+    return { m, c, r, o, pw, ph, tw, th, W: c * tw, H: r * th, Wf: c * pw, Hf: r * ph };
   }
 
   /* ---------- a arte ---------- */
@@ -43,20 +43,22 @@
   function montarArte(lista, W, H) {
     const s = Math.min(W, H * .78), p = s * .045, uma = st.modo === 'turma' && lista.length === 1, tot = lista.reduce((a, t) => a + t.nomes.length, 0);
     const hero = Math.min(H * .29, W * .46), rod = Math.max(s * .07, 10), moldura = s * .018;
-    const tit = Math.min(hero * .3, (W * .58) / (Math.max(5, (st.titulo || 'APROVADOS').length) * .72));
+    const tit = Math.min(hero * .3, (W * .5) / (Math.max(5, (st.titulo || 'APROVADOS').length) * .72));
     const el = document.createElement('div'); el.className = 'cz arte' + (uma ? ' cz-uma' : '');
     Object.assign(el.style, { width: W + 'mm', height: H + 'mm', padding: `${moldura * 2.2}mm ${p}mm 0` });
     const rot = uma ? `${esc(lista[0].turma)} · ${esc(st.ano)}` : `Ano letivo ${esc(st.ano)}`;
-    el.innerHTML = `<img class="za-fundo" src="assets/certificados/fundo-listao.jpg?v=1" alt=""><div class="za-veu"></div><div class="za-moldura" style="inset:${moldura}mm;border-width:${moldura * .3}mm;border-radius:${moldura * 1.2}mm"></div>
+    el.innerHTML = `<img class="za-fundo" src="assets/certificados/fundo-listao.jpg?v=2" alt=""><div class="za-veu"></div><div class="za-moldura" style="inset:${moldura}mm;border-width:${moldura * .3}mm;border-radius:${moldura * 1.2}mm"></div>
       <div class="za-papel-logo" style="left:${p * .55}mm;top:${moldura * 1.6}mm;width:${hero * .62}mm;height:${hero * .42}mm"></div><img class="za-logo" src="assets/docs/logo-sei.png" alt="" style="left:${p * .55 + hero * .045}mm;top:${moldura * 1.6 + hero * .025}mm;width:${hero * .53}mm">
       <div class="za-qt" style="right:${p * .9}mm;top:${moldura * 2.6}mm;font-size:${hero * .07}mm">🎓 ${tot} aprovado${tot === 1 ? '' : 's'}</div>
       <div class="za-hero" style="height:${hero}mm">
         <img class="za-estrela" src="assets/certificados/estrela.webp?v=1" alt="" style="height:${hero * .42}mm">
         <b class="za-tit" style="font-size:${tit}mm;margin-top:-${hero * .07}mm">${esc(st.titulo || 'APROVADOS')}</b>
         <div class="za-pincel" style="font-size:${hero * .1}mm;margin-top:-${hero * .045}mm;background-image:url(assets/certificados/pincel.webp?v=1)">${rot}</div>
+        <div class="za-pilha" style="right:${-p * .15}mm;bottom:${-hero * .13}mm;width:${hero * .42}mm"><img class="za-masc2" src="assets/docs/mascote-sei.png?v=14" alt="" style="height:${hero * .43}mm"><img class="za-livros" src="assets/certificados/livros.webp?v=1" alt=""></div>
+        <img class="za-medalha" src="assets/certificados/medalha.webp?v=1" alt="" style="left:${-p * .1}mm;bottom:${-hero * .16}mm;width:${hero * .3}mm">
         ${st.sub ? `<span class="za-sub" style="font-size:${Math.min(hero * .062, (W * .52) / (st.sub.length * .52 + 2))}mm">${esc(st.sub)}</span>` : ''}</div>
       <div class="za-papel" style="padding:${p * .75}mm ${p * .85}mm ${p * .6}mm ${p * .85}mm;margin-bottom:${p * .35}mm"><div class="cz-corpo"><div class="cz-cols"></div></div></div>
-      <img class="za-masc" src="assets/docs/mascote-sei.png?v=14" alt="" style="height:${hero * .46}mm;right:${p * .5}mm;top:${moldura * 2.2 + hero * .5}mm">
+      
       <div class="za-rod" style="height:${rod}mm;font-size:${Math.min(rod * .24, (W - 2 * p) / 70)}mm;margin:0 -${p}mm;padding:0 ${p}mm"><span>📍 Travessa Padre Sátiro, nº 442 · São Miguel do Guamá – PA</span><span>📞 (91) 9 8124-8323</span><span>📷 @_sei01</span><span class="za-frase">INCENTIVO É SÓ PARA <b>QUEM ACREDITA.</b></span></div>`;
     return { el, p };
   }
@@ -142,15 +144,15 @@
     for (let i = 0; i < ps.length; i++) {
       msg(`⏳ Montando ${i + 1} de ${ps.length}…`); const { canvas } = await render(ps[i]), nome = nomeDe(ps, i);
       if (!doc) doc = await novoPdf('a4', 'p'); else doc.addPage('a4', 'p');
-      guia(doc, canvas, md, nome); const kx = canvas.width / md.W;
+      const so1 = !md.m; if (!so1) guia(doc, canvas, md, nome); const kx = canvas.width / md.W;
       for (let r = 0; r < md.r; r++) for (let c = 0; c < md.c; c++) {
-        doc.addPage('a4', md.o);
+        if (!so1) doc.addPage('a4', md.o);
         const sx = Math.round(c * md.tw * kx), sy = Math.round(r * md.th * kx), sw = Math.round(md.tw * kx), sh = Math.round(md.th * kx);
         const cv = document.createElement('canvas'); cv.width = sw; cv.height = sh; cv.getContext('2d').drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
-        doc.addImage(cv.toDataURL('image/jpeg', .9), 'JPEG', M, M, md.tw, md.th, undefined, 'FAST');
+        doc.addImage(cv.toDataURL('image/jpeg', .92), 'JPEG', md.m, md.m, md.tw, md.th, undefined, 'FAST'); if (md.m) {
         doc.setDrawColor(120); doc.setLineWidth(.2); const L = 5;
-        for (const [x, y] of [[M, M], [M + md.tw, M], [M, M + md.th], [M + md.tw, M + md.th]]) { doc.line(x - L - 1, y, x - 1, y); doc.line(x + 1, y, x + L + 1, y); doc.line(x, y - L - 1, x, y - 1); doc.line(x, y + 1, x, y + L + 1); }
-        doc.setFontSize(8); doc.setTextColor(90); doc.text(`Folha ${r * md.c + c + 1} de ${md.r * md.c}  ·  linha ${r + 1}, coluna ${c + 1}  ·  ${nome}`, md.pw / 2, md.ph - 2.5, { align: 'center' }); total++;
+        for (const [x, y] of [[md.m, md.m], [md.m + md.tw, md.m], [md.m, md.m + md.th], [md.m + md.tw, md.m + md.th]]) { doc.line(x - L - 1, y, x - 1, y); doc.line(x + 1, y, x + L + 1, y); doc.line(x, y - L - 1, x, y - 1); doc.line(x, y + 1, x, y + L + 1); }
+        doc.setFontSize(8); doc.setTextColor(90); doc.text(`Folha ${r * md.c + c + 1} de ${md.r * md.c}  ·  linha ${r + 1}, coluna ${c + 1}  ·  ${nome}`, md.pw / 2, md.ph - 2.5, { align: 'center' }); } total++;
       }
     }
     doc.save(`Listao-dos-Aprovados-${st.ano}${st.modo === 'turma' ? '-por-turma' : ''}-folhas-A4.pdf`); msg(`✅ PDF pronto: ${total} folhas A4`);
