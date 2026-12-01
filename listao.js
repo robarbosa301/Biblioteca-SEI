@@ -54,9 +54,9 @@
         <img class="za-estrela" src="assets/certificados/estrela.webp?v=2" alt="" style="height:${hero * .5}mm">
         <b class="za-tit" style="font-size:${tit}mm;margin-top:-${hero * .09}mm">${esc(st.titulo || 'APROVADOS')}</b>
         <div class="za-pincel" style="font-size:${hero * .115}mm;margin-top:-${hero * .1}mm;padding-top:${hero * .07}mm;background-image:url(assets/certificados/pincel.webp?v=1)">${rot}</div>
-        <img class="za-masc3" src="assets/docs/mascote-sei.png?v=14" alt="" style="right:${-p * .2}mm;bottom:${-hero * .12}mm;height:${hero * .46}mm">
-        <img class="za-medalha" src="assets/certificados/medalha.webp?v=1" alt="" style="left:${-p * .1}mm;bottom:${-hero * .12}mm;width:${hero * .24}mm">
         <img class="za-selo" src="assets/docs/selo-n1.png?v=1" alt="Nº 1 em aprovação" style="width:${W * .44}mm;margin-top:${hero * .045}mm"></div>
+      <img class="za-medalha" src="assets/certificados/medalha.webp?v=2" alt="" style="left:${p * .15}mm;top:${moldura * 2.2 + hero * .86}mm;width:${hero * .24}mm">
+      <img class="za-masc3" src="assets/docs/mascote-sei.png?v=14" alt="" style="right:${p * .3}mm;top:${moldura * 2.2 + hero * .6}mm;height:${hero * .5}mm">
       <div class="za-papel" style="padding:${p * .75}mm ${p * .85}mm ${p * .6}mm ${p * .85}mm;margin-bottom:${p * .35}mm"><div class="cz-corpo"><div class="cz-cols"></div></div></div>
       
       <div class="za-rod" style="height:${rod}mm;font-size:${Math.min(rod * .24, (W - 2 * p) / 70)}mm;margin:0 -${p}mm;padding:0 ${p}mm"><span>📍 Travessa Padre Sátiro, nº 442 · São Miguel do Guamá – PA</span><span>📞 (91) 9 8124-8323</span><span>📷 @_sei01</span><span class="za-frase">INCENTIVO É SÓ PARA <b>QUEM ACREDITA.</b></span></div>`;
