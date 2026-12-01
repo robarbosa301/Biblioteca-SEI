@@ -43,17 +43,17 @@
   function montarArte(lista, W, H) {
     const s = Math.min(W, H * .78), p = s * .045, uma = st.modo === 'turma' && lista.length === 1, tot = lista.reduce((a, t) => a + t.nomes.length, 0);
     const hero = Math.min(H * .34, W * .5), rod = Math.max(s * .07, 10), moldura = s * .018;
-    const tit = Math.min(hero * .36, (W * .64) / (Math.max(5, (st.titulo || 'APROVADOS').length) * .72));
+    const tit = Math.min(hero * .34, (W * .6) / (Math.max(5, (st.titulo || 'APROVADOS').length) * .72));
     const el = document.createElement('div'); el.className = 'cz arte' + (uma ? ' cz-uma' : '');
     Object.assign(el.style, { width: W + 'mm', height: H + 'mm', padding: `${moldura * 2.2}mm ${p}mm 0` });
     const rot = uma ? `${esc(lista[0].turma)} · ${esc(st.ano)}` : `Ano letivo ${esc(st.ano)}`;
     el.innerHTML = `<img class="za-fundo" src="assets/certificados/fundo-listao.jpg?v=5" alt=""><div class="za-veu"></div><div class="za-moldura" style="inset:${moldura}mm;border-width:${moldura * .3}mm;border-radius:${moldura * 1.2}mm"></div>
-      <div class="za-papel-logo" style="left:${p * .35}mm;top:${moldura * 1.4}mm;width:${hero * .78}mm;height:${hero * .53}mm"></div><img class="za-logo" src="assets/docs/logo-sei.png" alt="" style="left:${p * .35 + hero * .055}mm;top:${moldura * 1.4 + hero * .03}mm;width:${hero * .67}mm">
+      <div class="za-papel-logo" style="left:${p * .4}mm;top:${moldura * 1.5}mm;width:${hero * .69}mm;height:${hero * .47}mm"></div><img class="za-logo" src="assets/docs/logo-sei.png" alt="" style="left:${p * .4 + hero * .05}mm;top:${moldura * 1.5 + hero * .027}mm;width:${hero * .59}mm">
       <div class="za-qt" style="right:${p * .7}mm;top:${moldura * 2.4}mm;font-size:${hero * .06}mm"><b style="font-size:2.3em;line-height:.9;display:block">${tot}</b>aprovado${tot === 1 ? '' : 's'} 🎓</div>
       <div class="za-hero" style="height:${hero}mm"><img class="za-pincelada" src="assets/certificados/pincel-azul.webp?v=1" alt="" style="width:${W * .95}mm;top:${hero * .08}mm">
         <img class="za-estrela" src="assets/certificados/estrela.webp?v=2" alt="" style="height:${hero * .5}mm">
         <b class="za-tit" style="font-size:${tit}mm;margin-top:-${hero * .09}mm">${esc(st.titulo || 'APROVADOS')}</b>
-        <div class="za-pincel" style="font-size:${hero * .115}mm;margin-top:-${hero * .045}mm;background-image:url(assets/certificados/pincel.webp?v=1)">${rot}</div>
+        <div class="za-pincel" style="font-size:${hero * .115}mm;margin-top:-${hero * .1}mm;padding-top:${hero * .07}mm;background-image:url(assets/certificados/pincel.webp?v=1)">${rot}</div>
         <img class="za-masc3" src="assets/docs/mascote-sei.png?v=14" alt="" style="right:${-p * .2}mm;bottom:${-hero * .12}mm;height:${hero * .46}mm">
         <img class="za-medalha" src="assets/certificados/medalha.webp?v=1" alt="" style="left:${-p * .1}mm;bottom:${-hero * .12}mm;width:${hero * .24}mm">
         <img class="za-selo" src="assets/docs/selo-n1.png?v=1" alt="Nº 1 em aprovação" style="width:${W * .44}mm;margin-top:${hero * .045}mm"></div>
