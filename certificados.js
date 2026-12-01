@@ -19,7 +19,7 @@
   const nomes = tipo => (st[tipo] || '').split(/\r?\n/).map(s => s.replace(/^\s*\d+[\s.)-]*/, '').trim()).filter(Boolean);
   // no certificado o nome sai com iniciais maiúsculas
   const bonito = n => n.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/ (Da|De|Do|Das|Dos|E)(?= )/g, w => w.toLowerCase());
-  const tamNomeMm = nm => Math.min(17, 255 / Math.max(8, nm.length * .62));
+  const tamNomeMm = nm => Math.min(10, 150 / Math.max(8, nm.length * .62));
   const msg = tipo => (st['txt_' + tipo] || TIPOS[tipo].texto).replace(/\{BIMESTRE\}/g, st.bim).replace(/\{ANO\}/g, st.ano);
   const carregar = (g, src) => window[g] ? Promise.resolve() : new Promise((ok, er) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = er; document.head.append(s); });
 
@@ -83,18 +83,18 @@
     return h; }
   // folha do certificado (A4 deitada, em mm). semTexto: só a arte, para o fundo do Word
   function certificado(tipo, nome, semTexto) {
-    const T = TIPOS[tipo], el = document.createElement('div'), nm = bonito(nome), some = semTexto ? ' style="visibility:hidden"' : ''; el.className = 'ct-art';
-    el.innerHTML = `<div class="ca-bg"></div><div class="ca-vinheta"></div><div class="ca-conf">${T.pecas ? pecas() : confete()}</div><div class="ca-linha"></div>
-      <img class="ca-logo" src="assets/docs/logo-sei.png" alt="">
-      <span class="ca-chip" style="background:${T.cor};color:${T.texto2}">${T.anual ? 'ANO LETIVO' : esc(st.bim) + ' BIMESTRE'} · ${esc(st.ano)}</span><span class="ca-insta">@_sei01</span>
-      <div class="ca-tit"><i>✦</i>CERTIFICADO<i>✦</i></div>
-      <div class="ca-tipo" style="background:linear-gradient(90deg,${T.cor},${T.cor2});color:${T.texto2}">${T.emoji} ${T.rotulo} ${T.emoji}</div>
-      <div class="ca-para"${some}>Este certificado vai para</div>
-      <div class="ca-nome" style="background:${T.painel};box-shadow:0 0 5mm ${T.brilho},0 1.5mm 3mm rgba(0,0,0,.35),inset 0 -1mm 0 rgba(0,0,0,.12)"><span style="font-size:${tamNomeMm(nm)}mm${semTexto ? ';visibility:hidden' : ''}">${esc(nm)}</span></div>
-      <p class="ca-msg"${some}>${esc(msg(tipo))}</p>
-      <div class="ca-palco"><span class="ca-luz" style="background:radial-gradient(circle,${T.claro} 0,rgba(0,217,255,0) 70%)"></span><img class="ca-masc" src="assets/docs/mascote-sei.png?v=14" alt=""><div class="ca-podio"><span class="d">2º</span><span class="um">🏆 1º</span><span class="t">3º</span></div><div class="ca-balao">${esc(T.balao)}</div></div>
-      <div class="ca-data">São Miguel do Guamá – PA, ____ de ___________ de ${esc(st.ano)}.</div><div class="ca-ass"><div><i></i>Direção</div><div><i></i>Coordenação pedagógica</div></div>
-      <div class="ca-legal">Sistema de Ensino Incentivo · Credenciado pelo Certificado nº 059, de 17/04/2006<br>Autorizado pela Resolução nº 614, de 14/11/2024 – CEE/PA · Código INEP 15590798</div><div class="ca-um"><img src="${umPng || UM}" alt=""></div>`;
+    const T = TIPOS[tipo], el = document.createElement('div'), nm = bonito(nome), some = semTexto ? ' style="visibility:hidden"' : ''; el.className = 'ct-art cn';
+    el.innerHTML = `<img class="cn-arte" src="assets/certificados/arte-${tipo}.jpg?v=1" alt="">
+      <div class="cn-papel"></div><div class="cn-ouro"></div>
+      <div class="cn-tit">CERTIFICADO</div><div class="cn-sub">DE RECONHECIMENTO</div>
+      <span class="cn-chip">${T.anual ? 'ANO LETIVO ' + esc(st.ano) : esc(st.bim) + ' BIMESTRE · ' + esc(st.ano)}</span>
+      <div class="cn-para"${some}>Certificamos que</div>
+      <div class="cn-nome"><span style="font-size:${tamNomeMm(nm)}mm${semTexto ? ';visibility:hidden' : ''}">${esc(nm)}</span></div>
+      <p class="cn-msg"${some}>${esc(msg(tipo))}</p>
+      <div class="cn-data">São Miguel do Guamá – PA, ____ de __________ de ${esc(st.ano)}.</div>
+      <div class="cn-ass"><div><i></i>Direção</div><div><i></i>Coordenação Pedagógica</div></div>
+      <div class="cn-frase">INCENTIVO É SÓ PARA <b>QUEM ACREDITA.</b></div>
+      <div class="cn-legal">Credenciado pelo Certificado nº 059, de 17/04/2006 · Autorizado pela Resolução nº 614, de 14/11/2024 – CEE/PA · Código INEP 15590798</div>`;
     return el;
   }
   // medalha redonda (desenhada a 60 mm e reduzida na folha)
@@ -159,17 +159,18 @@
     for (const [gi, [t, ns]] of grupos.entries()) {
       aviso('⏳ Desenhando a arte…'); const cv = await render(certificado(t, 'x', true), 170);
       cabs.push({ rid: 'rF' + gi, arq: `fundo-${t}.jpeg`, dados: await (await fetch(cv.toDataURL('image/jpeg', .9))).arrayBuffer(), xml: desenho('rF' + gi, 900 + gi, 297 * 36000, 210 * 36000, true) });
-      const sect = `<w:sectPr><w:headerReference w:type="default" r:id="rH${gi + 1}"/><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="${tw(Mm.para)}" w:right="${tw(Mm.lado)}" w:bottom="${tw(8)}" w:left="${tw(Mm.lado)}" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>`;
+      const sect = `<w:sectPr><w:headerReference w:type="default" r:id="rH${gi + 1}"/><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="${tw(Mm.para)}" w:right="${tw(Mm.dir)}" w:bottom="${tw(8)}" w:left="${tw(Mm.esq)}" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>`;
       ns.forEach((n, i) => { const nm = bonito(n), fim = i === ns.length - 1, rp = (fonte, sz, cor, b) => `<w:rPr><w:rFonts w:ascii="${fonte}" w:hAnsi="${fonte}" w:cs="${fonte}"/>${b ? '<w:b/>' : ''}<w:color w:val="${cor}"/><w:sz w:val="${Math.round(sz * 2)}"/></w:rPr>`;
-        corpo += `<w:p><w:pPr>${i ? '<w:pageBreakBefore/>' : ''}<w:spacing w:before="0" w:after="0" w:line="${tw(Mm.lParaN)}" w:lineRule="exact"/><w:jc w:val="center"/></w:pPr><w:r>${rp('Arial', 12.5, '7DF9FF', 1)}<w:t>Este certificado vai para</w:t></w:r></w:p>`;
-        corpo += `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="${tw(Mm.lNome)}" w:lineRule="exact"/><w:jc w:val="center"/></w:pPr><w:r>${rp('Arial Black', tamNomeMm(nm) * 2.835 * .9, '0B1A4A', 1)}<w:t xml:space="preserve">${X(nm)}</w:t></w:r></w:p>`;
-        corpo += `<w:p><w:pPr><w:spacing w:before="${tw(Mm.antesMsg)}" w:after="0" w:line="${tw(Mm.lMsg)}" w:lineRule="exact"/><w:ind w:left="${tw(Mm.msgRec)}" w:right="${tw(Mm.msgRec)}"/><w:jc w:val="center"/>${fim && gi < grupos.length - 1 ? sect : ''}</w:pPr><w:r>${rp('Arial', 14.5, 'EAF2FF', 0)}<w:t xml:space="preserve">${X(msg(t))}</w:t></w:r></w:p>`;
+        corpo += `<w:p><w:pPr>${i ? '<w:pageBreakBefore/>' : ''}<w:spacing w:before="0" w:after="0" w:line="${tw(Mm.lParaN)}" w:lineRule="exact"/><w:jc w:val="center"/></w:pPr><w:r>${rp('Arial', 12, '1E4FB8', 1)}<w:t>Certificamos que</w:t></w:r></w:p>`;
+        const nl = Math.min(2, Math.max(1, Math.ceil(nm.length * .62 * tamNomeMm(nm) / 72))), lh = Math.min(tamNomeMm(nm) * 1.22, 24 / nl - 1.5), fz = Math.min(tamNomeMm(nm), lh / 1.22), pad = (24 - nl * lh) / 2;
+        corpo += `<w:p><w:pPr><w:spacing w:before="${tw(pad)}" w:after="${tw(pad)}" w:line="${tw(lh)}" w:lineRule="exact"/><w:jc w:val="center"/></w:pPr><w:r>${rp('Arial Black', fz * 2.835 * .9, '0B2A6B', 1)}<w:t xml:space="preserve">${X(nm)}</w:t></w:r></w:p>`;
+        corpo += `<w:p><w:pPr><w:spacing w:before="${tw(Mm.antesMsg)}" w:after="0" w:line="${tw(Mm.lMsg)}" w:lineRule="exact"/><w:ind w:left="${tw(Mm.msgRec)}" w:right="${tw(Mm.msgRec)}"/><w:jc w:val="center"/>${fim && gi < grupos.length - 1 ? sect : ''}</w:pPr><w:r>${rp('Arial', 10.5, '1D2B4F', 0)}<w:t xml:space="preserve">${X(msg(t))}</w:t></w:r></w:p>`;
         if (fim && gi === grupos.length - 1) corpo += sect; });
     }
     baixar(await docx(corpo, [], cabs), `Certificados-${st.bim}-Bimestre-${st.ano}.docx`);
   }
   // posições (mm) do texto no certificado — as mesmas do CSS (.ca-para, .ca-nome, .ca-msg)
-  const Mm = { para: 89, lParaN: 8, lNome: 22, antesMsg: 3, lMsg: 8.2, lado: 30, msgRec: 0 };
+  const Mm = { para: 66, lParaN: 7, lNome: 24, antesMsg: 3, lMsg: 5.4, lado: 30, msgRec: 0, esq: 215, dir: 11 };
   async function medalhasWord(aviso) {
     const l = lista(); if (!l.length) return alert('Coloque pelo menos um nome.'); aviso('⏳ Desenhando…'); const imgs = await medalhasImgs(), g = grade(), midias = [], rid = {};
     for (const t of Object.keys(imgs)) { rid[t] = 'rM' + t; midias.push({ arq: `medalha-${t}.png`, rid: rid[t], dados: await (await fetch(imgs[t])).arrayBuffer() }); }

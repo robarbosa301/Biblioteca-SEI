@@ -722,3 +722,4 @@ main#docs .tiles-doc .tile-doc{box-shadow:0 10px 18px rgba(2,10,45,.45)}
 @media (max-width:600px){.artes-grid{grid-template-columns:1fr 1fr;gap:12px}.arte-card h3{font-size:15px}.arte-bts .b{font-size:12.5px;padding:8px 6px}}
 .artes-sec .dica{color:#dbe7ff!important}.artes-sec .dica b{color:#ffd21c}
 .arte-bts .b.main{background:var(--ac);color:#0b2a6b;border-color:transparent;font-weight:800}
+.artes-cert{display:inline-block;margin:4px 0 10px;background:#ffd21c;color:#0b2a6b;text-decoration:none;font-weight:800}
