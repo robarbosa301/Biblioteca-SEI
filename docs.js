@@ -327,6 +327,70 @@
         <div class="doc-ass"><div><span></span>Professor(a)</div><div><span></span>Coordenação</div></div>`; }
   };
 
+  /* ---------- resultado da turma (parcial ou final): ✓ / ✗ por disciplina e o resultado ---------- */
+  const SIGLA = { 'língua portuguesa': 'L.POR', 'português': 'L.POR', 'arte': 'ART', 'artes': 'ART', 'história': 'HIS', 'geografia': 'GEO', 'matemática': 'MAT', 'ciências': 'CIE', 'educação física': 'ED.FI', 'inglês': 'ING', 'língua inglesa': 'ING', 'espanhol': 'ESP', 'ensino religioso': 'E.REL', 'biologia': 'BIO', 'física': 'FIS', 'química': 'QUI', 'filosofia': 'FIL', 'sociologia': 'SOC', 'literatura': 'LIT', 'redação': 'RED', 'estudos amazônicos': 'E.AM', 'educação financeira': 'E.FIN', 'empreendedorismo': 'EMP', 'informática': 'INF' };
+  const ORD_SG = ['L.POR', 'LIT', 'RED', 'ART', 'HIS', 'GEO', 'MAT', 'CIE', 'BIO', 'FIS', 'QUI', 'ED.FI', 'ING', 'ESP', 'E.REL', 'FIL', 'SOC', 'E.AM', 'E.FIN', 'EMP', 'INF'];
+  const ordenaSg = l => [...new Set(l)].sort((a, b) => (ORD_SG.indexOf(a) + 1 || 99) - (ORD_SG.indexOf(b) + 1 || 99));
+  const siglaDe = n => SIGLA[(n || '').toLowerCase().trim()] || (n || '').trim().slice(0, 3).toUpperCase();
+  const RES_OP = ['', 'Aprovado(a)', 'Recuperação', 'Reprovado(a)', 'Desistente', 'Transferido(a)', 'Remanejado(a)'];
+  const RES_ESP = ['Desistente', 'Transferido(a)', 'Remanejado(a)'];
+  const RES_COR = { 'Aprovado(a)': '#1565c0', 'Recuperação': '#c77700', 'Reprovado(a)': '#c62828' };
+  const numR = x => { const n = parseFloat(String(x == null ? '' : x).replace(',', '.')); return isNaN(n) ? null : n; };
+  async function puxarResultado(turma, ano) {
+    const D = window.seiDados; if (!D) return null; const [al, bol] = await Promise.all([D.listar('alunos'), D.listar('boletins')]);
+    return al.filter(a => a.turma === turma).sort((a, b) => a.nome.localeCompare(b.nome, 'pt')).map(a => {
+      if (a.situacao === 'Desistente') return { n: a.nome, r: 'Desistente', o: 'DESISTENTE', m: {} };
+      if (a.situacao === 'Transferido') return { n: a.nome, r: 'Transferido(a)', o: 'TRANSFERIDO(A)', m: {} };
+      const ns = ((((bol.find(x => x.id === a.id) || {}).anos || {})[ano]) || {}).notas || {}, m = {}; let pend = false, rep = false;
+      Object.entries(ns).forEach(([disc, d]) => { const v = ['1ª Avaliação', '2ª Avaliação', '3ª Avaliação', '4ª Avaliação'].map(k => numR(d[k])).filter(x => x !== null); if (!v.length) return;
+        const med = v.reduce((s2, x) => s2 + x, 0) / v.length, rec = [d['Recuperação Final'], d['Recuperação']].map(numR).filter(x => x !== null), sg = siglaDe(disc);
+        if (med >= 6 || (rec.length && Math.max(...rec) >= 6)) m[sg] = 'ok'; else { m[sg] = 'x'; if (rec.length) rep = true; else pend = true; } });
+      const r = a.situacao === 'Retido' || rep ? 'Reprovado(a)' : pend ? 'Recuperação' : Object.keys(m).length ? 'Aprovado(a)' : '';
+      return { n: a.nome, r, o: '', m };
+    });
+  }
+  let lerRes = null;
+  TIPOS.resultado = {
+    nome: 'Resultado da turma', icone: '✅', desc: 'Parcial ou final: ✓ ou ✗ em cada disciplina e o resultado (aprovado, recuperação ou reprovado)', setores: ['secretaria', 'coordenacao'],
+    titulo: d => `Resultado ${(d.fase || 'Parcial').toLowerCase()} ${d.ano || ''} — ${d.turma || ''}${d.classe ? ' ' + d.classe : ''}`,
+    novo: () => ({ ano: String(new Date().getFullYear()), turma: '1º ano', fase: 'Parcial', discs: '', linhas: [], data: hoje() }),
+    form: d => `<div class="g3">${lab('Série / ano', sel('turma', d.turma, turmasAtuais()))}${lab('Turma (opcional)', inp('classe', d.classe, 'Ex.: A'))}${lab('Ano letivo', inp('ano', d.ano))}</div>
+      <div class="g3">${lab('Resultado', sel('fase', d.fase || 'Parcial', ['Parcial', 'Final']))}${lab('Disciplinas (siglas, separadas por vírgula)', inp('discs', d.discs, 'L.POR, ART, HIS, GEO, MAT, CIE, ED.FI, ING'))}${lab('Data', inp('data', d.data || hoje(), '', 'date'))}</div>
+      <div class="acoes"><button type="button" class="b main" id="resPuxa">↧ Puxar alunos e notas do Diário</button><button type="button" class="b" id="resMais">➕ Aluno</button><button type="button" class="b" id="resTodos">✓ Marcar tudo aprovado</button></div>
+      <p class="dica">Toque no quadrinho de cada disciplina para trocar: <b>✓</b> aprovado, <b>✗</b> não aprovado, em branco = sem nota. Em <b>Desistente</b>, <b>Transferido(a)</b> ou <b>Remanejado(a)</b>, a linha toda vira um aviso (pode escrever, por exemplo, “P/ 2º ANO”).</p>
+      <div class="tab"><table class="grade res-grade" id="resGrade"></table></div>`,
+    campos: ['turma', 'classe', 'ano', 'fase', 'discs', 'data'],
+    depois: async d => {
+      const siglas = () => v('discs').split(',').map(x => x.trim()).filter(Boolean);
+      const ler = () => [...document.querySelectorAll('#resGrade tbody tr')].map(tr => ({ n: tr.querySelector('.rn').value.trim(), r: tr.querySelector('.rr').value, o: tr.querySelector('.ro').value.trim(), m: Object.fromEntries([...tr.querySelectorAll('.rc')].map(c => [c.dataset.s, c.dataset.v || ''])) })).filter(l => l.n);
+      const simb = { ok: '✓', x: '✗', '': '' };
+      const montar = ls => { const ss = siglas(); $('#resGrade').innerHTML = `<thead><tr><th>Nº</th><th>Nome</th>${ss.map(x => `<th>${esc(x)}</th>`).join('')}<th>Resultado</th><th></th></tr></thead><tbody>${ls.map((l, i) => { const esp = RES_ESP.includes(l.r);
+          return `<tr><td>${String(i + 1).padStart(2, '0')}</td><td><input class="rn" value="${esc(l.n)}" placeholder="Nome do aluno"></td>${ss.map(x => `<td><button type="button" class="rc ${l.m[x] || ''}" data-s="${esc(x)}" data-v="${l.m[x] || ''}" ${esp ? 'disabled' : ''}>${simb[l.m[x] || '']}</button></td>`).join('')}<td><select class="rr">${RES_OP.map(o => `<option ${o === l.r ? 'selected' : ''}>${o}</option>`).join('')}</select><input class="ro" value="${esc(l.o || '')}" placeholder="Texto da linha" ${esp ? '' : 'hidden'}></td><td><button type="button" class="b ghost rx" title="Tirar">🗑️</button></td></tr>`; }).join('')}</tbody>`; };
+      if (!v('discs')) $('#discs').value = ordenaSg((await disciplinas(v('turma'))).map(siglaDe)).join(', ');
+      montar(d.linhas && d.linhas.length ? d.linhas : Array.from({ length: 5 }, () => ({ n: '', r: '', o: '', m: {} })));
+      $('#discs').onchange = () => montar(ler());
+      $('#turma').onchange = async () => { $('#discs').value = ordenaSg((await disciplinas(v('turma'))).map(siglaDe)).join(', '); montar(ler()); };
+      $('#resMais').onclick = () => { const l = ler(); l.push({ n: '', r: '', o: '', m: {} }); montar(l); const ns = document.querySelectorAll('#resGrade .rn'); ns[ns.length - 1].focus(); };
+      $('#resTodos').onclick = () => { const l = ler().map(x => RES_ESP.includes(x.r) ? x : Object.assign(x, { r: 'Aprovado(a)', m: Object.fromEntries(siglas().map(sg => [sg, 'ok'])) })); montar(l); };
+      $('#resPuxa').onclick = async () => { const r = await puxarResultado(v('turma'), v('ano')); if (!r || !r.length) return alert('Nenhum aluno do ' + v('turma') + ' no cadastro deste aparelho. Cadastre na Gestão Escolar ou digite os nomes.');
+        if (ler().length && !confirm('Trocar a lista atual pelos alunos e notas do Diário?')) return; const comNota = r.flatMap(l => Object.keys(l.m)); $('#discs').value = ordenaSg(comNota.length ? comNota : siglas()).join(', '); montar(r);
+        const q = k => r.filter(l => l.r === k).length; alert(`${r.length} aluno(s): ${q('Aprovado(a)')} aprovado(s), ${q('Recuperação')} em recuperação, ${q('Reprovado(a)')} reprovado(s).` + (r.some(l => !l.r) ? `\n${r.filter(l => !l.r).length} sem notas no Diário: complete à mão.` : '')); };
+      $('#resGrade').onclick = e => { const c = e.target.closest('.rc'); if (c) { const nx = { '': 'ok', ok: 'x', x: '' }[c.dataset.v || '']; c.dataset.v = nx; c.className = 'rc ' + nx; c.textContent = simb[nx]; c.dispatchEvent(new Event('input', { bubbles: true })); return; }
+        const x = e.target.closest('.rx'); if (x) { const g = x.closest('table'); x.closest('tr').remove(); g.dispatchEvent(new Event('input', { bubbles: true })); } };
+      $('#resGrade').onchange = e => { if (e.target.classList.contains('rr')) { const tr = e.target.closest('tr'), esp = RES_ESP.includes(e.target.value), o = tr.querySelector('.ro'); o.hidden = !esp; if (esp && !o.value) o.value = e.target.value.toUpperCase(); tr.querySelectorAll('.rc').forEach(c => { c.disabled = esp; }); } };
+      lerRes = ler;
+    },
+    extra: d => { if (lerRes && document.querySelector('#resGrade')) d.linhas = lerRes(); },
+    doc: d => { const ss = (d.discs || '').split(',').map(x => x.trim()).filter(Boolean), ls = (d.linhas || []).filter(l => l.n), seg = (Object.values(SEGS).find(g => g.turmas.includes(d.turma)) || {}).nome || '';
+      const q = k => ls.filter(l => l.r === k).length, ck = { ok: '<b style="color:#1b8a3a">✓</b>', x: '<b style="color:#c62828">✗</b>', '': '' };
+      return `${cab('RESULTADO ' + (d.fase || 'PARCIAL').toUpperCase() + ' ' + (d.ano || ''))}
+        <table class="rs-top"><tr><td class="rs-ta"><small>TURMA</small><b>${esc(serieGrande(d.turma))}${d.classe ? ' ' + esc(d.classe) : ''}</b></td><td><small>SEGMENTO</small><b>${esc(seg || '—')}</b></td><td><small>APROVADOS</small><b style="color:#1565c0">${q('Aprovado(a)')}</b></td><td><small>RECUPERAÇÃO</small><b style="color:#c77700">${q('Recuperação')}</b></td><td><small>REPROVADOS</small><b style="color:#c62828">${q('Reprovado(a)')}</b></td></tr></table>
+        <table class="rs-t"><thead><tr><th class="rs-n">Nº</th><th class="rs-a">NOME</th>${ss.map(x => `<th>${esc(x)}</th>`).join('')}<th class="rs-r">RESULTADO</th></tr></thead><tbody>${ls.map((l, i) => `<tr><td class="rs-n">${String(i + 1).padStart(2, '0')}</td><td class="rs-a">${esc(l.n.toUpperCase())}</td>${RES_ESP.includes(l.r) ? `<td class="rs-e" colspan="${ss.length + 1}">${esc((l.o || l.r).toUpperCase())}</td>` : `${ss.map(x => `<td class="rs-c">${ck[(l.m || {})[x] || '']}</td>`).join('')}<td class="rs-r"><b style="color:${RES_COR[l.r] || '#1d2b4f'}">${esc((l.r || '').toUpperCase())}</b></td>`}</tr>`).join('')}</tbody></table>
+        <p class="rs-leg"><b style="color:#1b8a3a">✓</b> aprovado na disciplina · <b style="color:#c62828">✗</b> não aprovado na disciplina</p>
+        <p class="doc-data">${CIDADE.split(' —')[0]} — PA, ${extenso(d.data)}.</p>
+        <div class="doc-ass"><div><span></span>Secretaria Escolar</div><div><span></span>Direção</div></div>`; }
+  };
+
   /* ---------- contrato, recibo, frequência e histórico (modelos da secretaria) ---------- */
   const PRECOS = { 'Maternal': [481, 5778, 540, 6480, '6 x R$ 130,00 (R$ 780,00)'], 'Pré I': [481, 5778, 540, 6480, '6 x R$ 130,00 (R$ 780,00)'], 'Pré II': [481, 5778, 540, 6480, '6 x R$ 130,00 (R$ 780,00)'],
     '1º ano': [495, 5940, 554, 6648, '8 x R$ 185,00 (R$ 1.480,00)'], '2º ano': [495, 5940, 554, 6648, '8 x R$ 196,00 (R$ 1.568,00)'], '3º ano': [495, 5940, 554, 6648, '8 x R$ 196,00 (R$ 1.568,00)'],

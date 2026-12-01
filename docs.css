@@ -723,3 +723,19 @@ main#docs .tiles-doc .tile-doc{box-shadow:0 10px 18px rgba(2,10,45,.45)}
 .artes-sec .dica{color:#dbe7ff!important}.artes-sec .dica b{color:#ffd21c}
 .arte-bts .b.main{background:var(--ac);color:#0b2a6b;border-color:transparent;font-weight:800}
 .artes-cert{display:inline-block;margin:4px 0 10px;background:#ffd21c;color:#0b2a6b;text-decoration:none;font-weight:800}
+/* resultado da turma */
+.res-grade td{text-align:center}.res-grade .rn{min-width:220px}.res-grade .rc{width:34px;height:34px;border-radius:8px;border:2px solid #c9d6ea;background:#fff;font:900 18px Arial;cursor:pointer}
+.res-grade .rc.ok{background:#e3f6e8;border-color:#1b8a3a;color:#1b8a3a}.res-grade .rc.x{background:#fde8e8;border-color:#c62828;color:#c62828}.res-grade .rc:disabled{opacity:.3}
+.res-grade .ro{margin-top:4px;width:140px}
+.rs-top{width:calc(100% + 3mm);margin:0 -1.5mm 3mm;border-collapse:separate;border-spacing:1.5mm 0;min-width:0}
+.rs-top td{border:0;position:static;background:#eef3fc;border-radius:2.5mm;padding:1.6mm 2mm;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rs-top small{display:block;font:700 6.2pt Arial,sans-serif;letter-spacing:.6px;color:#6b7fa8}.rs-top b{font:800 12pt 'SEI Rubik',Arial,sans-serif;color:#0b2a6b}
+.rs-top td.rs-ta{background:linear-gradient(90deg,#0b2a6b,#1e4fb8)!important}.rs-top td.rs-ta small{color:#9fdcff}.rs-top td.rs-ta b{color:#ffd34d;font-size:14pt}
+.rs-t{width:100%;border-collapse:collapse;min-width:0;margin:0 0 2mm}
+.rs-t th{background:#0b2a6b!important;color:#fff!important;font:800 7.6pt Arial,sans-serif;padding:1.6mm .8mm;border:.3mm solid #0b2a6b;text-align:center;position:static;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rs-t th.rs-a{text-align:left;padding-left:2mm}.rs-t th.rs-r{background:#1e4fb8!important}
+.rs-t td{border:.3mm solid #c9d6ea;font:8.6pt Arial,sans-serif;padding:1.1mm 1mm;text-align:center;position:static;height:6mm}
+.rs-t td.rs-n{width:8mm;font-weight:800;color:#0b2a6b;background:#eef3fc}.rs-t td.rs-a{text-align:left;padding-left:2mm;color:#1d2b4f}.rs-t td.rs-c{width:9mm;font-size:11pt}.rs-t td.rs-r{width:28mm;font-size:8pt}
+.rs-t td.rs-e{font:800 8pt Arial,sans-serif;letter-spacing:1.5px;color:#5b6886;background:#f3f5f9}
+.rs-t tbody tr:nth-child(even) td:not(.rs-n):not(.rs-e){background:#f8fafe}
+.rs-leg{font:7.5pt Arial,sans-serif;color:#5b6886;margin:0 0 2mm}
