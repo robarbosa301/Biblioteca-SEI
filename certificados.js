@@ -5,21 +5,21 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const TIPOS = {
     nota10: { rotulo: 'ALUNO NOTA 10', emoji: '⭐', grande: 'NOTA 10', cor: '#ffd600', cor2: '#ffb300', texto2: '#0b1a4a', claro: 'rgba(255,214,0,.35)', painel: 'linear-gradient(180deg,#fff8a6 0,#ffe11a 45%,#ffb800 100%)', brilho: '#ffd600', balao: 'Você é demais! 🌟',
-      texto: 'Você mandou muito bem no {BIMESTRE} bimestre de {ANO} e conquistou a nota máxima! 🎉 Sua dedicação inspira a gente. Continue brilhando: o SEI tem muito orgulho de você!' },
+      texto: 'do(a) ______ ano, turma ______, alcançou NOTA 10 em ____________________ no {BIMESTRE} bimestre de {ANO}, com dedicação e excelência. Seu esforço merece reconhecimento. Parabéns!' },
     destaque: { rotulo: 'ALUNO DESTAQUE', emoji: '🧩', pecas: true, grande: 'DESTAQUE', cor: '#5dff4a', cor2: '#00c853', texto2: '#06183f', claro: 'rgba(93,255,74,.32)', painel: 'linear-gradient(180deg,#d6ffb8 0,#6dff52 45%,#00c853 100%)', brilho: '#5dff4a', balao: 'Cada jeito de aprender é especial! 🧩',
-      texto: 'Cada conquista sua no {BIMESTRE} bimestre de {ANO} mostrou garra, esforço e coragem. 💙 Você é destaque e inspira toda a Família SEI. Siga em frente: a gente acredita em você!' },
+      texto: 'do(a) ______ ano, turma ______, foi reconhecido(a) como ALUNO(A) DESTAQUE do {BIMESTRE} bimestre de {ANO}, pela disciplina, pelo esforço, pela evolução e pela inspiração que demonstrou. Parabéns!' },
     aprovado: { rotulo: 'ALUNO APROVADO', emoji: '🎓', grande: 'APROVADO', cor: '#ff9a1f', cor2: '#ff6a00', texto2: '#0b1a4a', claro: 'rgba(255,154,31,.32)', painel: 'linear-gradient(180deg,#ffe0b0 0,#ffb347 45%,#ff7a00 100%)', brilho: '#ff9a1f', balao: 'Partiu próxima série! 🚀', anual: true,
-      texto: 'Parabéns, você foi aprovado(a) no ano letivo de {ANO}! 🎓 Foi um ano de esforço e conquistas. Agora é comemorar e seguir em frente: a Família SEI tem orgulho de você!' }
+      texto: 'do(a) ______ ano, turma ______, foi APROVADO(A) no ano letivo de {ANO}, com esforço, dedicação e muitas conquistas. A Família SEI tem orgulho de você. Parabéns!' }
   };
   const TIPOS_L = ['nota10', 'destaque', 'aprovado'];
   const CHAVE = 'sei-certificados2';
   let st = { bim: '3º', ano: String(new Date().getFullYear()), nota10: '', destaque: '', aprovado: '', txt_nota10: TIPOS.nota10.texto, txt_destaque: TIPOS.destaque.texto, txt_aprovado: TIPOS.aprovado.texto, tamMed: 33 };
-  try { Object.assign(st, JSON.parse(localStorage.getItem(CHAVE) || '{}')); } catch (e) {}
+  try { const v = JSON.parse(localStorage.getItem(CHAVE) || '{}'); if (!v.msgV3) { delete v.txt_nota10; delete v.txt_destaque; delete v.txt_aprovado; v.msgV3 = 1; } Object.assign(st, v); } catch (e) {}
   const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(st)); } catch (e) {} };
   const nomes = tipo => (st[tipo] || '').split(/\r?\n/).map(s => s.replace(/^\s*\d+[\s.)-]*/, '').trim()).filter(Boolean);
   // no certificado o nome sai com iniciais maiúsculas
   const bonito = n => n.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/ (Da|De|Do|Das|Dos|E)(?= )/g, w => w.toLowerCase());
-  const tamNomeMm = nm => Math.min(10, 150 / Math.max(8, nm.length * .62));
+  const tamNomeMm = nm => Math.min(10.6, 158 / Math.max(8, nm.length * .62));
   const msg = tipo => (st['txt_' + tipo] || TIPOS[tipo].texto).replace(/\{BIMESTRE\}/g, st.bim).replace(/\{ANO\}/g, st.ano);
   const carregar = (g, src) => window[g] ? Promise.resolve() : new Promise((ok, er) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = er; document.head.append(s); });
 
@@ -84,15 +84,17 @@
   // folha do certificado (A4 deitada, em mm). semTexto: só a arte, para o fundo do Word
   function certificado(tipo, nome, semTexto) {
     const T = TIPOS[tipo], el = document.createElement('div'), nm = bonito(nome), some = semTexto ? ' style="visibility:hidden"' : ''; el.className = 'ct-art cn';
-    el.innerHTML = `<img class="cn-arte" src="assets/certificados/arte-${tipo}.jpg?v=1" alt="">
-      <div class="cn-papel"></div><div class="cn-ouro"></div>
-      <div class="cn-tit">CERTIFICADO</div><div class="cn-sub">DE RECONHECIMENTO</div>
-      <span class="cn-chip">${T.anual ? 'ANO LETIVO ' + esc(st.ano) : esc(st.bim) + ' BIMESTRE · ' + esc(st.ano)}</span>
-      <div class="cn-para"${some}>Certificamos que</div>
-      <div class="cn-nome"><span style="font-size:${tamNomeMm(nm)}mm${semTexto ? ';visibility:hidden' : ''}">${esc(nm)}</span></div>
-      <p class="cn-msg"${some}>${esc(msg(tipo))}</p>
-      <div class="cn-data">São Miguel do Guamá – PA, ____ de __________ de ${esc(st.ano)}.</div>
-      <div class="cn-ass"><div><i></i>Direção</div><div><i></i>Coordenação Pedagógica</div></div>
+    el.innerHTML = `<img class="cn-fundo" src="assets/certificados/fundo-${tipo}.jpg?v=1" alt=""><div class="cn-veu"></div><div class="cn-moldura"></div>
+      <div class="cn-papel-logo"></div><img class="cn-logo" src="assets/docs/logo-sei.png" alt="">
+      <div class="cn-tit">CERTIFICADO</div><div class="cn-sub">DE RECONHECIMENTO · ${T.anual ? 'ANO LETIVO ' : esc(st.bim) + ' BIMESTRE · '}${esc(st.ano)}</div>
+      <img class="cn-titulo t-${tipo}" src="assets/certificados/titulo-${tipo}.webp?v=1" alt="">
+      <div class="cn-card"></div>
+      <div class="cn-txt"><div class="cn-para"${some}>Certificamos que</div>
+        <div class="cn-nome"><span style="font-size:${tamNomeMm(nm)}mm${semTexto ? ';visibility:hidden' : ''}">${esc(nm)}</span></div>
+        <p class="cn-msg"${some}>${esc(msg(tipo))}</p>
+        <div class="cn-data">São Miguel do Guamá – PA, ____ de ______________ de ${esc(st.ano)}.</div>
+        <div class="cn-ass"><div><i></i>Direção</div><div><i></i>Coordenação Pedagógica</div></div></div>
+      <img class="cn-masc" src="assets/docs/mascote-sei.png?v=14" alt="">
       <div class="cn-frase">INCENTIVO É SÓ PARA <b>QUEM ACREDITA.</b></div>
       <div class="cn-legal">Credenciado pelo Certificado nº 059, de 17/04/2006 · Autorizado pela Resolução nº 614, de 14/11/2024 – CEE/PA · Código INEP 15590798</div>`;
     return el;
@@ -161,16 +163,16 @@
       cabs.push({ rid: 'rF' + gi, arq: `fundo-${t}.jpeg`, dados: await (await fetch(cv.toDataURL('image/jpeg', .9))).arrayBuffer(), xml: desenho('rF' + gi, 900 + gi, 297 * 36000, 210 * 36000, true) });
       const sect = `<w:sectPr><w:headerReference w:type="default" r:id="rH${gi + 1}"/><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="${tw(Mm.para)}" w:right="${tw(Mm.dir)}" w:bottom="${tw(8)}" w:left="${tw(Mm.esq)}" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>`;
       ns.forEach((n, i) => { const nm = bonito(n), fim = i === ns.length - 1, rp = (fonte, sz, cor, b) => `<w:rPr><w:rFonts w:ascii="${fonte}" w:hAnsi="${fonte}" w:cs="${fonte}"/>${b ? '<w:b/>' : ''}<w:color w:val="${cor}"/><w:sz w:val="${Math.round(sz * 2)}"/></w:rPr>`;
-        corpo += `<w:p><w:pPr>${i ? '<w:pageBreakBefore/>' : ''}<w:spacing w:before="0" w:after="0" w:line="${tw(Mm.lParaN)}" w:lineRule="exact"/><w:jc w:val="center"/></w:pPr><w:r>${rp('Arial', 12, '1E4FB8', 1)}<w:t>Certificamos que</w:t></w:r></w:p>`;
-        const nl = Math.min(2, Math.max(1, Math.ceil(nm.length * .62 * tamNomeMm(nm) / 72))), lh = Math.min(tamNomeMm(nm) * 1.22, 24 / nl - 1.5), fz = Math.min(tamNomeMm(nm), lh / 1.22), pad = (24 - nl * lh) / 2;
+        corpo += `<w:p><w:pPr>${i ? '<w:pageBreakBefore/>' : ''}<w:spacing w:before="0" w:after="0" w:line="${tw(Mm.lParaN)}" w:lineRule="exact"/><w:jc w:val="center"/></w:pPr><w:r>${rp('Arial', 14, '1E4FB8', 1)}<w:t>Certificamos que</w:t></w:r></w:p>`;
+        const nl = 1, lh = 14, fz = Math.min(tamNomeMm(nm), 10.6), pad = 0;
         corpo += `<w:p><w:pPr><w:spacing w:before="${tw(pad)}" w:after="${tw(pad)}" w:line="${tw(lh)}" w:lineRule="exact"/><w:jc w:val="center"/></w:pPr><w:r>${rp('Arial Black', fz * 2.835 * .9, '0B2A6B', 1)}<w:t xml:space="preserve">${X(nm)}</w:t></w:r></w:p>`;
-        corpo += `<w:p><w:pPr><w:spacing w:before="${tw(Mm.antesMsg)}" w:after="0" w:line="${tw(Mm.lMsg)}" w:lineRule="exact"/><w:ind w:left="${tw(Mm.msgRec)}" w:right="${tw(Mm.msgRec)}"/><w:jc w:val="center"/>${fim && gi < grupos.length - 1 ? sect : ''}</w:pPr><w:r>${rp('Arial', 10.5, '1D2B4F', 0)}<w:t xml:space="preserve">${X(msg(t))}</w:t></w:r></w:p>`;
+        corpo += `<w:p><w:pPr><w:spacing w:before="${tw(Mm.antesMsg)}" w:after="0" w:line="${tw(Mm.lMsg)}" w:lineRule="exact"/><w:ind w:left="${tw(Mm.msgRec)}" w:right="${tw(Mm.msgRec)}"/><w:jc w:val="center"/>${fim && gi < grupos.length - 1 ? sect : ''}</w:pPr><w:r>${rp('Arial', 12.5, '1D2B4F', 0)}<w:t xml:space="preserve">${X(msg(t))}</w:t></w:r></w:p>`;
         if (fim && gi === grupos.length - 1) corpo += sect; });
     }
     baixar(await docx(corpo, [], cabs), `Certificados-${st.bim}-Bimestre-${st.ano}.docx`);
   }
   // posições (mm) do texto no certificado — as mesmas do CSS (.ca-para, .ca-nome, .ca-msg)
-  const Mm = { para: 66, lParaN: 7, lNome: 24, antesMsg: 3, lMsg: 5.4, lado: 30, msgRec: 0, esq: 215, dir: 11 };
+  const Mm = { para: 95, lParaN: 7, lNome: 14, antesMsg: 4.5, lMsg: 6.9, lado: 30, msgRec: 0, esq: 50.3, dir: 50.3 };
   async function medalhasWord(aviso) {
     const l = lista(); if (!l.length) return alert('Coloque pelo menos um nome.'); aviso('⏳ Desenhando…'); const imgs = await medalhasImgs(), g = grade(), midias = [], rid = {};
     for (const t of Object.keys(imgs)) { rid[t] = 'rM' + t; midias.push({ arq: `medalha-${t}.png`, rid: rid[t], dados: await (await fetch(imgs[t])).arrayBuffer() }); }

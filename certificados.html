@@ -17,24 +17,28 @@
 .ct-prev{display:flex;flex-direction:column;gap:14px}
 .ct-cv{width:100%;max-width:760px;height:auto;box-shadow:0 6px 20px rgba(0,0,0,.25);border-radius:4px}
 .ct-meds{display:flex;gap:12px;flex-wrap:wrap}
-/* certificado novo: arte à esquerda, papel com o texto à direita (A4 deitada) */
+/* certificado: arte nítida ao fundo, título da arte no alto, cartão com o texto (A4 deitada) */
+@font-face{font-family:SeiBarlow;src:url(assets/fonts/BarlowCondensed-SemiBold.ttf)}@font-face{font-family:SeiInter;src:url(assets/fonts/Inter-SemiBold.ttf)}
 .cn{background:#0b2a6b;color:#0b2a6b}
-.cn-arte{position:absolute;left:0;top:0;width:210mm;height:210mm;display:block}
-.cn-papel{position:absolute;left:204mm;top:0;width:93mm;height:210mm;background:linear-gradient(180deg,#fffdf6,#f6f1e4);clip-path:polygon(4mm 0,100% 0,100% 100%,3mm 100%,0 196mm,5mm 182mm,1mm 168mm,6mm 150mm,2mm 132mm,6mm 116mm,1mm 98mm,5mm 82mm,0 64mm,5mm 46mm,1mm 30mm,6mm 14mm);box-shadow:-2mm 0 4mm rgba(0,0,0,.4)}
-.cn-ouro{position:absolute;left:212mm;top:6mm;width:79mm;height:198mm;border:.6mm solid #d4a72c;border-radius:3mm;box-shadow:inset 0 0 0 1.2mm rgba(212,167,44,.15)}
-.cn-tit{position:absolute;left:212mm;width:79mm;top:15mm;text-align:center;font:900 8.6mm/1 SeiRubik,Arial Black,sans-serif;letter-spacing:.3mm;color:#0b2a6b}
-.cn-sub{position:absolute;left:212mm;width:79mm;top:27mm;text-align:center;font:700 3.6mm SeiPoppins,Arial,sans-serif;letter-spacing:1.2mm;color:#c18f0a}
-.cn-chip{position:absolute;left:226mm;width:51mm;top:36mm;text-align:center;background:#0b2a6b;color:#ffd21c;border-radius:99px;font:700 3.4mm/7mm SeiPoppins,Arial,sans-serif;letter-spacing:.3mm}
-.cn-para{position:absolute;left:215mm;width:73mm;top:62mm;text-align:center;font:700 4.6mm SeiPoppins,Arial,sans-serif;color:#1e4fb8}
-.cn-nome{position:absolute;left:215mm;width:73mm;top:69mm;height:24mm;display:flex;align-items:center;justify-content:center;text-align:center;border-bottom:.5mm solid #0b2a6b}
-.cn-nome span{font-family:SeiRubik,Arial Black,sans-serif;font-weight:900;line-height:1.12;color:#0b2a6b}
-.cn-msg{position:absolute;left:215mm;width:73mm;top:97mm;margin:0;text-align:center;font:3.7mm/1.45 Arial,sans-serif;color:#1d2b4f}
-.cn-data{position:absolute;left:213mm;width:77mm;top:146mm;text-align:center;font:2.75mm Arial,sans-serif;color:#33415f;white-space:nowrap}
-.cn-ass{position:absolute;left:222mm;width:59mm;top:156mm;display:flex;flex-direction:column;gap:9mm}
-.cn-ass div{text-align:center;font:700 3.2mm SeiPoppins,Arial,sans-serif;color:#0b2a6b}.cn-ass i{display:block;border-top:.4mm solid #0b2a6b;margin:0 0 1mm}
-.cn-ass div:first-child{margin-top:8mm}
-.cn-frase{position:absolute;left:212mm;width:79mm;top:189mm;text-align:center;font:900 3.2mm SeiRubik,Arial Black,sans-serif;color:#0b2a6b;letter-spacing:.2mm}.cn-frase b{color:#c18f0a}
-.cn-legal{position:absolute;left:214mm;width:75mm;top:195mm;text-align:center;font:2.15mm/1.3 Arial,sans-serif;color:#5b6886}
+.cn-fundo{position:absolute;left:0;top:0;width:297mm;height:210mm;display:block}
+.cn-veu{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,18,70,0) 80%,rgba(4,18,70,.92) 100%),radial-gradient(ellipse at 50% 32%,rgba(8,30,110,.15) 0,rgba(4,18,70,.55) 70%)}
+.cn-moldura{position:absolute;left:3.7mm;top:3.7mm;right:3.7mm;bottom:3.7mm;border:.8mm solid #ffd21c;border-radius:3.7mm;box-shadow:inset 0 0 0 1.6mm rgba(255,210,28,.18)}
+.cn-papel-logo{position:absolute;left:7.5mm;top:5.5mm;width:69mm;height:46.5mm;background:url(assets/certificados/papel-logo.png?v=1) 0 0/100% 100% no-repeat}
+.cn-logo{position:absolute;left:13.8mm;top:9mm;width:56.6mm}
+.cn-tit{position:absolute;right:12.2mm;top:11.6mm;text-align:right;font:900 6.9mm/1 SeiRubik,Arial Black,sans-serif;color:#fff;letter-spacing:1.85mm;text-shadow:0 .8mm 0 #071c55}
+.cn-sub{position:absolute;right:12.7mm;top:20.6mm;text-align:right;font:4mm SeiBarlow,Arial,sans-serif;color:#ffd21c;letter-spacing:.8mm}
+.cn-titulo{position:absolute;left:103.6mm;top:4.8mm;width:89.8mm}.cn-titulo.t-nota10{left:97.5mm;top:9mm;width:102mm}.cn-titulo.t-aprovado{left:94.5mm;top:9mm;width:108mm}
+.cn-card{position:absolute;left:37.7mm;right:37.7mm;top:87.4mm;height:107.7mm;background:url(assets/certificados/papel-cartao.png?v=1) 0 0/100% 100% no-repeat}
+.cn-txt{position:absolute;left:50.3mm;right:50.3mm;top:95.2mm;text-align:center;color:#0b2a6b}
+.cn-para{font:5mm SeiPoppins,Arial,sans-serif;color:#1e4fb8;font-weight:700}
+.cn-nome{margin:1.6mm auto 0;width:158.7mm;min-height:13.3mm;border-bottom:.5mm solid #0b2a6b;display:flex;align-items:flex-end;justify-content:center}
+.cn-nome span{font-family:SeiRubik,Arial Black,sans-serif;font-weight:900;line-height:1.2;letter-spacing:.15mm;color:#0b2a6b}
+.cn-msg{margin:4.5mm 0 0;font:4.6mm/1.5 SeiInter,Arial,sans-serif;color:#1d2b4f}
+.cn-data{margin-top:6mm;font:3.6mm SeiInter,Arial,sans-serif;color:#33415f}
+.cn-ass{display:flex;justify-content:center;gap:31.7mm;margin-top:19mm}.cn-ass div{width:58.2mm;font:700 3.4mm SeiPoppins,Arial,sans-serif;color:#0b2a6b}.cn-ass i{display:block;border-top:.45mm solid #0b2a6b;margin-bottom:1.1mm}
+.cn-masc{position:absolute;left:9mm;bottom:10.6mm;width:45mm;filter:drop-shadow(0 2mm 2.5mm rgba(0,0,0,.45))}
+.cn-frase{position:absolute;right:10.6mm;bottom:15.3mm;width:31.7mm;text-align:center;font:4mm/1.12 SeiBarlow,Arial,sans-serif;color:#fff;letter-spacing:.25mm}.cn-frase b{color:#ffd21c;font-weight:400}
+.cn-legal{position:absolute;left:0;right:0;bottom:5.8mm;text-align:center;font:2.8mm SeiInter,Arial,sans-serif;color:#dbe7ff}
 /* certificado (A4 deitada, em mm) */
 .ct-art{position:relative;width:297mm;height:210mm;font-family:SeiPoppins,Arial,sans-serif;color:#fff;overflow:hidden;background:#0a2a8a}
 .ct-art *{box-sizing:border-box}
@@ -92,7 +96,7 @@
 <main id="ct"></main>
 <footer class="no-print"><p>Os nomes ficam guardados <b>neste aparelho</b>. Imprima sempre em <b>tamanho real (100%)</b>.</p></footer>
 <script src="escola-dados.js?v=2"></script>
-<script src="certificados.js?v=14"></script>
+<script src="certificados.js?v=16"></script>
 <script src="offline.js?v=3"></script>
 </body>
 </html>
