@@ -21,6 +21,21 @@
 .lt-prev canvas{max-width:100%;height:auto;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 .lt-prev p{color:#dfeaff;margin:8px 0 0;font-size:14px}
 /* a arte (em milímetros) — estilo post, cores neon */
+/* listão de resultados */
+.lt-tipos{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.lt-sg{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13px}.lt-sg input{font:inherit;padding:7px 9px;border:1px solid var(--bd);border-radius:9px}
+.res-grade{border-collapse:collapse;width:100%}.res-grade th,.res-grade td{padding:4px;text-align:center;font-size:13px;border-bottom:1px solid #e3e8f2}.res-grade .rn{min-width:200px;width:100%;font:inherit;padding:6px 8px;border:1px solid var(--bd);border-radius:8px}
+.res-grade .rc{width:34px;height:34px;border-radius:8px;border:2px solid #c9d6ea;background:#fff;font:900 18px Arial;cursor:pointer}
+.res-grade .rc.ok{background:#e3f6e8;border-color:#1b8a3a;color:#1b8a3a}.res-grade .rc.x{background:#fde8e8;border-color:#c62828;color:#c62828}.res-grade .rc:disabled{opacity:.3}
+.res-grade select,.res-grade .ro{font:inherit;padding:5px;border:1px solid var(--bd);border-radius:8px}.res-grade .ro{display:block;margin-top:4px;width:130px}.res-grade .ro[hidden]{display:none}
+.zr-t{margin:1.4em auto 0;font-family:SeiPoppins,Arial,sans-serif;color:#0b2a6b}
+.zr-l{display:grid;align-items:center;margin-bottom:.25em;background:#eef3fc;border-radius:.5em;border-left:.3em solid #ffd21c}
+.zr-l>span{padding:.32em .15em;text-align:center;white-space:nowrap;overflow:hidden}
+.zr-l .zr-n{font-weight:800}.zr-l .zr-a{text-align:left;font-weight:700;padding-left:.4em}
+.zr-l .zr-r{font-family:SeiRubik,Arial Black,sans-serif;font-weight:800;font-size:.72em}
+.zr-l .zr-e{color:#5b6886;font-weight:800;letter-spacing:.12em}
+.zr-h{background:#0b2a6b;border-left-color:#0b2a6b}.zr-h>span{color:#fff;font-family:SeiRubik,Arial Black,sans-serif;font-weight:800;font-size:.8em;padding:.5em .1em}.zr-h .zr-r{background:#1e4fb8;border-radius:0 .5em .5em 0;align-self:stretch;display:flex;align-items:center;justify-content:center}
+.zr-ok{color:#1b8a3a;font-size:1.15em}.zr-x{color:#c62828;font-size:1.15em}
 /* estilo arte nova */
 .cz.arte{background:#0b2a6b;color:#0b2a6b}
 .za-fundo{left:0;top:0;width:100%;height:100%;object-fit:cover}
@@ -34,7 +49,7 @@
 .za-pincel{position:relative;font-family:SeiRubik,Arial Black,sans-serif;font-weight:900;color:#0b2370;padding:.32em 1.6em .38em;background:center/100% 100% no-repeat;transform:rotate(-1.5deg) skewX(-8deg);white-space:nowrap;filter:drop-shadow(0 .15em .2em rgba(0,0,0,.35))}
 .za-sub{position:relative;margin-top:.5em;color:#fff;font-weight:700;text-shadow:0 .1em .3em rgba(0,0,0,.6);text-align:center}
 .za-papel{position:relative;z-index:4;flex:1 1 auto;min-height:0;display:flex;background:url(assets/certificados/papel-cartao.webp?v=1) 0 0/100% 100% no-repeat;filter:drop-shadow(0 .6mm 1mm rgba(0,0,0,.45))}
-.za-papel .cz-corpo{flex:1 1 auto}
+.za-papel .cz-corpo{flex:1 1 0;min-width:0}
 .cz.arte .cz-bloco{background:transparent}
 .cz.arte .cz-faixa h3,.cz.arte .cz-faixa span{color:#fff}.cz.arte .cz-qt{color:#ffd21c}
 .cz.arte .cz-bloco li{background:#eef3fc!important;border-left-color:#ffd21c!important;color:#0b2a6b!important}
@@ -105,7 +120,7 @@
 <main id="lt"></main>
 <footer class="no-print"><p>O rascunho fica guardado <b>neste aparelho</b>. Imprima sempre em <b>tamanho real (100%)</b>, depois corte nas marcas e monte o painel seguindo o número de cada folha.</p></footer>
 <script src="escola-dados.js?v=2"></script>
-<script src="listao.js?v=12"></script>
+<script src="listao.js?v=18"></script>
 <script src="offline.js?v=3"></script>
 </body>
 </html>

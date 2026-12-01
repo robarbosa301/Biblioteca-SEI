@@ -16,9 +16,20 @@
   const anoPad = () => { const d = new Date(); return String(d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1); };
   const PADRAO = { titulo: 'APROVADOS', chamada: 'É OFICIAL: VOCÊS PASSARAM! 🎉', sub: 'Cada nome aqui é uma conquista. Orgulho do SEI! 💙', balao: 'Eu sabia que vocês conseguiam! 😄',
     fala1: 'Professores: Vocês arrasaram! 👏', fala2: 'Famílias: Que orgulho de vocês! 💙', tags: '#AprovadosSEI #FamíliaSEI #OrgulhoSEI' };
-  let st = Object.assign({ ano: anoPad(), modo: 'turma', tam: 0, ori: 'p', fundo: 'arte', turmas: [] }, PADRAO);
+  let st = Object.assign({ ano: anoPad(), modo: 'turma', tam: 0, ori: 'p', fundo: 'arte', turmas: [], tipo: 'aprovados', tituloRes: 'RESULTADO FINAL' }, PADRAO);
   try { const s = JSON.parse(localStorage.getItem(CHAVE) || 'null'); if (s) { if (!s.arteV1) { s.fundo = 'arte'; s.arteV1 = 1; } st = Object.assign(st, s); } } catch (e) {}
   const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(st)); } catch (e) {} };
+  // listão de resultados: situação em cada disciplina e o resultado final
+  const SIGLA = { 'língua portuguesa': 'L.POR', 'português': 'L.POR', 'arte': 'ART', 'artes': 'ART', 'história': 'HIS', 'geografia': 'GEO', 'matemática': 'MAT', 'ciências': 'CIE', 'educação física': 'ED.FI', 'inglês': 'ING', 'língua inglesa': 'ING', 'espanhol': 'ESP', 'ensino religioso': 'E.REL', 'biologia': 'BIO', 'física': 'FIS', 'química': 'QUI', 'filosofia': 'FIL', 'sociologia': 'SOC', 'literatura': 'LIT', 'redação': 'RED', 'estudos amazônicos': 'E.AM', 'educação financeira': 'E.FIN', 'empreendedorismo': 'EMP', 'informática': 'INF' };
+  const ORD_SG = ['L.POR', 'LIT', 'RED', 'ART', 'HIS', 'GEO', 'MAT', 'CIE', 'BIO', 'FIS', 'QUI', 'ED.FI', 'ING', 'ESP', 'E.REL', 'FIL', 'SOC', 'E.AM', 'E.FIN', 'EMP', 'INF'];
+  const siglaDe = n => SIGLA[(n || '').toLowerCase().trim()] || (n || '').trim().slice(0, 3).toUpperCase();
+  const ordenaSg = l => [...new Set(l)].sort((a, b) => (ORD_SG.indexOf(a) + 1 || 99) - (ORD_SG.indexOf(b) + 1 || 99));
+  const SG_PAD = 'L.POR, ART, HIS, GEO, MAT, CIE, ED.FI, ING';
+  const RES_OP = ['', 'Aprovado(a)', 'Recuperação', 'Reprovado(a)', 'Desistente', 'Transferido(a)', 'Remanejado(a)'], RES_ESP = ['Desistente', 'Transferido(a)', 'Remanejado(a)'];
+  const RES_COR = { 'Aprovado(a)': '#1565c0', 'Recuperação': '#c77700', 'Reprovado(a)': '#c62828' };
+  const sgDe = t => (t.discs || SG_PAD).split(',').map(x => x.trim()).filter(Boolean);
+  const linhasDe = t => (t.res || []).filter(l => l.n && l.n.trim());
+  const ehRes = () => st.tipo === 'resultado';
   const nomesDe = t => (t.nomes || '').split(/\r?\n/).map(s => s.replace(/^\s*\d+[\s.)-]*/, '').replace(/\s*\*+\s*$/, '').trim()).filter(Boolean);
 
   /* ---------- medidas ---------- */
@@ -39,11 +50,21 @@
       h += `<span style="position:absolute;left:${dx}mm;top:${dy}mm;font-size:${tam * (emo ? 1 : .8) * (.8 + rnd() * .5)}mm;transform:rotate(${(rnd() - .5) * 40}deg);opacity:${festa ? (emo ? .22 : .38) : (emo ? .14 : .22)};color:${cs[i % cs.length]};font-family:SeiRubik,Arial Black,sans-serif;white-space:nowrap">${t}</span>`; }
     return h;
   }
+  const tabelaRes = (t, lw) => { const ck = { ok: '<b class="zr-ok">✓</b>', x: '<b class="zr-x">✗</b>' }, wc = lw * .38 / Math.max(1, t.sg.length);
+    const cols = `grid-template-columns:${lw * .065}mm ${lw * .395}mm ${t.sg.map(() => wc + 'mm').join(' ')} ${lw * .16}mm`;
+    const cab2 = `<div class="zr-l zr-h" style="${cols}"><span class="zr-n">Nº</span><span class="zr-a">NOME</span>${t.sg.map(x => `<span>${esc(x)}</span>`).join('')}<span class="zr-r">RESULTADO</span></div>`;
+    return `<div class="zr-t" style="width:${lw}mm">${cab2}${t.res.map((l, i) => `<div class="zr-l" style="${cols}"><span class="zr-n">${String(i + 1).padStart(2, '0')}</span><span class="zr-a">${esc(l.n.toUpperCase())}</span>${RES_ESP.includes(l.r) ? `<span class="zr-e" style="grid-column:3 / -1">${esc((l.o || l.r).toUpperCase())}</span>` : `${t.sg.map(x => `<span class="zr-c">${ck[(l.m || {})[x]] || ''}</span>`).join('')}<span class="zr-r" style="color:${RES_COR[l.r] || '#1d2b4f'}">${esc((l.r || '').toUpperCase())}</span>`}</div>`).join('')}</div>`; };
+  // ajusta a letra da tabela para ocupar o papel sem passar
+  function ajustarRes(el) { const c = el.querySelector('.cz-corpo'), t = el.querySelector('.zr-t'); let lo = 1.6, hi = 6;
+    const cabe = f => { t.style.fontSize = f + 'mm'; return t.offsetHeight <= c.clientHeight + 1 && [...t.querySelectorAll('.zr-a,.zr-r,.zr-h span')].every(x => x.scrollWidth <= x.clientWidth + 1); };
+    for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; if (cabe(m)) lo = m; else hi = m; } cabe(lo);
+    const ls = [...t.querySelectorAll('.zr-l:not(.zr-h)')], sobra = c.clientHeight - t.offsetHeight - 4; if (sobra > 0 && ls.length) { const ex = Math.min(sobra / ls.length, t.querySelector('.zr-l').offsetHeight * 1.2); ls.forEach(l => { l.style.minHeight = (l.offsetHeight + ex * .7) + 'px'; l.style.marginBottom = 'calc(.25em + ' + ex * .3 + 'px)'; }); }
+    return [lo, 1]; }
   // estilo "arte nova": mesmo visual dos certificados (fundo da arte, emblema, papel cortado, mascote e rodapé)
   function montarArte(lista, W, H) {
-    const s = Math.min(W, H * .78), p = s * .045, uma = st.modo === 'turma' && lista.length === 1, tot = lista.reduce((a, t) => a + t.nomes.length, 0);
+    const s = Math.min(W, H * .78), p = s * .045, uma = st.modo === 'turma' && lista.length === 1 || ehRes(), tot = ehRes() ? lista[0].res.filter(l => l.r === 'Aprovado(a)').length : lista.reduce((a, t) => a + t.nomes.length, 0);
     const hero = Math.min(H * .34, W * .5), rod = Math.max(s * .07, 10), moldura = s * .018;
-    const tit = Math.min(hero * .34, (W * .6) / (Math.max(5, (st.titulo || 'APROVADOS').length) * .72));
+    const titulo = ehRes() ? (st.tituloRes || 'RESULTADO FINAL') : (st.titulo || 'APROVADOS'); const tit = Math.min(hero * .34, (W * .6) / (Math.max(5, titulo.length) * .72));
     const el = document.createElement('div'); el.className = 'cz arte' + (uma ? ' cz-uma' : '');
     Object.assign(el.style, { width: W + 'mm', height: H + 'mm', padding: `${moldura * 2.2}mm ${p}mm 0` });
     const rot = uma ? `${esc(lista[0].turma)} · ${esc(st.ano)}` : `Ano letivo ${esc(st.ano)}`;
@@ -52,18 +73,18 @@
       <div class="za-qt" style="right:${p * .7}mm;top:${moldura * 2.4}mm;font-size:${hero * .06}mm"><b style="font-size:2.3em;line-height:.9;display:block">${tot}</b>aprovado${tot === 1 ? '' : 's'} 🎓</div>
       <div class="za-hero" style="height:${hero}mm"><img class="za-pincelada" src="assets/certificados/pincel-azul.webp?v=1" alt="" style="width:${W * .95}mm;top:${hero * .08}mm">
         <img class="za-estrela" src="assets/certificados/estrela.webp?v=2" alt="" style="height:${hero * .5}mm">
-        <b class="za-tit" style="font-size:${tit}mm;margin-top:-${hero * .09}mm">${esc(st.titulo || 'APROVADOS')}</b>
+        <b class="za-tit" style="font-size:${tit}mm;margin-top:-${hero * .09}mm">${esc(titulo)}</b>
         <div class="za-pincel" style="font-size:${hero * .115}mm;margin-top:-${hero * .1}mm;padding-top:${hero * .07}mm;background-image:url(assets/certificados/pincel.webp?v=1)">${rot}</div>
         <img class="za-selo" src="assets/docs/selo-n1.png?v=1" alt="Nº 1 em aprovação" style="width:${W * .44}mm;margin-top:${hero * .045}mm"></div>
       <img class="za-medalha" src="assets/certificados/medalha.webp?v=2" alt="" style="left:${p * .15}mm;top:${moldura * 2.2 + hero * .86}mm;width:${hero * .24}mm">
       <img class="za-masc3" src="assets/docs/mascote-sei.png?v=14" alt="" style="right:${p * .3}mm;top:${moldura * 2.2 + hero * .6}mm;height:${hero * .5}mm">
-      <div class="za-papel" style="padding:${p * .75}mm ${p * .85}mm ${p * .6}mm ${p * .85}mm;margin-bottom:${p * .35}mm"><div class="cz-corpo"><div class="cz-cols"></div></div></div>
+      <div class="za-papel" style="padding:${p * .75}mm ${p * .85}mm ${p * .6}mm ${p * .85}mm;margin-bottom:${p * .35}mm"><div class="cz-corpo">${ehRes() ? tabelaRes(lista[0], W - 2 * p - 2 * p * .85 - 2) : '<div class="cz-cols"></div>'}</div></div>
       
       <div class="za-rod" style="height:${rod}mm;font-size:${Math.min(rod * .24, (W - 2 * p) / 70)}mm;margin:0 -${p}mm;padding:0 ${p}mm"><span>📍 Travessa Padre Sátiro, nº 442 · São Miguel do Guamá – PA</span><span>📞 (91) 9 8124-8323</span><span>📷 @_sei01</span><span class="za-frase">INCENTIVO É SÓ PARA <b>QUEM ACREDITA.</b></span></div>`;
     return { el, p };
   }
   function montar(lista, W, H) {
-    if (st.fundo === 'arte') return montarArte(lista, W, H);
+    if (st.fundo === 'arte' || ehRes()) return montarArte(lista, W, H);
     const deitado = W > H, s = Math.min(W, H * .78), p = s * .035, festa = st.fundo !== 'leve', uma = st.modo === 'turma' && lista.length === 1;
     const topo = s * .075, hero = deitado ? Math.min(H * .3, W * .18) : Math.min(H * .25, W * .36), rod = Math.max(s * .06, 10);
     const el = document.createElement('div'); el.className = 'cz ' + (festa ? 'festa' : 'leve') + (uma ? ' cz-uma' : '');
@@ -126,14 +147,15 @@
     if (!W) ({ W, H } = medidas()); const { el, p } = montar(lista, W, H);
     const fora = document.createElement('div'); Object.assign(fora.style, { position: 'absolute', left: '0', top: '0', zIndex: '-5', pointerEvents: 'none' }); fora.append(el); document.body.append(fora);
     await Promise.all([...el.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))); if (document.fonts) { await document.fonts.load('10px SeiRubik'); await document.fonts.load('10px SeiPoppins'); }
-    const fit = ajustar(el, p, lista);
+    const fit = ehRes() ? ajustarRes(el) : ajustar(el, p, lista);
     let caixa = null; if (semNomes) { const r0 = el.getBoundingClientRect(), c = el.querySelector('.cz-corpo'), r1 = c.getBoundingClientRect(), k = W / r0.width; caixa = { x: (r1.left - r0.left) * k, y: (r1.top - r0.top) * k, w: r1.width * k, h: r1.height * k }; c.style.visibility = 'hidden'; }
     await carregar('html2pdf', 'assets/vendor/html2pdf.bundle.min.js'); await carregar('html2canvas', 'assets/vendor/html2canvas-1.4.1.min.js');
     const pxmm = 96 / 25.4, area = W * H * pxmm * pxmm; const sc = escala || Math.min(150 / 96, Math.sqrt(15.5e6 / area));
     const r = el.getBoundingClientRect(); const canvas = await html2canvas(el, { ignoreElements: n => n.parentElement === document.body && !n.contains(el), scale: sc, useCORS: true, backgroundColor: '#ffffff', logging: false, x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height, windowWidth: Math.max(document.documentElement.clientWidth, Math.ceil(r.width)), windowHeight: Math.max(innerHeight, Math.ceil(r.height)), scrollX: 0, scrollY: 0 });
     fora.remove(); return { canvas, fit, W, H, caixa };
   }
-  const paineis = () => { const t = st.turmas.map(x => ({ turma: x.turma, nomes: nomesDe(x) })).filter(x => x.turma && x.nomes.length); return st.modo === 'turma' ? t.map(x => [x]) : t.length ? [t] : []; };
+  const paineis = () => { if (ehRes()) return st.turmas.map(x => ({ turma: x.turma, nomes: linhasDe(x).map(l => l.n), res: linhasDe(x), sg: sgDe(x) })).filter(x => x.turma && x.res.length).map(x => [x]);
+    const t = st.turmas.map(x => ({ turma: x.turma, nomes: nomesDe(x) })).filter(x => x.turma && x.nomes.length); return st.modo === 'turma' ? t.map(x => [x]) : t.length ? [t] : []; };
   const nomeDe = (ps, i) => ps.length > 1 ? ps[i][0].turma : 'Painel geral';
   const novoPdf = (fmt, o) => html2pdf().set({ jsPDF: { unit: 'mm', format: fmt, orientation: o } }).from('<div></div>').toPdf().get('pdf');
   async function comBotao(id, fn) { const bt = $(id), t0 = bt.textContent; bt.disabled = true; try { await fn(t => { bt.textContent = t; }); } catch (e) { alert('Não consegui gerar: ' + (e && e.message || e)); } bt.disabled = false; setTimeout(() => { bt.textContent = t0; }, 3500); }
@@ -187,7 +209,7 @@
   const fundoXml = (rid, id, cx, cy) => `<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="1" behindDoc="1" locked="1" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV><wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${id}" name="Arte ${id}"/><wp:cNvGraphicFramePr/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="Arte ${id}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`;
   const tw = mm => Math.round(mm * 56.7);
   const gerarWord = () => comBotao('#lt-doc', async msg => {
-    const ps = st.turmas.map(x => ({ turma: x.turma, nomes: nomesDe(x) })).filter(x => x.turma && x.nomes.length); if (!ps.length) return alert('Coloque pelo menos uma turma com nomes.');
+    const ps = ehRes() ? paineis().map(x => x[0]) : st.turmas.map(x => ({ turma: x.turma, nomes: nomesDe(x) })).filter(x => x.turma && x.nomes.length); if (!ps.length) return alert('Coloque pelo menos uma turma com nomes.');
     await carregar('JSZip', 'assets/vendor/jszip.min.js'); const z = new JSZip(); let corpo = '', rels = '', ct = '';
     const W = 210, H = 297;
     for (let i = 0; i < ps.length; i++) {
@@ -199,7 +221,22 @@
       const t = ps[i], k = Math.max(1, Math.min(3, (fit && fit[1]) || 1)), f = Math.min(7, Math.max(3.2, (fit && fit[0]) || 5)), lin = Math.ceil(t.nomes.length / k), lh = Math.min(f * 2.2, (caixa.h - f * 3.2) / lin);
       const sect = `<w:sectPr><w:headerReference w:type="default" r:id="rH${i + 1}"/><w:pgSz w:w="${tw(W)}" w:h="${tw(H)}"/><w:pgMar w:top="${tw(caixa.y + 1)}" w:right="${tw(W - caixa.x - caixa.w + 1)}" w:bottom="${tw(H - caixa.y - caixa.h)}" w:left="${tw(caixa.x + 1)}" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>`;
       const rp = (sz, cor, b) => `<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${b ? '<w:b/>' : ''}<w:color w:val="${cor}"/><w:sz w:val="${Math.round(sz * 2)}"/></w:rPr>`;
-      corpo += `<w:p><w:pPr>${i ? '<w:pageBreakBefore/>' : ''}<w:shd w:val="clear" w:color="auto" w:fill="0B2A6B"/><w:spacing w:before="0" w:after="${tw(f * .5)}" w:line="${tw(f * 2)}" w:lineRule="exact"/><w:ind w:left="${tw(2)}"/></w:pPr><w:r>${rp(f * 2.835 * 1.15, 'FFFFFF', 1)}<w:t xml:space="preserve">${X(t.turma)}   </w:t></w:r><w:r>${rp(f * 2.835 * .75, 'FFD21C', 1)}<w:t xml:space="preserve">${t.nomes.length} aprovado${t.nomes.length === 1 ? '' : 's'}</w:t></w:r></w:p>`;
+      corpo += `<w:p><w:pPr>${i ? '<w:pageBreakBefore/>' : ''}<w:shd w:val="clear" w:color="auto" w:fill="0B2A6B"/><w:spacing w:before="0" w:after="${tw(f * .5)}" w:line="${tw(f * 2)}" w:lineRule="exact"/><w:ind w:left="${tw(2)}"/></w:pPr><w:r>${rp(f * 2.835 * 1.15, 'FFFFFF', 1)}<w:t xml:space="preserve">${X(t.turma)}   </w:t></w:r><w:r>${rp(f * 2.835 * .75, 'FFD21C', 1)}<w:t xml:space="preserve">${ehRes() ? `${t.res.filter(l => l.r === 'Aprovado(a)').length} aprovado(s) de ${t.res.length}` : `${t.nomes.length} aprovado${t.nomes.length === 1 ? '' : 's'}`}</w:t></w:r></w:p>`;
+      if (ehRes()) {
+        const W0 = tw(caixa.w - 2), ws = [.07, .38, ...t.sg.map(() => .38 / Math.max(1, t.sg.length)), .17].map(x => Math.floor(W0 * x)), fr = f * 2.835 * .78, lr = Math.min(9, (caixa.h - f * 3.2) / (t.res.length + 1.4));
+        const bd = '<w:tcBorders><w:top w:val="single" w:sz="4" w:color="C9D6EA"/><w:bottom w:val="single" w:sz="4" w:color="C9D6EA"/><w:left w:val="single" w:sz="4" w:color="C9D6EA"/><w:right w:val="single" w:sz="4" w:color="C9D6EA"/></w:tcBorders>';
+        const tc = (w, txt, o = {}) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.span ? `<w:gridSpan w:val="${o.span}"/>` : ''}${bd}<w:shd w:val="clear" w:color="auto" w:fill="${o.fill || 'F4F7FD'}"/><w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="${o.jc || 'center'}"/></w:pPr><w:r>${rp(o.sz || fr, o.cor || '0B2A6B', o.b !== false)}<w:t xml:space="preserve">${X(txt)}</w:t></w:r></w:p></w:tc>`;
+        const cab2 = ['Nº', 'NOME', ...t.sg, 'RESULTADO'].map((x, c) => tc(ws[c], x, { fill: c === ws.length - 1 ? '1E4FB8' : '0B2A6B', cor: 'FFFFFF', sz: fr * .9, jc: c === 1 ? 'left' : 'center' })).join('');
+        const ck = { ok: ['✓', '1B8A3A'], x: ['✗', 'C62828'] }, cor = { 'Aprovado(a)': '1565C0', 'Recuperação': 'C77700', 'Reprovado(a)': 'C62828' };
+        let rows = `<w:tr><w:trPr><w:trHeight w:val="${tw(lr)}" w:hRule="atLeast"/><w:tblHeader/></w:trPr>${cab2}</w:tr>`;
+        t.res.forEach((l, j) => { let cs = tc(ws[0], String(j + 1).padStart(2, '0')) + tc(ws[1], l.n.toUpperCase(), { jc: 'left' });
+          if (RES_ESP.includes(l.r)) cs += tc(ws.slice(2).reduce((a2, b2) => a2 + b2, 0), (l.o || l.r).toUpperCase(), { span: t.sg.length + 1, cor: '5B6886' });
+          else cs += t.sg.map((x, c) => { const v = ck[(l.m || {})[x]]; return tc(ws[c + 2], v ? v[0] : '', { cor: v ? v[1] : '0B2A6B', sz: fr * 1.2 }); }).join('') + tc(ws[ws.length - 1], (l.r || '').toUpperCase(), { cor: cor[l.r] || '1D2B4F', sz: fr * .85 });
+          rows += `<w:tr><w:trPr><w:trHeight w:val="${tw(lr)}" w:hRule="atLeast"/><w:cantSplit/></w:trPr>${cs}</w:tr>`; });
+        corpo += `<w:tbl><w:tblPr><w:tblW w:w="${ws.reduce((a2, b2) => a2 + b2, 0)}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="${tw(1)}" w:type="dxa"/><w:right w:w="${tw(1)}" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${ws.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows}</w:tbl>`;
+        corpo += `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>${i < ps.length - 1 ? sect : ''}</w:pPr></w:p>`; if (i === ps.length - 1) corpo += sect;
+        continue;
+      }
       const cw = Math.floor(tw(caixa.w - 2) / k), cel = n => `<w:tc><w:tcPr><w:tcW w:w="${cw}" w:type="dxa"/><w:tcBorders><w:top w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:left w:val="nil"/></w:tcBorders></w:tcPr><w:p><w:pPr><w:pBdr><w:left w:val="single" w:sz="24" w:space="6" w:color="FFD21C"/></w:pBdr><w:shd w:val="clear" w:color="auto" w:fill="${n ? 'EEF3FC' : 'FFFFFF'}"/><w:spacing w:before="0" w:after="0" w:line="${tw(lh * .8)}" w:lineRule="exact"/><w:ind w:left="${tw(1.5)}" w:right="${tw(1.5)}"/></w:pPr><w:r>${rp(f * 2.835 * .9, '0B2A6B', 1)}<w:t xml:space="preserve">${X(n || '')}</w:t></w:r></w:p></w:tc>`;
       let linhas = ''; for (let r = 0; r < lin; r++) linhas += `<w:tr><w:trPr><w:trHeight w:val="${tw(lh)}" w:hRule="exact"/><w:cantSplit/></w:trPr>${Array.from({ length: k }, (_, c) => cel(t.nomes[c * lin + r])).join('')}</w:tr>`;
       corpo += `<w:tbl><w:tblPr><w:tblW w:w="${cw * k}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="${tw(1.5)}" w:type="dxa"/><w:right w:w="${tw(1.5)}" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${Array.from({ length: k }, () => `<w:gridCol w:w="${cw}"/>`).join('')}</w:tblGrid>${linhas}</w:tbl>`;
@@ -210,7 +247,7 @@
     z.file('word/_rels/document.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels}</Relationships>`);
     z.file('word/document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${corpo}</w:body></w:document>`);
     const blob = await z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Listao-dos-Aprovados-${st.ano}-por-turma.docx`; document.body.append(a); a.click(); a.remove(); msg('✅ Word pronto');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${ehRes() ? 'Listao-de-Resultados' : 'Listao-dos-Aprovados'}-${st.ano}-por-turma.docx`; document.body.append(a); a.click(); a.remove(); msg('✅ Word pronto');
   });
   const gerarImagem = () => comBotao('#lt-png', async msg => {
     const ps = paineis(); if (!ps.length) return alert('Coloque pelo menos uma turma com nomes.');
@@ -242,14 +279,33 @@
     const g = { aprovado: [], semNota: [], recuperacao: [], reprovado: [] }; lista.forEach(a => g[situacaoDe(a, bol)].push(a.nome));
     return { nomes: g.aprovado.concat(g.semNota), rec: g.recuperacao, rep: g.reprovado, sem: g.semNota, fora: g.recuperacao.length + g.reprovado.length, semNota: g.semNota.length, total: lista.length };
   }
+  async function puxarRes(turma) {
+    const D = window.seiDados; if (!D) return null; const [al, bol] = await Promise.all([D.listar('alunos'), D.listar('boletins')]);
+    return al.filter(a => a.turma === turma).sort((a, b) => a.nome.localeCompare(b.nome, 'pt')).map(a => {
+      if (a.situacao === 'Desistente') return { n: a.nome, r: 'Desistente', o: 'DESISTENTE', m: {} };
+      if (a.situacao === 'Transferido') return { n: a.nome, r: 'Transferido(a)', o: 'TRANSFERIDO(A)', m: {} };
+      const ns = ((((bol.find(x => x.id === a.id) || {}).anos || {})[st.ano]) || {}).notas || {}, m = {}; let pend = false, rep = false;
+      Object.entries(ns).forEach(([disc, d]) => { const v = ['1ª Avaliação', '2ª Avaliação', '3ª Avaliação', '4ª Avaliação'].map(k => num(d[k])).filter(x => x !== null); if (!v.length) return;
+        const med = v.reduce((s2, x) => s2 + x, 0) / v.length, rec = [d['Recuperação Final'], d['Recuperação']].map(num).filter(x => x !== null), sg = siglaDe(disc);
+        if (med >= 6 || (rec.length && Math.max(...rec) >= 6)) m[sg] = 'ok'; else { m[sg] = 'x'; if (rec.length) rep = true; else pend = true; } });
+      return { n: a.nome, r: a.situacao === 'Retido' || rep ? 'Reprovado(a)' : pend ? 'Recuperação' : Object.keys(m).length ? 'Aprovado(a)' : '', o: '', m };
+    });
+  }
+  const SIMB = { ok: '✓', x: '✗', '': '' };
+  const gradeRes = (t, i) => { const ss = sgDe(t), ls = (t.res && t.res.length) ? t.res : [{ n: '', r: '', o: '', m: {} }];
+    return `<thead><tr><th>Nº</th><th>Nome</th>${ss.map(x => `<th>${esc(x)}</th>`).join('')}<th>Resultado</th><th></th></tr></thead><tbody>${ls.map((l, j) => { const esp = RES_ESP.includes(l.r);
+      return `<tr><td>${String(j + 1).padStart(2, '0')}</td><td><input class="rn" value="${esc(l.n)}" placeholder="Nome do aluno"></td>${ss.map(x => `<td><button type="button" class="rc ${(l.m || {})[x] || ''}" data-s="${esc(x)}" data-v="${(l.m || {})[x] || ''}" ${esp ? 'disabled' : ''}>${SIMB[(l.m || {})[x] || '']}</button></td>`).join('')}<td><select class="rr">${RES_OP.map(o => `<option ${o === l.r ? 'selected' : ''}>${o}</option>`).join('')}</select><input class="ro" value="${esc(l.o || '')}" placeholder="Ex.: P/ 2º ANO" ${esp ? '' : 'hidden'}></td><td><button type="button" class="b ghost rx" title="Tirar">🗑️</button></td></tr>`; }).join('')}</tbody>`; };
+  const lerGrade = i => { const g = document.querySelector(`[data-g="${i}"]`); if (!g) return; st.turmas[i].res = [...g.querySelectorAll('tbody tr')].map(tr => ({ n: tr.querySelector('.rn').value, r: tr.querySelector('.rr').value, o: tr.querySelector('.ro').value, m: Object.fromEntries([...tr.querySelectorAll('.rc')].filter(c => c.dataset.v).map(c => [c.dataset.s, c.dataset.v])) })); guardar();
+    const ch = g.closest('.lt-turma').querySelector('.chip'); if (ch) ch.textContent = linhasDe(st.turmas[i]).length + ' aluno(s)'; };
   const resumo = (rs) => { const rec = rs.flatMap(r => r.rec), rep = rs.flatMap(r => r.rep), sem = rs.flatMap(r => r.sem);
     return (rec.length ? `\n\n⏳ Em recuperação (não entram até sair a nota): ${rec.length}\n• ${rec.join('\n• ')}` : '') + (rep.length ? `\n\n❌ Não aprovados (não entram): ${rep.length}\n• ${rep.join('\n• ')}` : '') + (sem.length ? `\n\n⚠️ Sem notas no diário (entraram, confira): ${sem.length}\n• ${sem.join('\n• ')}` : ''); };
 
   /* ---------- tela ---------- */
   function desenhar() {
     const md = medidas(), n = paineis().length;
-    $('#lt').innerHTML = `<section class="es-sec"><h2>🏆 Listão dos Aprovados</h2><p class="es-dica">É só colocar os nomes: a arte se ajusta sozinha à quantidade de alunos de cada turma, sem perder o formato. Saem as duas versões: <b>folhas A4 para montar</b> e a <b>arte inteira numa impressão só</b> (gráfica ou impressora grande).</p>
-      <form class="es-form" id="lt-f"><div class="es-g3"><label>Chamada (em cima)<input name="chamada" value="${esc(st.chamada)}"></label><label>Título<input name="titulo" value="${esc(st.titulo)}"></label><label>Ano<input name="ano" value="${esc(st.ano)}" inputmode="numeric"></label></div>
+    $('#lt').innerHTML = `<div class="lt-tipos"><button class="b ${ehRes() ? '' : 'main'}" data-tipo="aprovados">🏆 Listão dos Aprovados</button><button class="b ${ehRes() ? 'main' : ''}" data-tipo="resultado">📋 Listão de Resultados (por disciplina)</button></div>
+      <section class="es-sec"><h2>${ehRes() ? '📋 Listão de Resultados' : '🏆 Listão dos Aprovados'}</h2><p class="es-dica">${ehRes() ? 'Mesma arte do listão, com o <b>nome de cada aluno</b>, a <b>situação em cada disciplina</b> (✓ ou ✗) e o <b>resultado final</b>: aprovado, recuperação ou reprovado. Uma folha por turma. — ' : ''}É só colocar os nomes: a arte se ajusta sozinha à quantidade de alunos de cada turma, sem perder o formato. Saem as duas versões: <b>folhas A4 para montar</b> e a <b>arte inteira numa impressão só</b> (gráfica ou impressora grande).</p>
+      <form class="es-form" id="lt-f"><div class="es-g3"><label>Chamada (em cima)<input name="chamada" value="${esc(st.chamada)}"></label><label>Título<input name="titulo" value="${esc(ehRes() ? st.tituloRes : st.titulo)}"></label><label>Ano<input name="ano" value="${esc(st.ano)}" inputmode="numeric"></label></div>
       <div class="es-g2"><label>Frase<input name="sub" value="${esc(st.sub)}"></label><label>Balão do mascote<input name="balao" value="${esc(st.balao)}"></label><label>Comentário 1 (quem: mensagem)<input name="fala1" value="${esc(st.fala1)}"></label><label>Comentário 2 (quem: mensagem)<input name="fala2" value="${esc(st.fala2)}"></label></div>
       <label>Hashtags<input name="tags" value="${esc(st.tags)}"></label>
       <div class="es-g3"><label>Painel<select name="modo"><option value="geral" ${st.modo === 'geral' ? 'selected' : ''}>Um painel com todas as turmas</option><option value="turma" ${st.modo === 'turma' ? 'selected' : ''}>Um painel para cada turma</option></select></label>
@@ -259,15 +315,26 @@
       <p class="es-dica" style="margin:0">📐 <b>Folhas A4:</b> ${md.c * md.r} folha(s) por painel (${md.c} × ${md.r}), painel montado de ${Math.round(md.W / 10)} × ${Math.round(md.H / 10)} cm · <b>Impressão só:</b> arte de ${Math.round(md.Wf / 10)} × ${Math.round(md.Hf / 10)} cm${st.modo === 'turma' ? ` · ${n} painel(is)` : ''}.</p>
       <div class="es-acoes" style="margin:0"><button type="button" class="b" id="lt-padrao">↺ Voltar os textos ao padrão</button></div></form>
       <h2 style="margin-top:16px">🎓 Turmas e nomes</h2><p class="es-dica">Um nome por linha. A quantidade pode mudar à vontade: o site recalcula o tamanho das letras. Ao <b>puxar do cadastro</b>, entram <b>só os aprovados</b>: quem está <b>em recuperação</b> (ainda sem a nota) e quem <b>não foi aprovado</b> fica de fora, e o site mostra a lista de cada um.</p><div class="es-acoes"><button class="b main" id="lt-todas">↧ Puxar todas as turmas do cadastro</button><select id="lt-add" class="es-busca" style="flex:0 1 220px"><option value="">➕ Adicionar turma…</option>${TURMAS.filter(t => !st.turmas.some(x => x.turma === t)).map(t => `<option>${t}</option>`).join('')}</select></div>
-      <div class="lt-turmas">${st.turmas.map((t, i) => `<div class="lt-turma" style="--c:${neonDe(t.turma)[1]}"><div class="es-linha"><b style="font-size:17px;flex:1">${esc(t.turma)}</b><span class="chip">${nomesDe(t).length} nome(s)</span><button class="b" data-puxa="${i}">↧ Puxar do cadastro</button><button class="b" data-tira="${i}" title="Tirar a turma">🗑️</button></div><textarea data-nomes="${i}" placeholder="Um nome por linha">${esc(t.nomes)}</textarea></div>`).join('') || '<div class="es-vazio"><b>Nenhuma turma ainda.</b>Adicione as turmas e digite (ou cole) um nome por linha — ou puxe do cadastro da Gestão Escolar.</div>'}</div>
+      <div class="lt-turmas">${ehRes() ? st.turmas.map((t, i) => `<div class="lt-turma lt-res" style="--c:#1e4fb8"><div class="es-linha"><b style="font-size:17px;flex:1">${esc(t.turma)}</b><span class="chip">${linhasDe(t).length} aluno(s)</span><button class="b main" data-puxares="${i}">↧ Puxar do Diário</button><button class="b" data-maisres="${i}">➕ Aluno</button><button class="b" data-tira="${i}" title="Tirar a turma">🗑️</button></div><label class="lt-sg">Disciplinas (siglas, separadas por vírgula)<input data-sg="${i}" value="${esc(t.discs || SG_PAD)}"></label><div class="tab"><table class="res-grade" data-g="${i}">${gradeRes(t, i)}</table></div></div>`).join('') : st.turmas.map((t, i) => `<div class="lt-turma" style="--c:${neonDe(t.turma)[1]}"><div class="es-linha"><b style="font-size:17px;flex:1">${esc(t.turma)}</b><span class="chip">${nomesDe(t).length} nome(s)</span><button class="b" data-puxa="${i}">↧ Puxar do cadastro</button><button class="b" data-tira="${i}" title="Tirar a turma">🗑️</button></div><textarea data-nomes="${i}" placeholder="Um nome por linha">${esc(t.nomes)}</textarea></div>`).join('')}${st.turmas.length ? '' : '<div class="es-vazio"><b>Nenhuma turma ainda.</b>Adicione as turmas e digite (ou cole) um nome por linha — ou puxe do cadastro da Gestão Escolar.</div>'}</div>
       <div class="es-acoes" style="margin-top:14px"><button class="b" id="lt-ver">👀 Ver prévia</button><button class="b main" id="lt-pdf">🧩 PDF em folhas A4 (para montar)</button><button class="b main" id="lt-arte">🖼️ Arte inteira (uma impressão só)</button><button class="b main" id="lt-doc">⬇ Word editável (uma folha por turma)</button><button class="b" id="lt-png">📱 Imagem para postar</button></div><div id="lt-prev"></div></section>`;
-    $('#lt-f').oninput = $('#lt-f').onchange = e => { const f = new FormData($('#lt-f')); const antes = st.modo + st.tam + st.ori; Object.assign(st, { titulo: f.get('titulo'), chamada: f.get('chamada'), balao: f.get('balao'), fala1: f.get('fala1'), fala2: f.get('fala2'), tags: f.get('tags'), ano: f.get('ano').trim(), sub: f.get('sub'), modo: f.get('modo'), tam: +f.get('tam'), ori: f.get('ori'), fundo: f.get('fundo') }); guardar(); if (e.type === 'change' && antes !== st.modo + st.tam + st.ori) desenhar(); };
+    $('#lt-f').oninput = $('#lt-f').onchange = e => { const f = new FormData($('#lt-f')); const antes = st.modo + st.tam + st.ori; Object.assign(st, ehRes() ? { tituloRes: f.get('titulo') } : { titulo: f.get('titulo') }, { chamada: f.get('chamada'), balao: f.get('balao'), fala1: f.get('fala1'), fala2: f.get('fala2'), tags: f.get('tags'), ano: f.get('ano').trim(), sub: f.get('sub'), modo: f.get('modo'), tam: +f.get('tam'), ori: f.get('ori'), fundo: f.get('fundo') }); guardar(); if (e.type === 'change' && antes !== st.modo + st.tam + st.ori) desenhar(); };
     $$('[data-nomes]').forEach(t => { t.oninput = () => { st.turmas[+t.dataset.nomes].nomes = t.value; guardar(); t.closest('.lt-turma').querySelector('.chip').textContent = nomesDe(st.turmas[+t.dataset.nomes]).length + ' nome(s)'; }; });
+    $$('[data-sg]').forEach(x => { x.onchange = () => { const i = +x.dataset.sg; lerGrade(i); st.turmas[i].discs = x.value; guardar(); desenhar(); }; });
+    $$('[data-g]').forEach(g => { const i = +g.dataset.g;
+      g.onclick = e => { const c = e.target.closest('.rc'); if (c) { const nx = { '': 'ok', ok: 'x', x: '' }[c.dataset.v || '']; c.dataset.v = nx; c.className = 'rc ' + nx; c.textContent = SIMB[nx]; return lerGrade(i); }
+        const x = e.target.closest('.rx'); if (x) { x.closest('tr').outerHTML = ''; lerGrade(i); } };
+      g.onchange = e => { if (e.target.classList.contains('rr')) { const tr = e.target.closest('tr'), esp = RES_ESP.includes(e.target.value), o = tr.querySelector('.ro'); o.hidden = !esp; if (esp && !o.value) o.value = e.target.value.toUpperCase(); tr.querySelectorAll('.rc').forEach(c => { c.disabled = esp; }); } lerGrade(i); };
+      g.oninput = () => lerGrade(i); });
     $('#lt-add').onchange = e => { if (!e.target.value) return; st.turmas.push({ turma: e.target.value, nomes: '' }); st.turmas.sort((a, b) => TURMAS.indexOf(a.turma) - TURMAS.indexOf(b.turma)); guardar(); desenhar(); };
   }
   document.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (b.id === 'lt-padrao') { Object.assign(st, PADRAO); guardar(); return desenhar(); }
+    if (d.tipo) { st.tipo = d.tipo; guardar(); return desenhar(); }
+    if (d.maisres) { const i = +d.maisres; lerGrade(i); (st.turmas[i].res = st.turmas[i].res || []).push({ n: '', r: '', o: '', m: {} }); guardar(); desenhar(); const ns = document.querySelectorAll(`[data-g="${i}"] .rn`); if (ns.length) ns[ns.length - 1].focus(); return; }
+    if (d.puxares) { const i = +d.puxares, t = st.turmas[i]; const r = await puxarRes(t.turma); if (!r || !r.length) return alert('Nenhum aluno do ' + t.turma + ' no cadastro deste aparelho. Cadastre na Gestão Escolar ou digite os nomes.');
+      if (linhasDe(t).length && !confirm('Trocar a lista atual pelos alunos e notas do Diário?')) return; const sg = r.flatMap(l => Object.keys(l.m)); if (sg.length) t.discs = ordenaSg(sg).join(', '); t.res = r; guardar(); desenhar();
+      const q = k => r.filter(l => l.r === k).length; alert(`${r.length} aluno(s) no ${t.turma}: ${q('Aprovado(a)')} aprovado(s), ${q('Recuperação')} em recuperação, ${q('Reprovado(a)')} reprovado(s).` + (r.some(l => !l.r) ? `\n${r.filter(l => !l.r).length} sem notas no Diário: complete à mão.` : '')); return; }
     if (d.tira) { if (confirm('Tirar esta turma do painel?')) { st.turmas.splice(+d.tira, 1); guardar(); desenhar(); } return; }
     if (d.puxa) { const t = st.turmas[+d.puxa]; const r = await puxar(t.turma); if (!r || !r.total) return alert('Nenhum aluno do ' + t.turma + ' no cadastro deste aparelho. Cadastre na Gestão Escolar ou digite os nomes.');
       if (t.nomes.trim() && !confirm('Trocar os nomes digitados pelos do cadastro?')) return; t.nomes = r.nomes.join('\n'); guardar(); desenhar();
