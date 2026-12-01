@@ -16,8 +16,8 @@
   const anoPad = () => { const d = new Date(); return String(d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1); };
   const PADRAO = { titulo: 'APROVADOS', chamada: 'É OFICIAL: VOCÊS PASSARAM! 🎉', sub: 'Cada nome aqui é uma conquista. Orgulho do SEI! 💙', balao: 'Eu sabia que vocês conseguiam! 😄',
     fala1: 'Professores: Vocês arrasaram! 👏', fala2: 'Famílias: Que orgulho de vocês! 💙', tags: '#AprovadosSEI #FamíliaSEI #OrgulhoSEI' };
-  let st = Object.assign({ ano: anoPad(), modo: 'geral', tam: 2, ori: 'p', fundo: 'festa', turmas: [] }, PADRAO);
-  try { const s = JSON.parse(localStorage.getItem(CHAVE) || 'null'); if (s) st = Object.assign(st, s); } catch (e) {}
+  let st = Object.assign({ ano: anoPad(), modo: 'turma', tam: 0, ori: 'p', fundo: 'arte', turmas: [] }, PADRAO);
+  try { const s = JSON.parse(localStorage.getItem(CHAVE) || 'null'); if (s) { if (!s.arteV1) { s.fundo = 'arte'; s.arteV1 = 1; } st = Object.assign(st, s); } } catch (e) {}
   const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(st)); } catch (e) {} };
   const nomesDe = t => (t.nomes || '').split(/\r?\n/).map(s => s.replace(/^\s*\d+[\s.)-]*/, '').replace(/\s*\*+\s*$/, '').trim()).filter(Boolean);
 
@@ -39,7 +39,29 @@
       h += `<span style="position:absolute;left:${dx}mm;top:${dy}mm;font-size:${tam * (emo ? 1 : .8) * (.8 + rnd() * .5)}mm;transform:rotate(${(rnd() - .5) * 40}deg);opacity:${festa ? (emo ? .22 : .38) : (emo ? .14 : .22)};color:${cs[i % cs.length]};font-family:SeiRubik,Arial Black,sans-serif;white-space:nowrap">${t}</span>`; }
     return h;
   }
+  // estilo "arte nova": mesmo visual dos certificados (fundo da arte, emblema, papel cortado, mascote e rodapé)
+  function montarArte(lista, W, H) {
+    const s = Math.min(W, H * .78), p = s * .045, uma = st.modo === 'turma' && lista.length === 1, tot = lista.reduce((a, t) => a + t.nomes.length, 0);
+    const hero = Math.min(H * .29, W * .46), rod = Math.max(s * .07, 10), moldura = s * .018;
+    const tit = Math.min(hero * .3, (W * .58) / (Math.max(5, (st.titulo || 'APROVADOS').length) * .72));
+    const el = document.createElement('div'); el.className = 'cz arte' + (uma ? ' cz-uma' : '');
+    Object.assign(el.style, { width: W + 'mm', height: H + 'mm', padding: `${moldura * 2.2}mm ${p}mm 0` });
+    const rot = uma ? `${esc(lista[0].turma)} · ${esc(st.ano)}` : `Ano letivo ${esc(st.ano)}`;
+    el.innerHTML = `<img class="za-fundo" src="assets/certificados/fundo-aprovado.jpg?v=1" alt=""><div class="za-veu"></div><div class="za-moldura" style="inset:${moldura}mm;border-width:${moldura * .3}mm;border-radius:${moldura * 1.2}mm"></div>
+      <img class="za-logo" src="assets/docs/logo-sei.png" alt="" style="left:${p * .9}mm;top:${moldura * 2.2}mm;width:${hero * .52}mm">
+      <div class="za-qt" style="right:${p * .9}mm;top:${moldura * 2.6}mm;font-size:${hero * .07}mm">🎓 ${tot} aprovado${tot === 1 ? '' : 's'}</div>
+      <div class="za-hero" style="height:${hero}mm">
+        <img class="za-estrela" src="assets/certificados/estrela.webp?v=1" alt="" style="height:${hero * .42}mm">
+        <b class="za-tit" style="font-size:${tit}mm;margin-top:-${hero * .07}mm">${esc(st.titulo || 'APROVADOS')}</b>
+        <div class="za-pincel" style="font-size:${hero * .1}mm;margin-top:-${hero * .045}mm;background-image:url(assets/certificados/pincel.webp?v=1)">${rot}</div>
+        ${st.sub ? `<span class="za-sub" style="font-size:${Math.min(hero * .062, (W * .52) / (st.sub.length * .52 + 2))}mm">${esc(st.sub)}</span>` : ''}</div>
+      <div class="za-papel" style="padding:${p * .75}mm ${p * .85}mm ${p * .6}mm ${p * .85}mm;margin-bottom:${p * .35}mm"><div class="cz-corpo"><div class="cz-cols"></div></div></div>
+      <img class="za-masc" src="assets/docs/mascote-sei.png?v=14" alt="" style="height:${hero * .46}mm;right:${p * .5}mm;top:${moldura * 2.2 + hero * .5}mm">
+      <div class="za-rod" style="height:${rod}mm;font-size:${Math.min(rod * .24, (W - 2 * p) / 70)}mm;margin:0 -${p}mm;padding:0 ${p}mm"><span>📍 Travessa Padre Sátiro, nº 442 · São Miguel do Guamá – PA</span><span>📞 (91) 9 8124-8323</span><span>📷 @_sei01</span><span class="za-frase">INCENTIVO É SÓ PARA <b>QUEM ACREDITA.</b></span></div>`;
+    return { el, p };
+  }
   function montar(lista, W, H) {
+    if (st.fundo === 'arte') return montarArte(lista, W, H);
     const deitado = W > H, s = Math.min(W, H * .78), p = s * .035, festa = st.fundo !== 'leve', uma = st.modo === 'turma' && lista.length === 1;
     const topo = s * .075, hero = deitado ? Math.min(H * .3, W * .18) : Math.min(H * .25, W * .36), rod = Math.max(s * .06, 10);
     const el = document.createElement('div'); el.className = 'cz ' + (festa ? 'festa' : 'leve') + (uma ? ' cz-uma' : '');
@@ -72,7 +94,7 @@
     const cols = el.querySelector('.cz-cols'), corpo = el.querySelector('.cz-corpo'), uma = el.classList.contains('cz-uma'), mb = p * .55;
     cols.style.cssText = `display:flex;gap:${p * .6}mm;align-items:${uma ? 'center' : 'flex-start'};height:100%`;
     const bloco = (t, k, f) => { const n = t.nomes, q = Math.ceil(n.length / k), partes = Array.from({ length: k }, (_, i) => n.slice(i * q, i * q + q)), [cl, cf] = neonDe(t.turma), ix = Math.max(0, TURMAS.indexOf(t.turma)), tint = clarear(cl, .55);
-      return `<div class="cz-bloco" style="font-size:${f}mm;margin-bottom:${mb}mm;box-shadow:0 0 .7em ${cf},0 .3em .8em rgba(0,0,0,.35)"><div class="cz-faixa" style="background:linear-gradient(90deg,${cf},${cl})"><h3 style="font-size:${f * 1.3}mm">${esc(t.turma)}</h3><span class="cz-grito" style="font-size:${f * .78}mm">${GRITOS[ix % GRITOS.length]}</span><span class="cz-qt" style="font-size:${f * .78}mm">${n.length} 🎓</span></div><div class="cz-nomes" style="gap:.5em">${partes.map(ps => `<ol style="flex:1 1 0;min-width:0">${ps.map(x => `<li style="background:${tint};border-left-color:${cf}">${esc(x)}</li>`).join('')}</ol>`).join('')}</div></div>`; };
+      const arte = st.fundo === 'arte'; return `<div class="cz-bloco" style="font-size:${f}mm;margin-bottom:${mb}mm;box-shadow:${arte ? 'none' : `0 0 .7em ${cf},0 .3em .8em rgba(0,0,0,.35)`}"><div class="cz-faixa" style="background:${arte ? 'linear-gradient(90deg,#0b2a6b,#1e4fb8)' : `linear-gradient(90deg,${cf},${cl})`}"><h3 style="font-size:${f * 1.3}mm">${esc(t.turma)}</h3><span class="cz-grito" style="font-size:${f * .78}mm">${GRITOS[ix % GRITOS.length]}</span><span class="cz-qt" style="font-size:${f * .78}mm">${n.length} 🎓</span></div><div class="cz-nomes" style="gap:.5em">${partes.map(ps => `<ol style="flex:1 1 0;min-width:0">${ps.map(x => `<li style="background:${tint};border-left-color:${cf}">${esc(x)}</li>`).join('')}</ol>`).join('')}</div></div>`; };
     const monta = (f, k) => {
       cols.innerHTML = ''; const nova = () => { const c = document.createElement('div'); c.style.cssText = 'flex:1 1 0;min-width:0'; cols.append(c); return c; };
       if (uma) { nova().innerHTML = bloco(lista[0], k, f); return; }
@@ -185,7 +207,7 @@
       <div class="es-g3"><label>Painel<select name="modo"><option value="geral" ${st.modo === 'geral' ? 'selected' : ''}>Um painel com todas as turmas</option><option value="turma" ${st.modo === 'turma' ? 'selected' : ''}>Um painel para cada turma</option></select></label>
       <label>Tamanho<select name="tam">${TAM.map((t, i) => `<option value="${i}" ${i === +st.tam ? 'selected' : ''}>${t[0]}</option>`).join('')}</select></label>
       <label>Posição<select name="ori"><option value="p" ${st.ori === 'p' ? 'selected' : ''}>Em pé</option><option value="l" ${st.ori === 'l' ? 'selected' : ''}>Deitado</option></select></label>
-      <label>Fundo<select name="fundo"><option value="festa" ${st.fundo === 'festa' ? 'selected' : ''}>Neon (fundo escuro)</option><option value="leve" ${st.fundo === 'leve' ? 'selected' : ''}>Claro (gasta menos tinta)</option></select></label></div>
+      <label>Estilo<select name="fundo"><option value="arte" ${st.fundo === 'arte' ? 'selected' : ''}>Arte nova (como os certificados)</option><option value="festa" ${st.fundo === 'festa' ? 'selected' : ''}>Neon (fundo escuro)</option><option value="leve" ${st.fundo === 'leve' ? 'selected' : ''}>Claro (gasta menos tinta)</option></select></label></div>
       <p class="es-dica" style="margin:0">📐 <b>Folhas A4:</b> ${md.c * md.r} folha(s) por painel (${md.c} × ${md.r}), painel montado de ${Math.round(md.W / 10)} × ${Math.round(md.H / 10)} cm · <b>Impressão só:</b> arte de ${Math.round(md.Wf / 10)} × ${Math.round(md.Hf / 10)} cm${st.modo === 'turma' ? ` · ${n} painel(is)` : ''}.</p>
       <div class="es-acoes" style="margin:0"><button type="button" class="b" id="lt-padrao">↺ Voltar os textos ao padrão</button></div></form>
       <h2 style="margin-top:16px">🎓 Turmas e nomes</h2><p class="es-dica">Um nome por linha. A quantidade pode mudar à vontade: o site recalcula o tamanho das letras.</p><div class="es-acoes"><button class="b main" id="lt-todas">↧ Puxar todas as turmas do cadastro</button><select id="lt-add" class="es-busca" style="flex:0 1 220px"><option value="">➕ Adicionar turma…</option>${TURMAS.filter(t => !st.turmas.some(x => x.turma === t)).map(t => `<option>${t}</option>`).join('')}</select></div>
