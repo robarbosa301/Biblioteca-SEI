@@ -56,7 +56,7 @@
         <div class="za-pincel" style="font-size:${hero * .115}mm;margin-top:-${hero * .045}mm;background-image:url(assets/certificados/pincel.webp?v=1)">${rot}</div>
         <img class="za-masc3" src="assets/docs/mascote-sei.png?v=14" alt="" style="right:${-p * .2}mm;bottom:${-hero * .12}mm;height:${hero * .46}mm">
         <img class="za-medalha" src="assets/certificados/medalha.webp?v=1" alt="" style="left:${-p * .1}mm;bottom:${-hero * .12}mm;width:${hero * .24}mm">
-        ${st.sub ? `<span class="za-sub" style="font-size:${Math.min(hero * .055, (W * .44) / (st.sub.length * .52 + 2))}mm">${esc(st.sub)}</span>` : ''}</div>
+        <img class="za-selo" src="assets/docs/selo-n1.png?v=1" alt="Nº 1 em aprovação" style="width:${W * .44}mm;margin-top:${hero * .045}mm"></div>
       <div class="za-papel" style="padding:${p * .75}mm ${p * .85}mm ${p * .6}mm ${p * .85}mm;margin-bottom:${p * .35}mm"><div class="cz-corpo"><div class="cz-cols"></div></div></div>
       
       <div class="za-rod" style="height:${rod}mm;font-size:${Math.min(rod * .24, (W - 2 * p) / 70)}mm;margin:0 -${p}mm;padding:0 ${p}mm"><span>📍 Travessa Padre Sátiro, nº 442 · São Miguel do Guamá – PA</span><span>📞 (91) 9 8124-8323</span><span>📷 @_sei01</span><span class="za-frase">INCENTIVO É SÓ PARA <b>QUEM ACREDITA.</b></span></div>`;
@@ -122,15 +122,16 @@
     return melhor;
   }
   const carregar = (g, src) => window[g] ? Promise.resolve() : new Promise((ok, er) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = er; document.head.append(s); });
-  async function render(lista, { escala, W, H } = {}) {
+  async function render(lista, { escala, W, H, semNomes } = {}) {
     if (!W) ({ W, H } = medidas()); const { el, p } = montar(lista, W, H);
     const fora = document.createElement('div'); Object.assign(fora.style, { position: 'absolute', left: '0', top: '0', zIndex: '-5', pointerEvents: 'none' }); fora.append(el); document.body.append(fora);
     await Promise.all([...el.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))); if (document.fonts) { await document.fonts.load('10px SeiRubik'); await document.fonts.load('10px SeiPoppins'); }
     const fit = ajustar(el, p, lista);
+    let caixa = null; if (semNomes) { const r0 = el.getBoundingClientRect(), c = el.querySelector('.cz-corpo'), r1 = c.getBoundingClientRect(), k = W / r0.width; caixa = { x: (r1.left - r0.left) * k, y: (r1.top - r0.top) * k, w: r1.width * k, h: r1.height * k }; c.style.visibility = 'hidden'; }
     await carregar('html2pdf', 'assets/vendor/html2pdf.bundle.min.js'); await carregar('html2canvas', 'assets/vendor/html2canvas-1.4.1.min.js');
     const pxmm = 96 / 25.4, area = W * H * pxmm * pxmm; const sc = escala || Math.min(150 / 96, Math.sqrt(15.5e6 / area));
     const r = el.getBoundingClientRect(); const canvas = await html2canvas(el, { ignoreElements: n => n.parentElement === document.body && !n.contains(el), scale: sc, useCORS: true, backgroundColor: '#ffffff', logging: false, x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height, windowWidth: Math.max(document.documentElement.clientWidth, Math.ceil(r.width)), windowHeight: Math.max(innerHeight, Math.ceil(r.height)), scrollX: 0, scrollY: 0 });
-    fora.remove(); return { canvas, fit, W, H };
+    fora.remove(); return { canvas, fit, W, H, caixa };
   }
   const paineis = () => { const t = st.turmas.map(x => ({ turma: x.turma, nomes: nomesDe(x) })).filter(x => x.turma && x.nomes.length); return st.modo === 'turma' ? t.map(x => [x]) : t.length ? [t] : []; };
   const nomeDe = (ps, i) => ps.length > 1 ? ps[i][0].turma : 'Painel geral';
@@ -180,6 +181,37 @@
     doc.save(`Listao-dos-Aprovados-${st.ano}${st.modo === 'turma' ? '-por-turma' : ''}-arte-${Math.round(md.Wf / 10)}x${Math.round(md.Hf / 10)}cm.pdf`); msg('✅ Arte pronta');
   });
   /* ---------- saída 3: imagem para postar ---------- */
+  // Word editável: a arte vai de fundo (sem os nomes) e os nomes ficam em texto, para acrescentar ou trocar
+  const X = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+  const fundoXml = (rid, id, cx, cy) => `<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="1" behindDoc="1" locked="1" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV><wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${id}" name="Arte ${id}"/><wp:cNvGraphicFramePr/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="Arte ${id}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`;
+  const tw = mm => Math.round(mm * 56.7);
+  const gerarWord = () => comBotao('#lt-doc', async msg => {
+    const ps = st.turmas.map(x => ({ turma: x.turma, nomes: nomesDe(x) })).filter(x => x.turma && x.nomes.length); if (!ps.length) return alert('Coloque pelo menos uma turma com nomes.');
+    await carregar('JSZip', 'assets/vendor/jszip.min.js'); const z = new JSZip(); let corpo = '', rels = '', ct = '';
+    const W = 210, H = 297;
+    for (let i = 0; i < ps.length; i++) {
+      msg(`⏳ Turma ${i + 1} de ${ps.length}…`); const { canvas, fit, caixa } = await render([ps[i]], { W, H, semNomes: true, escala: 150 / 96 });
+      const dados = await (await fetch(canvas.toDataURL('image/jpeg', .9))).arrayBuffer(); z.file(`word/media/arte${i}.jpeg`, dados);
+      z.file(`word/header${i + 1}.xml`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}><w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr>${fundoXml('rA', 100 + i, W * 36000, H * 36000)}</w:p></w:hdr>`);
+      z.file(`word/_rels/header${i + 1}.xml.rels`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rA" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/arte${i}.jpeg"/></Relationships>`);
+      rels += `<Relationship Id="rH${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header${i + 1}.xml"/>`; ct += `<Override PartName="/word/header${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>`;
+      const t = ps[i], k = Math.max(1, Math.min(3, (fit && fit[1]) || 1)), f = Math.min(7, Math.max(3.2, (fit && fit[0]) || 5)), lin = Math.ceil(t.nomes.length / k), lh = Math.min(f * 2.2, (caixa.h - f * 3.2) / lin);
+      const sect = `<w:sectPr><w:headerReference w:type="default" r:id="rH${i + 1}"/><w:pgSz w:w="${tw(W)}" w:h="${tw(H)}"/><w:pgMar w:top="${tw(caixa.y + 1)}" w:right="${tw(W - caixa.x - caixa.w + 1)}" w:bottom="${tw(H - caixa.y - caixa.h)}" w:left="${tw(caixa.x + 1)}" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>`;
+      const rp = (sz, cor, b) => `<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${b ? '<w:b/>' : ''}<w:color w:val="${cor}"/><w:sz w:val="${Math.round(sz * 2)}"/></w:rPr>`;
+      corpo += `<w:p><w:pPr>${i ? '<w:pageBreakBefore/>' : ''}<w:shd w:val="clear" w:color="auto" w:fill="0B2A6B"/><w:spacing w:before="0" w:after="${tw(f * .5)}" w:line="${tw(f * 2)}" w:lineRule="exact"/><w:ind w:left="${tw(2)}"/></w:pPr><w:r>${rp(f * 2.835 * 1.15, 'FFFFFF', 1)}<w:t xml:space="preserve">${X(t.turma)}   </w:t></w:r><w:r>${rp(f * 2.835 * .75, 'FFD21C', 1)}<w:t xml:space="preserve">${t.nomes.length} aprovado${t.nomes.length === 1 ? '' : 's'}</w:t></w:r></w:p>`;
+      const cw = Math.floor(tw(caixa.w - 2) / k), cel = n => `<w:tc><w:tcPr><w:tcW w:w="${cw}" w:type="dxa"/><w:tcBorders><w:top w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:left w:val="nil"/></w:tcBorders></w:tcPr><w:p><w:pPr><w:pBdr><w:left w:val="single" w:sz="24" w:space="6" w:color="FFD21C"/></w:pBdr><w:shd w:val="clear" w:color="auto" w:fill="${n ? 'EEF3FC' : 'FFFFFF'}"/><w:spacing w:before="0" w:after="0" w:line="${tw(lh * .8)}" w:lineRule="exact"/><w:ind w:left="${tw(1.5)}" w:right="${tw(1.5)}"/></w:pPr><w:r>${rp(f * 2.835 * .9, '0B2A6B', 1)}<w:t xml:space="preserve">${X(n || '')}</w:t></w:r></w:p></w:tc>`;
+      let linhas = ''; for (let r = 0; r < lin; r++) linhas += `<w:tr><w:trPr><w:trHeight w:val="${tw(lh)}" w:hRule="exact"/><w:cantSplit/></w:trPr>${Array.from({ length: k }, (_, c) => cel(t.nomes[c * lin + r])).join('')}</w:tr>`;
+      corpo += `<w:tbl><w:tblPr><w:tblW w:w="${cw * k}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="${tw(1.5)}" w:type="dxa"/><w:right w:w="${tw(1.5)}" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${Array.from({ length: k }, () => `<w:gridCol w:w="${cw}"/>`).join('')}</w:tblGrid>${linhas}</w:tbl>`;
+      corpo += `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>${i < ps.length - 1 ? sect : ''}</w:pPr></w:p>`; if (i === ps.length - 1) corpo += sect;
+    }
+    z.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>${ct}</Types>`);
+    z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+    z.file('word/_rels/document.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels}</Relationships>`);
+    z.file('word/document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${corpo}</w:body></w:document>`);
+    const blob = await z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Listao-dos-Aprovados-${st.ano}-por-turma.docx`; document.body.append(a); a.click(); a.remove(); msg('✅ Word pronto');
+  });
   const gerarImagem = () => comBotao('#lt-png', async msg => {
     const ps = paineis(); if (!ps.length) return alert('Coloque pelo menos uma turma com nomes.');
     const md = medidas();
@@ -214,7 +246,7 @@
       <div class="es-acoes" style="margin:0"><button type="button" class="b" id="lt-padrao">↺ Voltar os textos ao padrão</button></div></form>
       <h2 style="margin-top:16px">🎓 Turmas e nomes</h2><p class="es-dica">Um nome por linha. A quantidade pode mudar à vontade: o site recalcula o tamanho das letras.</p><div class="es-acoes"><button class="b main" id="lt-todas">↧ Puxar todas as turmas do cadastro</button><select id="lt-add" class="es-busca" style="flex:0 1 220px"><option value="">➕ Adicionar turma…</option>${TURMAS.filter(t => !st.turmas.some(x => x.turma === t)).map(t => `<option>${t}</option>`).join('')}</select></div>
       <div class="lt-turmas">${st.turmas.map((t, i) => `<div class="lt-turma" style="--c:${neonDe(t.turma)[1]}"><div class="es-linha"><b style="font-size:17px;flex:1">${esc(t.turma)}</b><span class="chip">${nomesDe(t).length} nome(s)</span><button class="b" data-puxa="${i}">↧ Puxar do cadastro</button><button class="b" data-tira="${i}" title="Tirar a turma">🗑️</button></div><textarea data-nomes="${i}" placeholder="Um nome por linha">${esc(t.nomes)}</textarea></div>`).join('') || '<div class="es-vazio"><b>Nenhuma turma ainda.</b>Adicione as turmas e digite (ou cole) um nome por linha — ou puxe do cadastro da Gestão Escolar.</div>'}</div>
-      <div class="es-acoes" style="margin-top:14px"><button class="b" id="lt-ver">👀 Ver prévia</button><button class="b main" id="lt-pdf">🧩 PDF em folhas A4 (para montar)</button><button class="b main" id="lt-arte">🖼️ Arte inteira (uma impressão só)</button><button class="b" id="lt-png">📱 Imagem para postar</button></div><div id="lt-prev"></div></section>`;
+      <div class="es-acoes" style="margin-top:14px"><button class="b" id="lt-ver">👀 Ver prévia</button><button class="b main" id="lt-pdf">🧩 PDF em folhas A4 (para montar)</button><button class="b main" id="lt-arte">🖼️ Arte inteira (uma impressão só)</button><button class="b main" id="lt-doc">⬇ Word editável (uma folha por turma)</button><button class="b" id="lt-png">📱 Imagem para postar</button></div><div id="lt-prev"></div></section>`;
     $('#lt-f').oninput = $('#lt-f').onchange = e => { const f = new FormData($('#lt-f')); const antes = st.modo + st.tam + st.ori; Object.assign(st, { titulo: f.get('titulo'), chamada: f.get('chamada'), balao: f.get('balao'), fala1: f.get('fala1'), fala2: f.get('fala2'), tags: f.get('tags'), ano: f.get('ano').trim(), sub: f.get('sub'), modo: f.get('modo'), tam: +f.get('tam'), ori: f.get('ori'), fundo: f.get('fundo') }); guardar(); if (e.type === 'change' && antes !== st.modo + st.tam + st.ori) desenhar(); };
     $$('[data-nomes]').forEach(t => { t.oninput = () => { st.turmas[+t.dataset.nomes].nomes = t.value; guardar(); t.closest('.lt-turma').querySelector('.chip').textContent = nomesDe(st.turmas[+t.dataset.nomes]).length + ' nome(s)'; }; });
     $('#lt-add').onchange = e => { if (!e.target.value) return; st.turmas.push({ turma: e.target.value, nomes: '' }); st.turmas.sort((a, b) => TURMAS.indexOf(a.turma) - TURMAS.indexOf(b.turma)); guardar(); desenhar(); };
@@ -238,6 +270,7 @@
     if (b.id === 'lt-pdf') return gerarFolhas();
     if (b.id === 'lt-arte') return gerarArte();
     if (b.id === 'lt-png') return gerarImagem();
+    if (b.id === 'lt-doc') return gerarWord();
   });
   desenhar();
 })();
