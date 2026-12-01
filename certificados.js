@@ -84,10 +84,10 @@
   // folha do certificado (A4 deitada, em mm). semTexto: só a arte, para o fundo do Word
   function certificado(tipo, nome, semTexto) {
     const T = TIPOS[tipo], el = document.createElement('div'), nm = bonito(nome), some = semTexto ? ' style="visibility:hidden"' : ''; el.className = 'ct-art cn';
-    el.innerHTML = `<img class="cn-fundo" src="assets/certificados/fundo-${tipo}.jpg?v=1" alt=""><div class="cn-veu"></div><div class="cn-moldura"></div>
+    el.innerHTML = `<img class="cn-fundo" src="assets/certificados/fundo-${tipo}.jpg?v=2" alt=""><div class="cn-veu"></div><div class="cn-moldura"></div>
       <div class="cn-papel-logo"></div><img class="cn-logo" src="assets/docs/logo-sei.png" alt="">
       <div class="cn-tit">CERTIFICADO</div><div class="cn-sub">DE RECONHECIMENTO · ${T.anual ? 'ANO LETIVO ' : esc(st.bim) + ' BIMESTRE · '}${esc(st.ano)}</div>
-      <div class="cn-brilho"></div><img class="cn-titulo t-${tipo}" src="assets/certificados/titulo-${tipo}.webp?v=1" alt="">
+      <img class="cn-titulo t-${tipo}" src="assets/certificados/titulo-${tipo}.webp?v=2" alt="">
       <div class="cn-card"></div>
       <div class="cn-txt"><div class="cn-para"${some}>Certificamos que</div>
         <div class="cn-nome"><span style="font-size:${tamNomeMm(nm)}mm${semTexto ? ';visibility:hidden' : ''}">${esc(nm)}</span></div>

@@ -17,19 +17,19 @@
 .ct-prev{display:flex;flex-direction:column;gap:14px}
 .ct-cv{width:100%;max-width:760px;height:auto;box-shadow:0 6px 20px rgba(0,0,0,.25);border-radius:4px}
 .ct-meds{display:flex;gap:12px;flex-wrap:wrap}
-/* certificado: arte nítida ao fundo, título da arte no alto, cartão com o texto (A4 deitada) */
+/* certificado (modelo aprovado): fundo da arte desfocado, logo no papel rasgado, título da arte, cartão de papel cortado */
 @font-face{font-family:SeiBarlow;src:url(assets/fonts/BarlowCondensed-SemiBold.ttf)}@font-face{font-family:SeiInter;src:url(assets/fonts/Inter-SemiBold.ttf)}
 .cn{background:#0b2a6b;color:#0b2a6b}
 .cn-fundo{position:absolute;left:0;top:0;width:297mm;height:210mm;display:block}
-.cn-veu{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,18,70,0) 80%,rgba(4,18,70,.92) 100%),radial-gradient(ellipse at 50% 32%,rgba(8,30,110,.15) 0,rgba(4,18,70,.55) 70%)}
+.cn-veu{position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(30,90,230,.15),rgba(4,18,70,.55) 75%)}
 .cn-moldura{position:absolute;left:3.7mm;top:3.7mm;right:3.7mm;bottom:3.7mm;border:.8mm solid #ffd21c;border-radius:3.7mm;box-shadow:inset 0 0 0 1.6mm rgba(255,210,28,.18)}
-.cn-papel-logo{display:none}
-.cn-logo{position:absolute;left:11mm;top:8mm;width:60mm;filter:drop-shadow(0 0 .9mm rgba(255,255,255,.95)) drop-shadow(0 0 2.4mm rgba(120,200,255,.7)) drop-shadow(0 1.2mm 2mm rgba(0,0,0,.5))}
+.cn-papel-logo{position:absolute;left:9mm;top:6.9mm;width:66.1mm;height:44.4mm;background:url(assets/certificados/papel-logo.webp?v=1) 0 0/100% 100% no-repeat;filter:drop-shadow(0 1.6mm 2.6mm rgba(0,0,0,.4))}
+.cn-logo{position:absolute;left:13.8mm;top:9mm;width:56.6mm}
 .cn-tit{position:absolute;right:12.2mm;top:11.6mm;text-align:right;font:900 6.9mm/1 SeiRubik,Arial Black,sans-serif;color:#fff;letter-spacing:1.85mm;text-shadow:0 .8mm 0 #071c55}
 .cn-sub{position:absolute;right:12.7mm;top:20.6mm;text-align:right;font:4mm SeiBarlow,Arial,sans-serif;color:#ffd21c;letter-spacing:.8mm}
-.cn-brilho{position:absolute;left:78mm;top:-6mm;width:141mm;height:104mm;background:radial-gradient(ellipse at 50% 52%,rgba(255,226,120,.55) 0,rgba(80,150,255,.28) 38%,rgba(10,40,140,0) 70%)}.cn-titulo{position:absolute;left:50%;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 2.2mm 2.6mm rgba(0,0,30,.6)) drop-shadow(0 0 3mm rgba(255,220,110,.35))}.cn-titulo.t-destaque{top:3.5mm;height:92mm}.cn-titulo.t-aprovado{top:9mm;height:85mm}.cn-titulo.t-nota10{top:16mm;width:136mm}
-.cn-card{position:absolute;left:38.3mm;top:88mm;width:220.4mm;height:106.5mm;background:url(assets/certificados/papel-cartao.webp?v=1) 0 0/100% 100% no-repeat;filter:drop-shadow(0 2mm 3mm rgba(0,0,0,.5))}
-.cn-txt{z-index:1;position:absolute;left:50.3mm;right:50.3mm;top:95.2mm;text-align:center;color:#0b2a6b}
+.cn-titulo{position:absolute;left:50%;transform:translateX(-50%);top:4.8mm;height:84.1mm}.cn-titulo.t-nota10{top:7.9mm;height:76.7mm}.cn-titulo.t-aprovado{top:4.8mm;height:80mm;margin-left:3mm}
+.cn-card{position:absolute;left:38.3mm;top:88mm;width:220.4mm;height:106.5mm;background:url(assets/certificados/papel-cartao.webp?v=1) 0 0/100% 100% no-repeat;filter:drop-shadow(0 2mm 3.6mm rgba(0,0,0,.45))}
+.cn-txt{position:absolute;left:50.3mm;right:50.3mm;top:95.2mm;text-align:center;color:#0b2a6b}
 .cn-para{font:5mm SeiPoppins,Arial,sans-serif;color:#1e4fb8;font-weight:700}
 .cn-nome{margin:1.6mm auto 0;width:158.7mm;min-height:13.3mm;border-bottom:.5mm solid #0b2a6b;display:flex;align-items:flex-end;justify-content:center}
 .cn-nome span{font-family:SeiRubik,Arial Black,sans-serif;font-weight:900;line-height:1.2;letter-spacing:.15mm;color:#0b2a6b}
@@ -96,7 +96,7 @@
 <main id="ct"></main>
 <footer class="no-print"><p>Os nomes ficam guardados <b>neste aparelho</b>. Imprima sempre em <b>tamanho real (100%)</b>.</p></footer>
 <script src="escola-dados.js?v=2"></script>
-<script src="certificados.js?v=17"></script>
+<script src="certificados.js?v=18"></script>
 <script src="offline.js?v=3"></script>
 </body>
 </html>
