@@ -88,7 +88,7 @@
     try { await r.set({ email, nome: user.displayName || 'Direção', perfil: 'direcao', ativo: true, criado: Date.now() }); return { email, nome: user.displayName || 'Direção', perfil: 'direcao', ativo: true }; } catch (e) { return null; }
   }
   async function aoEntrar(user) {
-    if (!user) { D.nuvem.usuario = null; parar.forEach(f => f()); parar = []; return telaEntrar(); }
+    if (!user) { D.nuvem.usuario = null; parar.forEach(f => f()); parar = []; document.dispatchEvent(new Event('sei-nuvem-sair')); return telaEntrar(); }
     if (!user.emailVerified) { await auth.signOut(); return telaEntrar('Este e-mail ainda não foi confirmado. Use o Google ou o link de acesso.'); }
     tela('<h2>⏳ Entrando…</h2><p>Buscando seus dados.</p>');
     const u = await perfilDe(user);
