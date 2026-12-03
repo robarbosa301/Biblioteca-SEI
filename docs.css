@@ -1031,3 +1031,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .rc-n3 .rc-cheio .rc-esp{font-size:10.5pt!important;height:5.4mm!important;vertical-align:-1.4mm;min-width:24mm}
 .rc-n5 .rc-cheio .rc-esp{font-size:8pt!important;height:3.9mm!important;vertical-align:-.9mm}
 .rc-cheio .rc-chip.on{font-weight:800}
+/* recibo: preencher pela ficha do aluno */
+.rc-cad{background:#fff8d6;border:2px solid #ffd21c;border-radius:12px;padding:10px 12px;margin:4px 0 10px;display:flex;flex-direction:column;gap:6px}
+.rc-cad>b{color:#0b2a6b;font-size:15px}.rc-cad>small{color:#5a4a00;font-size:13px}
+.rc-cad-av{margin:0;background:#fff;border-left:4px solid #e67e00;border-radius:8px;padding:6px 10px;font-size:13.5px;color:#7a3e00}
+/* mês do recibo preenchido: maior, em maiúsculas */
+.rc-n3 .rc-cheio .rc-esp{font-size:12.5pt!important;height:6mm!important;vertical-align:-1.7mm;letter-spacing:.3px}
+.rc-n5 .rc-cheio .rc-esp{font-size:9.4pt!important;height:4.4mm!important;vertical-align:-1.1mm}
