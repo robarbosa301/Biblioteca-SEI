@@ -441,7 +441,7 @@
     form: d => `<div class="g2">${lab('Tipo', `<select id="branco"><option value="nao" ${d.branco !== 'sim' ? 'selected' : ''}>Preenchido</option><option value="sim" ${d.branco === 'sim' ? 'selected' : ''}>Em branco (para preencher à mão)</option></select>`)}${lab('Recibos por folha', sel('vias', d.vias || '3', ['1', '2', '3', '5']))}</div>
       <div class="g3">${lab(d.grupo === 'pag' ? 'Quem recebeu (funcionário)' : d.grupo === 'alug' ? 'Recebi de (locatário)' : 'Recebi de', inp('de', d.de, d.grupo === 'pag' ? 'Nome do professor ou funcionário' : 'Nome de quem pagou'))}${lab('Valor (R$)', inp('valor', d.valor, 'Ex.: 554,00'))}${lab(d.grupo === 'pag' ? 'Função (opcional)' : d.grupo === 'alug' ? 'Sala / período (opcional)' : 'Aluno(a) (opcional)', inp('aluno', d.aluno))}</div>
       <div class="g3">${lab('Referente a', sel('ref', d.ref || refsDe(d)[0], refsDe(d)))}${lab('Mês de referência', sel('mes', d.mes || MESES[0], MESES))}${lab('Outro (descreva)', inp('outro', d.outro))}</div>
-      <div class="g3">${lab('Data', inp('data', d.data, '', 'date'))}${lab('Nº do recibo (opcional)', inp('numero', d.numero))}${lab('Quem assina', inp('assinante', d.assinante, 'Coordenação'))}</div>`,
+      <div class="g3">${lab('Data', inp('data', d.data, '', 'date'))}${lab('Nº do recibo (opcional)', inp('numero', d.numero))}${lab('Quem assina', inp('assinante', d.assinante, 'Setor Financeiro'))}</div>`,
     campos: ['branco', 'vias', 'de', 'valor', 'aluno', 'ref', 'mes', 'outro', 'data', 'numero', 'assinante'],
     doc: d => { const b = d.branco === 'sim'; const vnum = String(d.valor || '').replace(/\./g, '').replace(',', '.'); const val = b ? '' : reais(d.valor) || ''; const vs = b ? '' : brl(vnum);
       const G = d.grupo || 'rec', PAG = G === 'pag', ALG = G === 'alug'; const comMes = ['Mensalidade', 'Salário', 'Vale-transporte', 'Vale-alimentação', 'Aluguel de sala'];
@@ -457,7 +457,7 @@
             <p class="rc-l"><small>${PAG ? 'Função' : ALG ? 'Sala / período' : 'Aluno(a)'}</small><span>${b ? '' : esc((d.aluno || '').toUpperCase())}</span></p>
             <div class="rc-ref"><small>Referente ao pagamento de</small>${chips}</div>
             <div class="rc-fim">${PAG ? `<p class="rc-aviso rc-ok">✔ Declaro ter recebido a importância acima, dando plena quitação do valor referente ao período indicado.</p>` : ALG ? `<p class="rc-aviso rc-ok">✔ Valor referente à locação de sala do Sistema de Ensino Incentivo, conforme contrato de locação.</p>` : `<p class="rc-aviso">⚠️ Prestações até o dia <b>05</b> de cada mês. Após o vencimento: multa de 2% e juros de 0,6% ao dia, com perda de eventual desconto.</p>`}
-              <div class="rc-ass"><i></i><b>${esc(PAG ? (d.de || 'Recebedor(a)') : (d.assinante || 'Coordenação'))}</b>${PAG ? '<br><small>Recebedor(a)</small>' : ''}</div></div>
+              <div class="rc-ass"><i></i><b>${esc(PAG ? (d.de || 'Recebedor(a)') : (d.assinante || 'Setor Financeiro'))}</b>${PAG ? '<br><small>Recebedor(a)</small>' : ''}</div></div>
             <img class="rc-masc" src="assets/docs/mascote-sei.png?v=14" alt=""></div>
           <div class="rc-rod"><span>📍 Tv. Padre Sátiro, 442 — São Miguel do Guamá/PA</span><span>📞 (91) 9 8124-8323</span><span>📷 @_sei01</span></div></div></div>`;
       const n = Math.max(1, Math.min(5, +d.vias || 3)); return `<div class="rec-pag rc-n${n}">${Array.from({ length: n }, () => um).join('<div class="rc-corte">✂ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</div>')}</div>`; }
