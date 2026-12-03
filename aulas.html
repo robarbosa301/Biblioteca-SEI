@@ -6,7 +6,7 @@
 <title>Minhas aulas · SEI</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b2a5b">
-<link rel="stylesheet" href="aulas.css?v=3-aval">
+<link rel="stylesheet" href="aulas.css?v=4">
 <meta name="description" content="Sistema de Ensino Incentivo — Biblioteca Digital SEI. São Miguel do Guamá/PA."><meta property="og:type" content="website"><meta property="og:site_name" content="Biblioteca Digital SEI"><meta property="og:title" content="Minhas aulas · SEI"><meta property="og:description" content="Sistema de Ensino Incentivo — Biblioteca Digital SEI. São Miguel do Guamá/PA."><meta property="og:url" content="https://robarbosa301.github.io/Biblioteca-SEI/aulas.html"><meta property="og:image" content="https://robarbosa301.github.io/Biblioteca-SEI/assets/portal/previa-link.jpg?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="pt_BR"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://robarbosa301.github.io/Biblioteca-SEI/assets/portal/previa-link.jpg?v=1"><link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="assets/portal/apple-touch-icon.png?v=2">
 </head>
 <body>
@@ -15,12 +15,14 @@
   <h1>📁 Minhas aulas</h1>
   <label class="prof">Professor(a): <select id="prof"></select></label>
   <a class="b" href="aee.html">🤝 AEE</a>
-  <button class="b" id="novoProf" title="Cadastrar o nome de um professor">➕ Novo professor</button>
+  <button class="b" id="meuPerfil" title="Nome, disciplinas e turmas">👤 Meu perfil</button>
+  <p class="perfil-res" id="perfilRes"></p>
 </header>
 <nav class="abas no-print" role="tablist">
   <button role="tab" data-aba="aulas" class="on">📚 Aulas</button>
   <button role="tab" data-aba="avaliacoes">🗒️ Avaliações</button>
   <button role="tab" data-aba="diario">📝 Diário de aula</button>
+  <button role="tab" data-aba="caderneta">📒 Caderneta digital</button>
   <button role="tab" data-aba="painel">📊 Painel</button>
 </nav>
 <div class="filtros no-print">
@@ -35,17 +37,29 @@
   <section id="aba-aulas"></section>
   <section id="aba-avaliacoes" hidden></section>
   <section id="aba-diario" hidden></section>
+  <section id="aba-caderneta" hidden></section>
   <section id="aba-painel" hidden></section>
 </main>
+<dialog id="dlgPerfil" class="dlg-perfil">
+  <form method="dialog" id="fPerfil">
+    <h2>👤 Perfil do professor(a)</h2>
+    <p class="dica">Preencha uma vez. No Diário de aula e na Caderneta, a disciplina e a turma já aparecem escolhidas.</p>
+    <label>Nome<input id="pfNome" required autocomplete="name" placeholder="Nome do professor(a)"></label>
+    <fieldset><legend>Disciplinas que leciona</legend><div class="pf-chips" id="pfDiscs"></div><input id="pfOutra" placeholder="Outra disciplina (separe por vírgula)"></fieldset>
+    <fieldset><legend>Turmas</legend><div class="pf-chips" id="pfTurmas"></div></fieldset>
+    <div class="pf-bts"><button class="b main" value="ok">💾 Salvar perfil</button><button class="b" value="cancel" formnovalidate>Cancelar</button><button type="button" class="b ghost" id="pfNovo">➕ Outro professor</button></div>
+  </form>
+</dialog>
 <footer class="no-print">
   <p>As aulas ficam guardadas <b>neste aparelho</b>. Para não perder nem levar para outro aparelho, faça uma cópia:</p>
   <button class="b" id="exp">⬇ Exportar cópia (arquivo)</button>
   <label class="b">⬆ Importar cópia<input type="file" id="imp" accept=".json" hidden></label>
   <p class="fonte">Habilidades: Dados da BNCC estruturados por bncc.dev (github.com/bncc-dev/bncc-dados), CC BY 4.0.</p>
 </footer>
-<script src="aulas-dados.js?v=2"></script>
-<script src="aulas.js?v=5-aval"></script>
+<script src="aulas-dados.js?v=3"></script>
+<script src="baixar-doc.js?v=73"></script><script src="folha-doc.js?v=25"></script>
+<script src="aulas.js?v=6"></script>
 <script src="offline.js?v=3"></script>
-<script src="escola-dados.js?v=2"></script><script src="nuvem-config.js?v=1"></script><script src="nuvem.js?v=3"></script><script src="nuvem-espelho.js?v=2"></script>
+<script src="escola-dados.js?v=2"></script><script src="nuvem-config.js?v=1"></script><script src="nuvem.js?v=4"></script><script src="nuvem-espelho.js?v=3"></script>
 </body>
 </html>

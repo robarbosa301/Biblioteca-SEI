@@ -35,6 +35,46 @@
   let ano = anoAtual();
   const eu = () => D.usuario();
   const gestor = () => ['direcao', 'secretaria', 'coordenacao'].includes(eu().perfil);
+  const podeAluno = () => gestor() || eu().perfil === 'financeiro'; // o Financeiro também faz a matrícula
+
+  /* ---------- DOSSIÊ DO ALUNO: documentos anexados (foto do papel ou PDF), guardados no aparelho e espelhados na nuvem ---------- */
+  const TIPOS_DOC = ['Histórico escolar', 'Ressalva / declaração de transferência', 'Certidão de nascimento', 'RG / CPF do aluno', 'Documento do responsável', 'Comprovante de residência', 'Cartão de vacina', 'Laudo ou relatório (AEE)', 'Foto 3x4', 'Contrato de matrícula assinado', 'Outro'];
+  const ESSENCIAIS = ['Histórico escolar', 'Ressalva / declaração de transferência', 'Certidão de nascimento', 'Documento do responsável', 'Comprovante de residência'];
+  let dosP = null;
+  const dosDb = () => dosP || (dosP = new Promise((ok, er) => { const r = indexedDB.open('sei-dossie', 1); r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('docs')) r.result.createObjectStore('docs', { keyPath: 'id' }).createIndex('aluno', 'aluno'); }; r.onsuccess = () => ok(r.result); r.onerror = () => er(r.error); }));
+  const dosTx = (modo, fn) => dosDb().then(d => new Promise((ok, er) => { const t = d.transaction('docs', modo); const o = fn(t.objectStore('docs')); t.oncomplete = () => ok(o && o.result !== undefined ? o.result : o); t.onerror = () => er(t.error); }));
+  const dossieDe = alunoId => dosTx('readonly', s => s.index('aluno').getAll(alunoId)).then(l => (l || []).sort((a, b) => (a.criado || 0) - (b.criado || 0)));
+  let dosConta = {};
+  async function contarDossie() { try { const l = await dosTx('readonly', s => s.getAll()); dosConta = {}; for (const x of l || []) (dosConta[x.aluno] = dosConta[x.aluno] || []).push(x.tipo); } catch (e) { dosConta = {}; } }
+  const lerArq = f => new Promise((ok, er) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => er(r.error); r.readAsDataURL(f); });
+  // foto do documento: reduz para no máximo 1800 px e JPEG, para caber bem no aparelho e na nuvem
+  async function prepararArq(f) {
+    if (f.type === 'application/pdf') { if (f.size > 8e6) throw new Error(`O PDF “${f.name}” tem ${(f.size / 1e6).toFixed(1)} MB. O limite é 8 MB.`); return { mime: f.type, dados: await lerArq(f), tam: f.size }; }
+    if (!/^image\//.test(f.type)) throw new Error(`“${f.name}” não é foto nem PDF.`);
+    const url = URL.createObjectURL(f); try {
+      const im = await new Promise((ok, er) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => er(new Error(`Não consegui abrir a foto “${f.name}”.`)); i.src = url; });
+      const k = Math.min(1, 1800 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      const dados = c.toDataURL('image/jpeg', 0.75); return { mime: 'image/jpeg', dados, tam: Math.round(dados.length * 0.75) };
+    } finally { URL.revokeObjectURL(url); }
+  }
+  const blobDe = x => fetch(x.dados).then(r => r.blob());
+  const nomeArq = (x, a) => `${x.tipo} - ${(a && a.nome) || 'aluno'}`.replace(/[\\/:*?"<>|]/g, '') + (x.mime === 'application/pdf' ? '.pdf' : '.jpg');
+  async function desenharDossie(a) {
+    const box = $('#es-dos'); if (!box) return; const l = await dossieDe(a.id), tem = new Set(l.map(x => x.tipo));
+    box.innerHTML = `<div class="es-linha es-dos-chk">${ESSENCIAIS.map(t => `<span class="chip ${tem.has(t) ? 'ok' : 'breve'}">${tem.has(t) ? '✓' : '○'} ${esc(t)}</span>`).join('')}</div>
+      ${l.length ? `<div class="es-dos-grid">${l.map(x => `<figure class="es-dos-it">${x.mime === 'application/pdf' ? '<div class="es-dos-pdf">PDF</div>' : `<img src="${x.dados}" alt="${esc(x.tipo)}">`}<figcaption><b>${esc(x.tipo)}</b><small>${esc(x.obs || '')}${x.obs ? ' · ' : ''}anexado em ${fmt(x.data)}/${(x.data || '').slice(0, 4)}</small></figcaption><div class="es-linha"><button type="button" class="b" data-dosver="${x.id}">👁 Ver</button><button type="button" class="b" data-dosbx="${x.id}">⬇ Baixar</button><button type="button" class="b" data-dosdel="${x.id}">🗑️</button></div></figure>`).join('')}</div>` : '<p class="es-dica">Nenhum documento anexado ainda.</p>'}`;
+    box.onclick = async e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.dosver || b.dataset.dosbx || b.dataset.dosdel; const x = l.find(y => y.id === id); if (!x) return;
+      if (b.dataset.dosdel) { if (!confirm(`Tirar “${x.tipo}” do dossiê?`)) return; await dosTx('readwrite', s => s.delete(x.id)); return desenharDossie(a); }
+      const bl = await blobDe(x);
+      if (b.dataset.dosbx && window.seiBaixar && window.seiBaixar.entregar) return window.seiBaixar.entregar(bl, nomeArq(x, a), x.tipo);
+      const u = URL.createObjectURL(bl); if (b.dataset.dosbx) { const k = document.createElement('a'); k.href = u; k.download = nomeArq(x, a); document.body.appendChild(k); k.click(); k.remove(); } else window.open(u, '_blank'); setTimeout(() => URL.revokeObjectURL(u), 60000); };
+  }
+  async function anexar(a, files) {
+    const tipo = $('#es-dostipo').value, obs = $('#es-dosobs').value.trim(), st = $('#es-dosst'); let n = 0;
+    for (const f of files) { try { st.textContent = `⏳ Preparando ${f.name}…`; const p = await prepararArq(f); await dosTx('readwrite', s => s.put(Object.assign({ id: D.uid(), aluno: a.id, tipo, obs, nome: f.name, data: hoje(), criado: Date.now(), atualizado: Date.now(), por: eu().nome || '' }, p))); n++; } catch (er) { alert(er.message || er); } }
+    st.textContent = n ? `✅ ${n} documento(s) anexado(s). Já ficam guardados, mesmo sem apertar Salvar.` : ''; $('#es-dosobs').value = ''; await desenharDossie(a);
+  }
   async function carregar() { [pessoas, alunos, crono, boletins, notasDocs, freqDocs, comunicados, metasDocs] = await Promise.all(['pessoas', 'alunos', 'cronograma', 'boletins', 'notas', 'frequencia', 'comunicados', 'metas'].map(c => D.listar(c))); pessoas.sort((a, b) => a.nome.localeCompare(b.nome)); alunos.sort((a, b) => a.nome.localeCompare(b.nome)); }
 
   /* ---------- regras do cronograma ---------- */
@@ -212,13 +252,13 @@
   /* ---------- CADASTRO ---------- */
   function telaCad() {
     const q = busca.trim().toLowerCase(); let x = `<section class="es-sec"><div class="es-sub"><button data-sub="alunos" class="${sub === 'alunos' ? 'on' : ''}">🎒 Alunos (${alunos.length})</button><button data-sub="func" class="${sub === 'func' ? 'on' : ''}">👩‍🏫 Funcionários (${pessoas.length})</button></div>
-      <div class="es-acoes"><input class="es-busca" id="es-busca" type="search" placeholder="🔎 Procurar pelo nome" value="${esc(busca)}">${!gestor() ? '' : sub === 'alunos' ? '<button class="b main" id="es-novoal">➕ Novo aluno</button><button class="b" id="es-colar">📋 Colar lista de nomes</button><button class="b" id="es-virada">🎓 Virada do ano</button>' : '<button class="b main" id="es-novofu">➕ Novo funcionário</button><button class="b" id="es-trazer">↧ Trazer professores do Horário</button>'}</div>`;
+      <div class="es-acoes"><input class="es-busca" id="es-busca" type="search" placeholder="🔎 Procurar pelo nome" value="${esc(busca)}">${sub === 'alunos' ? (!podeAluno() ? '' : '<button class="b main" id="es-novoal">➕ Nova matrícula</button><button class="b" id="es-colar">📋 Colar lista de nomes</button>' + (gestor() ? '<button class="b" id="es-virada">🎓 Virada do ano</button>' : '')) : !gestor() ? '' : '<button class="b main" id="es-novofu">➕ Novo funcionário</button><button class="b" id="es-trazer">↧ Trazer professores do Horário</button>'}</div>`;
     if (sub === 'alunos') {
       const l = alunos.filter(a => !q || a.nome.toLowerCase().includes(q));
       if (!alunos.length) x += '<div class="es-vazio"><b>Nenhum aluno cadastrado.</b>Cadastre um por um ou use <b>📋 Colar lista de nomes</b> para lançar a turma inteira de uma vez.</div>';
       for (const t of TURMAS.concat([''])) { const lt = l.filter(a => (a.turma || '') === t); if (!lt.length) continue;
         x += `<div class="es-turma">${t ? esc(t) : 'Sem turma'} <span>${lt.length} aluno${lt.length > 1 ? 's' : ''}</span></div><div class="es-grid">` + lt.map(a => { const r = a.responsaveis || [];
-          return `<article class="es-card" style="--c:#1e4fb8"><h3>${esc(a.nome)}</h3><div class="es-linha">${a.aee ? '<span class="chip">🤝 AEE</span>' : ''}${a.situacao && a.situacao !== 'Ativo' ? `<span class="chip ${a.situacao === 'Retido' ? 'breve' : 'atrasado'}">${esc(a.situacao)}</span>` : ''}${a.saida ? (a.saida.liberado === false ? `<span class="chip atrasado">🔒 pendência financeira: ${a.saida.bloqueio.qtd} mensalidade(s) — documentos bloqueados</span>` : `<a class="chip ok" href="secretaria.html" style="text-decoration:none">📄 documentos de saída prontos</a>`) : ''}${r.some(x => x.acesso && x.email) ? '<span class="chip ok">👨‍👩‍👧 acesso dos pais</span>' : ''}</div>${r.filter(x => x.nome).map(x => `<p>👤 ${esc(x.nome)}${x.parentesco ? ` (${esc(x.parentesco)})` : ''}${x.whatsapp ? ` · 📱 ${esc(x.whatsapp)}` : ''}</p>`).join('')}${gestor() ? `<div class="es-linha"><button class="b" data-edal="${a.id}">✏️ Editar</button>${a.saida ? (a.saida.liberado === false ? `<button class="b main" data-libsaida="${a.id}">🔓 Verificar e liberar</button>${eu().perfil === 'direcao' ? `<button class="b" data-forcasaida="${a.id}">Liberar mesmo assim</button>` : ''}` : `<button class="b" data-docsaida="${a.id}">↻ Refazer documentos</button>`) : ''}</div>` : ''}</article>`; }).join('') + '</div>'; }
+          return `<article class="es-card" style="--c:#1e4fb8"><h3>${esc(a.nome)}</h3><div class="es-linha">${a.aee ? '<span class="chip">🤝 AEE</span>' : ''}${a.situacao && a.situacao !== 'Ativo' ? `<span class="chip ${a.situacao === 'Retido' ? 'breve' : 'atrasado'}">${esc(a.situacao)}</span>` : ''}${a.saida ? (a.saida.liberado === false ? `<span class="chip atrasado">🔒 pendência financeira: ${a.saida.bloqueio.qtd} mensalidade(s) — documentos bloqueados</span>` : `<a class="chip ok" href="secretaria.html" style="text-decoration:none">📄 documentos de saída prontos</a>`) : ''}${r.some(x => x.acesso && x.email) ? '<span class="chip ok">👨‍👩‍👧 acesso dos pais</span>' : ''}</div>${r.filter(x => x.nome).map(x => `<p>👤 ${esc(x.nome)}${x.parentesco ? ` (${esc(x.parentesco)})` : ''}${x.whatsapp ? ` · 📱 ${esc(x.whatsapp)}` : ''}</p>`).join('')}${a.origem && a.origem.escola ? `<p>🏫 Veio de: ${esc(a.origem.escola)}${a.origem.cidade ? ` (${esc(a.origem.cidade)})` : ''}</p>` : ''}${(() => { const dl = dosConta[a.id] || [], f = ESSENCIAIS.filter(t => !dl.includes(t)).length; return podeAluno() ? `<p>📁 Dossiê: ${dl.length} documento${dl.length === 1 ? '' : 's'}${dl.length ? (f ? ` · faltam ${f} dos essenciais` : ' · essenciais completos ✓') : ''}</p>` : ''; })()}${podeAluno() ? `<div class="es-linha"><button class="b" data-edal="${a.id}">✏️ Ficha e dossiê</button>${a.saida ? (a.saida.liberado === false ? `<button class="b main" data-libsaida="${a.id}">🔓 Verificar e liberar</button>${eu().perfil === 'direcao' ? `<button class="b" data-forcasaida="${a.id}">Liberar mesmo assim</button>` : ''}` : `<button class="b" data-docsaida="${a.id}">↻ Refazer documentos</button>`) : ''}</div>` : ''}</article>`; }).join('') + '</div>'; }
     } else {
       const l = pessoas.filter(p => !q || p.nome.toLowerCase().includes(q));
       if (!pessoas.length) x += '<div class="es-vazio"><b>Nenhum funcionário cadastrado.</b>Cadastre a equipe com a função e o WhatsApp: é com ele que a secretaria cobra os prazos em um toque. Se os professores já estão no Horário de aula, use <b>↧ Trazer professores do Horário</b>.</div>';
@@ -298,16 +338,25 @@
     return true;
   }
   function telaAluno(a) {
-    a = a || { nome: '', turma: '', situacao: 'Ativo', responsaveis: [{}, {}] }; const r = (a.responsaveis || []).concat([{}, {}]).slice(0, 2);
-    $('#es').innerHTML = `<form class="es-form" id="es-fa"><h3>${a.id ? '✏️ Editar aluno' : '➕ Novo aluno'}</h3>
+    a = a || { nome: '', turma: '', situacao: 'Ativo', responsaveis: [{}, {}], matricula: hoje() }; const r = (a.responsaveis || []).concat([{}, {}]).slice(0, 2);
+    const novo = !a.id; if (novo) a.id = D.uid(); const o = a.origem || {};
+    $('#es').innerHTML = `<form class="es-form" id="es-fa"><h3>${novo ? '➕ Nova matrícula' : '✏️ Ficha do aluno'}</h3>
       <label>Nome completo<input name="nome" required value="${esc(a.nome)}"></label>
       <div class="es-g3"><label>Turma<select name="turma"><option value="">—</option>${TURMAS.map(t => `<option ${t === a.turma ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label>Nascimento<input type="date" name="nasc" value="${a.nasc || ''}"></label><label>Situação<select name="situacao">${[['Ativo', 'Ativo'], ['Retido', 'Retido (repete a série)'], ['Transferido', 'Transferido (saiu)'], ['Desistente', 'Desistente (saiu)'], ['Concluiu', 'Concluiu']].map(([v, t]) => `<option value="${v}" ${v === (a.situacao || 'Ativo') ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
       <label class="es-marcas" style="flex-direction:row"><input type="checkbox" name="aee" ${a.aee ? 'checked' : ''} style="width:auto"> Atendido(a) pelo AEE</label>
+      <div class="es-resp"><b>🏫 Matrícula e escola de origem</b><div class="es-g2"><label>Data da matrícula<input type="date" name="matricula" value="${esc(a.matricula || '')}"></label><label>Escola de onde vem<input name="oe" value="${esc(o.escola || '')}" placeholder="Nome da escola anterior (ou “Primeira escola”)"></label><label>Cidade / UF<input name="oc" value="${esc(o.cidade || '')}" placeholder="Belém / PA"></label><label>Rede<select name="or">${['', 'Pública municipal', 'Pública estadual', 'Pública federal', 'Particular'].map(v => `<option value="${v}" ${v === (o.rede || '') ? 'selected' : ''}>${v || '—'}</option>`).join('')}</select></label><label>Última série cursada lá<input name="os" value="${esc(o.serie || '')}" placeholder="Ex.: 5º ano"></label><label>Ano em que cursou<input name="oa" inputmode="numeric" value="${esc(o.ano || '')}" placeholder="${new Date().getFullYear() - 1}"></label></div></div>
       ${r.map((x, i) => `<div class="es-resp"><b>👤 Responsável ${i + 1}</b><div class="es-g2"><label>Nome<input name="rn${i}" value="${esc(x.nome || '')}"></label><label>Parentesco<input name="rp${i}" value="${esc(x.parentesco || '')}" placeholder="Mãe, pai, avó…"></label><label>WhatsApp<input name="rw${i}" inputmode="tel" value="${esc(x.whatsapp || '')}" placeholder="(91) 9 0000-0000"></label><label>E-mail (para o acesso dos pais)<input name="re${i}" type="email" value="${esc(x.email || '')}"></label></div><label class="es-marcas" style="flex-direction:row"><input type="checkbox" name="ra${i}" ${x.acesso ? 'checked' : ''} style="width:auto"> Acesso à área dos pais liberado</label></div>`).join('')}
       <label>Observações<textarea name="obs">${esc(a.obs || '')}</textarea></label>
-      <div class="es-acoes"><button class="b main">💾 Salvar</button><button type="button" class="b" data-ir="cad">Cancelar</button>${a.id ? `<button type="button" class="b" data-delal="${a.id}">🗑️ Apagar</button>` : ''}</div></form>`;
+      <div class="es-resp es-dos"><b>📁 Dossiê do aluno <small>histórico, ressalva, certidão, documentos… (foto do papel ou PDF)</small></b>
+        <div class="es-g2"><label>Que documento é?<select id="es-dostipo">${TIPOS_DOC.map(t => `<option>${t}</option>`).join('')}</select></label><label>Observação (opcional)<input id="es-dosobs" placeholder="Ex.: 2ª via, frente e verso…"></label></div>
+        <div class="es-linha"><label class="b main">📷 Fotografar o papel<input type="file" accept="image/*" capture="environment" id="es-doscam" hidden></label><label class="b">📎 Escolher foto ou PDF<input type="file" accept="image/*,application/pdf" multiple id="es-dosarq" hidden></label></div>
+        <p class="es-dica" id="es-dosst"></p><div id="es-dos"></div></div>
+      <div class="es-acoes"><button class="b main">💾 Salvar</button><button type="button" class="b" data-ir="cad">Cancelar</button>${!novo ? `<button type="button" class="b" data-delal="${a.id}">🗑️ Apagar</button>` : ''}</div></form>`;
+    for (const k of ['#es-doscam', '#es-dosarq']) $(k).onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) await anexar(a, fs); };
+    desenharDossie(a);
     $('#es-fa').onsubmit = async e => { e.preventDefault(); const f = new FormData(e.target); const antes = a.situacao || 'Ativo';
-      Object.assign(a, { nome: f.get('nome').trim(), turma: f.get('turma'), nasc: f.get('nasc'), situacao: f.get('situacao'), aee: !!f.get('aee'), obs: f.get('obs').trim(),
+      Object.assign(a, { nome: f.get('nome').trim(), turma: f.get('turma'), nasc: f.get('nasc'), situacao: f.get('situacao'), aee: !!f.get('aee'), obs: f.get('obs').trim(), matricula: f.get('matricula'),
+        origem: { escola: f.get('oe').trim(), cidade: f.get('oc').trim(), rede: f.get('or'), serie: f.get('os').trim(), ano: f.get('oa').trim() },
         responsaveis: [0, 1].map(i => ({ nome: f.get('rn' + i).trim(), parentesco: f.get('rp' + i).trim(), whatsapp: f.get('rw' + i).trim(), email: f.get('re' + i).trim().toLowerCase(), acesso: !!f.get('ra' + i) })).filter(x => x.nome || x.email || x.whatsapp) });
       a.etapa = etapaDe(a.turma); const saiu = SAIU.includes(a.situacao) && !SAIU.includes(antes); if (saiu) a.saida = { data: hoje(), turma: a.turma, ano: anoDoAluno(a), situacao: a.situacao }; if (!SAIU.includes(a.situacao)) delete a.saida;
       await D.salvar('alunos', a); if (saiu) { await carregar(); await liberarSaida(a, false); } aba = 'cad'; sub = 'alunos'; await desenhar(); };
@@ -513,6 +562,7 @@
     if (nv) $('#es-onde').innerHTML = `☁️ Conectado como <b>${esc(nv.nome)}</b> (${esc(nv.email)}). Tudo o que você salva aparece nos outros aparelhos da escola. <button class="b" id="es-sair">Sair</button>`;
     if (aba === 'acessos') return telaAcessos();
     if (aba === 'metas') { $('#es').innerHTML = telaMetas(); return; }
+    if (aba === 'cad') await contarDossie();
     $('#es').innerHTML = aba === 'hoje' ? telaHoje() : aba === 'crono' ? telaCrono() : aba === 'diario' ? telaDiario() : telaCad();
     if (aba === 'diario') { const on = (sel, f) => { const el = $(sel); if (el) el.onchange = f; };
       on('#d-turma', e => { dTurma = e.target.value; desenhar(); }); on('#d-disc', e => { dDisc = e.target.value; desenhar(); }); on('#d-av', e => { dAv = e.target.value; desenhar(); }); on('#d-data', e => { dData = e.target.value; desenhar(); }); on('#d-sem', e => { dAv = e.target.value; desenhar(); });
@@ -559,7 +609,7 @@
     if (b.id === 'es-trazer') return trazerHorario();
     if (d.edal) return telaAluno(alunos.find(a => a.id === d.edal));
     if (d.edfu) return telaFunc(pessoas.find(p => p.id === d.edfu));
-    if (d.delal) { if (confirm('Apagar este aluno do cadastro?')) { await D.apagar('alunos', d.delal); aba = 'cad'; await desenhar(); } return; }
+    if (d.delal) { if (confirm('Apagar este aluno do cadastro? Os documentos do dossiê dele também saem.')) { await D.apagar('alunos', d.delal); try { for (const x of await dossieDe(d.delal)) await dosTx('readwrite', s => s.delete(x.id)); } catch (er) {} aba = 'cad'; await desenhar(); } return; }
     if (d.delfu) { if (confirm('Apagar este funcionário do cadastro?')) { await D.apagar('pessoas', d.delfu); aba = 'cad'; await desenhar(); } return; }
   });
   // cópia de segurança
@@ -569,5 +619,5 @@
   document.addEventListener('sei-nuvem', () => desenhar());
   document.addEventListener('click', e => { if (e.target.id === 'es-sair' && D.nuvem) D.nuvem.sair(); });
   const h = location.hash.slice(1); if (['hoje', 'crono', 'diario', 'metas', 'cad', 'acessos'].includes(h)) aba = h;
-  desenhar();
+  if (h === 'matricula') { aba = 'cad'; sub = 'alunos'; desenhar().then(() => { if (podeAluno()) telaAluno(); }); } else desenhar();
 })();

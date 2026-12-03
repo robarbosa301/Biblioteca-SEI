@@ -13,6 +13,7 @@
   const upDocs = d => { if (!d.objectStoreNames.contains('docs')) d.createObjectStore('docs', { keyPath: 'id' }); };
   const upAee = d => { if (!d.objectStoreNames.contains('alunos')) d.createObjectStore('alunos', { keyPath: 'id' }); for (const n of ['atend', 'pei', 'parecer', 'docs']) if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'id' }).createIndex('aluno', 'aluno'); };
   const upAulas = d => { if (!d.objectStoreNames.contains('aulas')) d.createObjectStore('aulas', { keyPath: 'id' }).createIndex('professor', 'professor'); };
+  const upDossie = d => { if (!d.objectStoreNames.contains('docs')) d.createObjectStore('docs', { keyPath: 'id' }).createIndex('aluno', 'aluno'); };
   const upMontar = d => { if (!d.objectStoreNames.contains('folhas')) d.createObjectStore('folhas'); };
   const ESP = [
     { col: 'x_docs', db: 'sei-docs', v: 1, st: 'docs', up: upDocs, quem: GESTAO.concat(['financeiro']) },
@@ -21,10 +22,11 @@
     { col: 'x_aee_pei', db: 'sei-aee', v: 3, st: 'pei', up: upAee, quem: GESTAO.concat(['aee']) },
     { col: 'x_aee_parecer', db: 'sei-aee', v: 3, st: 'parecer', up: upAee, quem: GESTAO.concat(['aee']) },
     { col: 'x_aee_docs', db: 'sei-aee', v: 3, st: 'docs', up: upAee, quem: GESTAO.concat(['aee']) },
+    { col: 'x_dossie', db: 'sei-dossie', v: 1, st: 'docs', up: upDossie, quem: GESTAO.concat(['financeiro']) },
     { col: 'x_aulas', db: 'sei-aulas', v: 1, st: 'aulas', up: upAulas, quem: EQUIPE },
     { col: 'x_montar', db: 'sei-montar', v: 1, st: 'folhas', up: upMontar, fora: true, quem: EQUIPE }
   ];
-  const LS = ['sei-certificados2', 'sei-listao', 'sei-professores', 'sei-classes'];
+  const LS = ['sei-certificados2', 'sei-listao', 'sei-professores', 'sei-classes', 'sei-perfis-prof'];
   const LS_QUEM = EQUIPE;
 
   /* ---------- IndexedDB genérico ---------- */

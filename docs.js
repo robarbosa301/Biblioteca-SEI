@@ -41,6 +41,16 @@
     em: { nome: 'Ensino Médio', icone: '🔬', desc: '1ª e 2ª série e Convênio (3ª série)', turmas: ['1ª série (Médio)', '2ª série (Médio)', '3ª série (Convênio)'] },
     pv: { nome: 'Pré-vestibular', icone: '🎓', desc: 'Turmas do pré-vestibular', turmas: ['Pré-vestibular'] }
   };
+  // Coordenação dividida em 4 segmentos
+  if (SETOR === 'coordenacao') {
+    for (const k of Object.keys(SEGS)) delete SEGS[k];
+    Object.assign(SEGS, {
+      ei: { nome: 'Educação Infantil', icone: '🧸', desc: 'Maternal, Pré I e Pré II', turmas: ['Maternal', 'Pré I', 'Pré II'] },
+      ef: { nome: 'Ensino Fundamental', icone: '📘', desc: '1º ao 9º ano', turmas: ['1º ano', '2º ano', '3º ano', '4º ano', '5º ano', '6º ano', '7º ano', '8º ano', '9º ano'] },
+      em: { nome: 'Ensino Médio', icone: '🔬', desc: '1ª e 2ª série e Convênio (3ª série)', turmas: ['1ª série (Médio)', '2ª série (Médio)', '3ª série (Convênio)'] },
+      pv: { nome: 'Pré-vestibular', icone: '🎓', desc: 'Turmas do pré-vestibular', turmas: ['Pré-vestibular'] } });
+  }
+  const TEM_SEG = SETOR === 'secretaria' || SETOR === 'coordenacao';
   let seg = null, segDoc = null;
   // Financeiro: o que a escola recebe (alunos), o que paga (equipe) e aluguel de salas
   const GRUPOS = { rec: { nome: 'Recebimentos', icone: '💵', desc: 'Alunos e responsáveis — o que a escola recebe: matrícula, mensalidades, recibos e declarações' },
@@ -49,7 +59,7 @@
   let fg = null, fs = null;
   const nomeGrupo = d => d && d.grupo && GRUPOS[d.grupo] ? (d.sub && GRUPOS.pag.subs[d.sub] ? GRUPOS.pag.nome + ' · ' + GRUPOS.pag.subs[d.sub].nome : GRUPOS[d.grupo].nome) : '';
   const turmasAtuais = () => (edit && edit.seg && SEGS[edit.seg]) ? SEGS[edit.seg].turmas : etapa ? ETAPAS[etapa].turmas : TURMAS;
-  const doSeg = d => (SETOR !== 'secretaria' || !seg || d.seg === seg) && (SETOR !== 'financeiro' || ((!fg || d.grupo === fg) && (!fs || d.sub === fs)));
+  const doSeg = d => (!TEM_SEG || !seg || d.seg === seg || (SETOR === 'coordenacao' && !d.seg && (!d.turma || SEGS[seg].turmas.includes(d.turma)))) && (SETOR !== 'financeiro' || ((!fg || d.grupo === fg) && (!fs || d.sub === fs)));
   const etapaDe = t => Object.keys(ETAPAS).find(k => ETAPAS[k].turmas.includes(t));
   let etapa = null;
   const TURMAS = ['Maternal', 'Pré I', 'Pré II', '1º ano', '2º ano', '3º ano', '4º ano', '5º ano', '6º ano', '7º ano', '8º ano', '9º ano', '1ª série (Médio)', '2ª série (Médio)', '3ª série (Convênio)', 'Pré-vestibular'];
@@ -86,7 +96,7 @@
   const proxNum = (l, tipo, ano) => 1 + l.filter(d => d.tipo === tipo && (d.data || '').startsWith(ano)).reduce((m, d) => Math.max(m, +d.numero || 0), 0);
   const TIPOS = {
     memorando: {
-      nome: 'Memorando', icone: '📨', desc: 'Comunicação interna, numerada', setores: ['secretaria', 'coordenacao'],
+      nome: 'Memorando', icone: '📨', desc: 'Comunicação interna, numerada', setores: ['secretaria'],
       titulo: d => `Memorando nº ${d.numero}/${(d.data || '').slice(0, 4)} — ${d.assunto || ''}`,
       novo: l => ({ data: hoje(), numero: proxNum(l, 'memorando', hoje().slice(0, 4)) }),
       form: d => `<div class="g3">${lab('Número', inp('numero', d.numero, '', 'number'))}${lab('Data', inp('data', d.data, '', 'date'))}${lab('De', inp('de', d.de, 'Ex.: Secretaria'))}</div>
@@ -98,7 +108,7 @@
         <div class="doc-corpo">${br(d.texto)}</div>${assina(d.assinante, d.cargo)}`
     },
     oficio: {
-      nome: 'Ofício', icone: '📜', desc: 'Para órgãos e instituições, numerado', setores: ['secretaria', 'coordenacao'],
+      nome: 'Ofício', icone: '📜', desc: 'Para órgãos e instituições, numerado', setores: ['secretaria'],
       titulo: d => `Ofício nº ${d.numero}/${(d.data || '').slice(0, 4)} — ${d.assunto || ''}`,
       novo: l => ({ data: hoje(), numero: proxNum(l, 'oficio', hoje().slice(0, 4)), fecho: 'Atenciosamente,' }),
       form: d => `<div class="g2">${lab('Número', inp('numero', d.numero, '', 'number'))}${lab('Data', inp('data', d.data, '', 'date'))}</div>
@@ -110,7 +120,7 @@
         <div class="doc-dest">${br(d.dest)}</div><p><b>Assunto:</b> ${esc(d.assunto)}</p><div class="doc-corpo">${br(d.texto)}</div><p>${esc(d.fecho)}</p>${assina(d.assinante, d.cargo)}`
     },
     aviso: {
-      nome: 'Aviso / Comunicado', icone: '📢', desc: 'Para pais, alunos ou professores', setores: ['secretaria', 'coordenacao', 'avisos'],
+      nome: 'Aviso / Comunicado', icone: '📢', desc: 'Para pais, alunos ou professores', setores: ['avisos'],
       titulo: d => d.titulo || 'Aviso',
       novo: () => ({ data: hoje(), publico: 'Senhores pais e responsáveis' }),
       form: d => `<div class="g2">${lab('Título', inp('titulo', d.titulo, 'Ex.: Reunião de pais'))}${lab('Data', inp('data', d.data, '', 'date'))}</div>
@@ -120,7 +130,7 @@
       doc: d => { const um = `<div class="doc-aviso">${cab('COMUNICADO')}<h2>${esc(d.titulo)}</h2><p class="doc-para">${esc(d.publico)},</p><div class="doc-corpo grande">${br(d.texto)}</div><p class="doc-fim">${CIDADE.split(' —')[0]}, ${extenso(d.data)}.<br><b>${esc(d.assinante)}</b></p></div>`; return d.copias === '2' ? `<div class="doc-2">${um}<hr class="doc-corte">${um}</div>` : um; }
     },
     calendario: {
-      nome: 'Calendário pedagógico', icone: '🗓️', desc: 'Por bimestre, trimestre, semestre ou ano: dias letivos, feriados e eventos', setores: ['secretaria', 'coordenacao', 'calendario'],
+      nome: 'Calendário pedagógico', icone: '🗓️', desc: 'Por bimestre, trimestre, semestre ou ano: dias letivos, feriados e eventos', setores: ['calendario', 'coordenacao'],
       titulo: d => `Calendário pedagógico ${/(bimestre|trimestre|semestre)$/.test(d.semestre || '') ? d.semestre + ' ' : /^Completo/.test(d.semestre || '') ? 'completo ' : /bimestres/.test(d.semestre || '') ? '— bimestres ' : /trimestres/.test(d.semestre || '') ? '— trimestres ' : 'geral '}${d.ano || ''}`,
       novo: () => { const y = new Date().getFullYear(); return { ano: String(y), semestre: '1º semestre', inicio: y + '-02-03', fim: y + '-12-12', eventos: [] }; },
       form: d => `<div class="g2">${lab('Ano', inp('ano', d.ano))}${lab('Período', sel('semestre', d.semestre === 'Ano inteiro' ? PER_CAL[2] : d.semestre || PER_CAL[3], PER_CAL))}</div><div class="g2">${lab('Início das aulas', inp('inicio', d.inicio, '', 'date'))}${lab('Fim das aulas', inp('fim', d.fim, '', 'date'))}</div>
@@ -157,7 +167,7 @@
       doc: d => docBoletim(d)
     },
     horario: {
-      nome: 'Horário de aula', icone: '🕒', desc: 'Grade semanal de cada turma', setores: ['secretaria', 'coordenacao', 'horarios'],
+      nome: 'Horário de aula', icone: '🕒', desc: 'Grade semanal de cada turma', setores: ['coordenacao', 'horarios'],
       titulo: d => `Horário — ${d.turma || ''}${d.classe ? ' ' + d.classe : ''}${d.turno ? ' (' + d.turno + ')' : ''}`,
       novo: () => ({ turma: '6º ano', turno: 'Manhã', dias: 'Segunda a sexta', aulas: [['07:00', '07:50'], ['07:50', '08:40'], ['08:40', '09:30'], ['INTERVALO', ''], ['09:50', '10:40'], ['10:40', '11:30']], grade: {} }),
       form: d => `<div class="g3">${lab('Turma', sel('turma', d.turma, turmasAtuais()))}${lab('Letra', inp('classe', d.classe, 'A, B…'))}${lab('Turno', inp('turno', d.turno, 'Manhã, Tarde, Noite'))}</div>
@@ -178,7 +188,7 @@
       doc: d => docHorario(d)
     },
     ata: {
-      nome: 'Ata de reunião', icone: '📝', desc: 'Reuniões pedagógicas, de pais, conselho', setores: ['coordenacao', 'secretaria'],
+      nome: 'Ata de reunião', icone: '📝', desc: 'Reuniões pedagógicas, de pais, conselho', setores: ['coordenacao'],
       titulo: d => `Ata — ${d.tipoR || 'Reunião'} (${fmt(d.data)})`,
       novo: () => ({ data: hoje(), tipoR: 'Reunião pedagógica', local: 'Sala dos professores' }),
       form: d => `<div class="g3">${lab('Tipo de reunião', sel('tipoR', d.tipoR, ['Reunião pedagógica', 'Reunião de pais e responsáveis', 'Conselho de classe', 'Reunião administrativa', 'Planejamento']))}${lab('Data', inp('data', d.data, '', 'date'))}${lab('Horário', inp('hora', d.hora, '', 'time'))}</div>
@@ -203,7 +213,7 @@
         <p class="doc-fim">Declaro estar ciente do registro acima.</p><div class="doc-ass"><div><span></span>Coordenação</div><div><span></span>${esc(d.resp || 'Responsável pelo aluno')}</div><div><span></span>Aluno(a)</div></div>`
     },
     convocacao: {
-      nome: 'Convocação de responsáveis', icone: '📩', desc: 'Chamar os pais à escola', setores: ['coordenacao', 'secretaria', 'avisos'],
+      nome: 'Convocação de responsáveis', icone: '📩', desc: 'Chamar os pais à escola', setores: ['coordenacao', 'avisos'],
       titulo: d => `Convocação — ${d.aluno || ''}${d.copias === '2' && d.aluno2 ? ' e ' + d.aluno2 : ''}`,
       novo: () => ({ data: hoje(), turma: '6º ano' }),
       form: d => `<div class="g3">${lab('Aluno(a)', inp('aluno', d.aluno))}${lab('Turma', sel('turma', d.turma, turmasAtuais()))}${lab('Letra / turno', inp('classe', d.classe))}</div>
@@ -297,7 +307,7 @@
   const AVS = ['1ª, 2ª, 3ª e 4ª Avaliação', '1ª Avaliação', '2ª Avaliação', '3ª Avaliação', '4ª Avaliação', '1ª Recuperação', '2ª Recuperação', 'Recuperação Final', 'Simulado'];
   const serieGrande = t => (t || '').replace(/ \((Médio|Convênio)\)/, '').replace(/ano$/i, 'ANO').replace(/série$/i, 'SÉRIE').toUpperCase();
   TIPOS.etiqueta = {
-    nome: 'Etiqueta das avaliações', icone: '🏷️', desc: 'Para o envelope das provas de cada turma (2 por folha)', setores: ['secretaria', 'coordenacao'], livre: true,
+    nome: 'Etiqueta das avaliações', icone: '🏷️', desc: 'Para o envelope das provas de cada turma (2 por folha)', setores: ['coordenacao'], livre: true,
     titulo: d => `Etiqueta — ${d.turma || ''}${d.classe ? ' ' + d.classe : ''} · ${d.av || ''}`,
     novo: () => ({ ano: String(new Date().getFullYear()), turma: '6º ano', av: AVS[0], copias: '2' }),
     form: d => `<div class="g3">${lab('Série / ano', sel('turma', d.turma, turmasAtuais()))}${lab('Turma (opcional)', inp('classe', d.classe, 'Ex.: 601, A'))}${lab('Ano letivo', inp('ano', d.ano))}</div>
@@ -310,7 +320,7 @@
   };
   const COLS_MAPA = 'PROVA, TRABALHO, PROVA, TRABALHO, SIMULADO, TOTAL';
   TIPOS.mapa = {
-    nome: 'Mapa de notas', icone: '📋', desc: 'Lista da turma para o professor lançar as notas de cada avaliação', setores: ['secretaria', 'coordenacao'],
+    nome: 'Mapa de notas', icone: '📋', desc: 'Lista da turma para o professor lançar as notas de cada avaliação', setores: ['coordenacao'],
     titulo: d => `Mapa — ${d.av || ''} · ${d.disc || ''} · ${d.turma || ''}${d.classe ? ' ' + d.classe : ''}`,
     novo: () => ({ ano: String(new Date().getFullYear()), turma: '6º ano', av: '1ª Avaliação', turno: 'Manhã', colunas: COLS_MAPA, data: hoje() }),
     form: d => `<div class="g3">${lab('Série / ano', sel('turma', d.turma, turmasAtuais()))}${lab('Turma', inp('classe', d.classe, 'Ex.: 601'))}${lab('Turno', sel('turno', d.turno || 'Manhã', ['Manhã', 'Tarde', 'Noite']))}</div>
@@ -351,7 +361,7 @@
   }
   let lerRes = null;
   TIPOS.resultado = {
-    nome: 'Resultado da turma', icone: '✅', desc: 'Parcial ou final: ✓ ou ✗ em cada disciplina e o resultado (aprovado, recuperação ou reprovado)', setores: ['secretaria', 'coordenacao'],
+    nome: 'Resultado da turma', icone: '✅', desc: 'Parcial ou final: ✓ ou ✗ em cada disciplina e o resultado (aprovado, recuperação ou reprovado)', setores: ['coordenacao'],
     titulo: d => `Resultado ${(d.fase || 'Parcial').toLowerCase()} ${d.ano || ''} — ${d.turma || ''}${d.classe ? ' ' + d.classe : ''}`,
     novo: () => ({ ano: String(new Date().getFullYear()), turma: '1º ano', fase: 'Parcial', discs: '', linhas: [], data: hoje() }),
     form: d => `<div class="g3">${lab('Série / ano', sel('turma', d.turma, turmasAtuais()))}${lab('Turma (opcional)', inp('classe', d.classe, 'Ex.: A'))}${lab('Ano letivo', inp('ano', d.ano))}</div>
@@ -439,7 +449,7 @@
   const canhCard = x => { const G = x.grupo || 'rec', PAG = G === 'pag', comMes = ['Mensalidade', 'Salário', 'Vale-transporte', 'Vale-alimentação', 'Aluguel de sala']; const ref = comMes.includes(x.ref) ? x.ref + ' · ' + (x.mes || '') : x.ref === 'Outro' ? x.outro || 'Outro' : x.ref || ''; const v = String(x.valor || '').trim();
     return `<div class="cn-cart"><div class="cn-h"><img src="assets/docs/logo-sei.png?v=3" alt=""><b>CANHOTO</b>${x.numero ? `<em>Nº ${esc(x.numero)}</em>` : ''}</div><p><small>${PAG ? 'Recebedor(a)' : 'Recebi de'}</small><span>${esc(x.de || '—')}</span></p>${x.aluno ? `<p><small>${PAG ? 'Função' : x.grupo === 'alug' ? 'Sala / período' : 'Aluno(a)'}</small><span>${esc(x.aluno)}</span></p>` : ''}${x.turma ? `<p><small>Turma</small><span>${esc(x.turma)}</span></p>` : ''}<p><small>Valor</small><span>${v ? 'R$ ' + esc(v) : '—'}</span></p><p><small>Referente a</small><span>${esc(ref)}</span></p><p><small>Data</small><span>${fmt(x.data) || '—'}</span></p><p class="cn-env">${x.enviado ? '📤 Recibo enviado em ' + fmt(String(x.enviado).slice(0, 10)) : '🖨 Recibo ainda não enviado em PDF'}</p></div>`; }; // preto e branco: escolhido no botão (Imprimir/PDF preto e branco)
   TIPOS.recibo = {
-    nome: 'Recibo', icone: '🧾', desc: 'Recibo de pagamento com canhoto (preenchido ou em branco)', setores: ['secretaria', 'financeiro'], fin: ['rec', 'pag', 'alug'], livre: true,
+    nome: 'Recibo', icone: '🧾', desc: 'Recibo de pagamento com canhoto (preenchido ou em branco)', setores: ['financeiro'], fin: ['rec', 'pag', 'alug'], livre: true,
     titulo: d => d.canhotos ? `Canhotos — ${d.pasta || ''}` : d.lote ? `Recibos em bloco (${d.lote.length})` : d.branco === 'sim' ? 'Recibos em branco' : `Recibo — ${d.de || ''} · ${d.ref || ''}${d.mes && d.ref !== 'Matrícula' && d.ref !== 'Taxa do material' && d.ref !== 'Outro' ? ' ' + d.mes : ''}`,
     novo: l => ({ data: hoje(), ref: 'Mensalidade', mes: MESES[new Date().getMonth()], vias: '1', branco: 'nao', assinante: ((l || []).filter(x => x.tipo === 'recibo' && x.assinante && !/^(setor financeiro|coordenação)$/i.test(x.assinante.trim())).sort((a, c) => (c.atualizado || c.criado || 0) - (a.atualizado || a.criado || 0))[0] || {}).assinante || '' }),
     form: d => `<div class="g2">${lab('Tipo', `<select id="branco"><option value="nao" ${d.branco !== 'sim' ? 'selected' : ''}>Preenchido</option><option value="sim" ${d.branco === 'sim' ? 'selected' : ''}>Em branco (para preencher à mão)</option></select>`)}${lab('Cópias deste recibo na folha', `<select id="vias">${[['1', '1 — só este recibo'], ['2', '2 cópias'], ['3', '3 cópias'], ['5', '5 cópias']].map(([v, t]) => `<option value="${v}" ${String(d.vias || '1') === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`)}</div>
@@ -477,7 +487,7 @@
   /* ---------- financeiro: controle de mensalidades e orçamento de vales ---------- */
   const MES_ABR = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
   TIPOS.mensalidades = {
-    nome: 'Controle de mensalidades', icone: '💳', desc: 'Ficha do aluno com as 12 parcelas: vencimento, valor, pagamento e visto', setores: ['financeiro', 'secretaria'], fin: ['rec'],
+    nome: 'Controle de mensalidades', icone: '💳', desc: 'Ficha do aluno com as 12 parcelas: vencimento, valor, pagamento e visto', setores: ['financeiro'], fin: ['rec'],
     titulo: d => `Mensalidades ${d.ano || ''} — ${d.aluno || ''}`,
     novo: () => { const y = String(new Date().getFullYear()); const p = PRECOS['6º ano']; return { ano: y, turma: '6º ano', venc: '05', valor: brl(p[0]), pagos: {}, data: hoje() }; },
     form: d => { const pg = d.pagos || {}; return `<div class="g3">${lab('Aluno(a)', inp('aluno', d.aluno))}${lab('Série / ano', sel('turma', d.turma, turmasAtuais()))}${lab('Turma', inp('classe', d.classe))}</div>
@@ -664,7 +674,7 @@ Respeito os professores e os colegas`;
       <div class="av-abs">${abertas(abertasT)}</div>
       <div class="doc-ass"><div><span></span>Coordenação pedagógica</div><div><span></span>Direção</div></div>`;
   TIPOS.avprof = {
-    nome: 'Avaliação da escola — professores', icone: '🗳️', desc: 'Questionário de fim de ano para os professores avaliarem o Incentivo, se autoavaliarem e planejarem o próximo ano (com folha de apuração)', setores: ['coordenacao', 'secretaria'],
+    nome: 'Avaliação da escola — professores', icone: '🗳️', desc: 'Questionário de fim de ano para os professores avaliarem o Incentivo, se autoavaliarem e planejarem o próximo ano (com folha de apuração)', setores: ['coordenacao'],
     titulo: d => `${d.folha === 'Folha de apuração' ? 'Apuração — ' : ''}Avaliação institucional ${d.ano || ''} — professores`,
     novo: () => ({ ano: String(new Date().getFullYear()), itens: AV_PROF, auto: AUTO_PROF, ident: 'opcional', folha: 'Questionário', data: hoje() }),
     form: d => `<div class="g3">${lab('Ano', inp('ano', d.ano))}${lab('Identificação', sel('ident', d.ident || 'opcional', ['opcional', 'anônima']))}${lab('Imprimir', sel('folha', d.folha || 'Questionário', ['Questionário', 'Folha de apuração']))}</div>
@@ -693,7 +703,7 @@ Respeito os professores e os colegas`;
       <p class="av-fim">Obrigado pela colaboração! 💙 — Direção do Sistema de Ensino Incentivo</p>`; }
   };
   TIPOS.avaluno = {
-    nome: 'Avaliação da escola — alunos', icone: '📝', desc: 'Questionário de fim de ano para os alunos avaliarem professores, material, estrutura e bem-estar (com folha de apuração)', setores: ['coordenacao', 'secretaria'],
+    nome: 'Avaliação da escola — alunos', icone: '📝', desc: 'Questionário de fim de ano para os alunos avaliarem professores, material, estrutura e bem-estar (com folha de apuração)', setores: ['coordenacao'],
     titulo: d => `${d.folha === 'Folha de apuração' ? 'Apuração — ' : ''}Avaliação institucional ${d.ano || ''} — alunos`,
     novo: () => ({ ano: String(new Date().getFullYear()), itens: AV_ALU, auto: AUTO_ALU, discs: DISC_PAD, ident: 'anônima', folha: 'Questionário', data: hoje() }),
     form: d => `<div class="g3">${lab('Ano', inp('ano', d.ano))}${lab('Identificação', sel('ident', d.ident || 'anônima', ['anônima', 'opcional']))}${lab('Imprimir', sel('folha', d.folha || 'Questionário', ['Questionário', 'Folha de apuração']))}</div>
@@ -853,7 +863,7 @@ Certidão de antecedentes criminais`;
   const segCurto = t => /INFANTIL/i.test(t) ? 'Educação Infantil' : /INICIAIS/i.test(t) ? 'Fund. Anos Iniciais' : /FINAIS/i.test(t) ? 'Fund. Anos Finais' : /M[ÉE]DIO/i.test(t) ? 'Ensino Médio' : /VESTIBULAR/i.test(t) ? (/TARDE/i.test(t) ? 'Pré-vestibular (tarde)' : /S[ÁA]BADO/i.test(t) ? 'Pré-vestibular (sábado)' : 'Pré-vestibular') : t.split(/[:—–(|]/)[0].trim();
   const chaveNome = n => n.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/^PROF(ESSOR)?A?\.?(º|ª)?\s+/, '').replace(/\s+/g, ' ').trim();
   TIPOS.equipe = {
-    nome: 'Equipe do ano (professores e gestão)', icone: '👥', desc: 'Boas-vindas, quadro-resumo, professores por segmento com assinatura e contato, quadro geral por professor, corpo administrativo e combinados', setores: ['secretaria', 'coordenacao'],
+    nome: 'Equipe do ano (professores e gestão)', icone: '👥', desc: 'Boas-vindas, quadro-resumo, professores por segmento com assinatura e contato, quadro geral por professor, corpo administrativo e combinados', setores: ['secretaria'],
     titulo: d => `Equipe do Incentivo ${d.ano || ''}`,
     novo: () => ({ ano: String(new Date().getFullYear() + (new Date().getMonth() > 9 ? 1 : 0)), secoes: EQ_SEC, adm: EQ_ADM, datas: EQ_DATAS, comb: EQ_COMB, docsrh: EQ_DOCS, data: hoje() }),
     form: d => `<div class="g2">${lab('Ano letivo', inp('ano', d.ano))}${lab('Importar do Word', `<label class="b">📄 Escolher arquivo .docx<input type="file" id="eqArq" accept=".docx" hidden></label>`)}</div>
@@ -943,7 +953,7 @@ Prática e tira-dúvidas`;
       <p class="doc-fim fm-ass">${CIDADE.split(' —')[0]}, ${extenso(d.data)}.<br><b>${esc(d.assinante || 'A Direção')}</b></p>
       ${d.canhoto === 'Não' ? '' : `<div class="fm-can"><p class="fm-can-t">✂ CONFIRMAÇÃO DE PRESENÇA <small>(destaque e entregue ao professor da turma ou traga no dia)</small></p><table class="w-cfs fm-cant" width="100%"><tr><td width="50%"><small>Responsável</small><br>______________________________</td><td width="34%"><small>Aluno(a)</small><br>______________________</td><td width="16%"><small>Turma</small><br>_________</td></tr></table><p class="fm-can-o">☐ Estarei presente   ☐ Não poderei ir, mas quero contribuir</p></div>`}`; };
   TIPOS.convite = {
-    nome: 'Convite para evento', icone: '💌', desc: 'Convite com data, horário, local, programação e base legal (reuniões, PPP, oficinas, eventos)', setores: ['coordenacao', 'secretaria', 'avisos'],
+    nome: 'Convite para evento', icone: '💌', desc: 'Convite com data, horário, local, programação e base legal (reuniões, PPP, oficinas, eventos)', setores: ['coordenacao', 'avisos'],
     titulo: d => `Convite — ${d.evento || ''}`,
     novo: () => ({ data: hoje(), publico: PUB_EV[0], evento: 'Construção do Projeto Político-Pedagógico (PPP)', texto: PPP_TXT, lei: PPP_LEI, pauta: PPP_PAUTA, assinante: 'Gestão Educacional do Incentivo', copias: '1' }),
     form: d => `<div class="g2">${lab('Evento', inp('evento', d.evento, 'Ex.: Construção do PPP'))}${lab('Para', sel('publico', d.publico || PUB_EV[0], PUB_EV))}</div>
@@ -971,7 +981,7 @@ Prática e tira-dúvidas`;
       return dois ? `<div class="doc-2">${um}<hr class="doc-corte">${um}</div>` : um; }
   };
   TIPOS.presenca = {
-    nome: 'Lista de presença', icone: '🖊️', desc: 'Para reuniões, eventos, formações e oficinas (famílias ou equipe)', setores: ['coordenacao', 'secretaria', 'avisos'],
+    nome: 'Lista de presença', icone: '🖊️', desc: 'Para reuniões, eventos, formações e oficinas (famílias ou equipe)', setores: ['coordenacao'],
     titulo: d => `Lista de presença — ${d.evento || ''}`,
     novo: () => ({ data: hoje(), publico: PUB_EV[0], evento: 'Construção do Projeto Político-Pedagógico (PPP)', linhas: '37' }),
     form: d => `<div class="g2">${lab('Evento', inp('evento', d.evento))}${lab('Participantes', sel('publico', d.publico || PUB_EV[0], PUB_EV))}</div>
@@ -992,7 +1002,7 @@ Prática e tira-dúvidas`;
   const VAL_PPP = ['Respeito', 'Responsabilidade', 'Honestidade', 'Solidariedade', 'Autonomia', 'Disciplina', 'Criatividade', 'Fé e espiritualidade', 'Cuidado com o meio ambiente', 'Amor ao estudo'];
   const PRI_PPP = ['Aprendizagem e bons resultados', 'Preparação para ENEM e vestibulares', 'Formação de valores', 'Tecnologia na educação', 'Inclusão (AEE)', 'Esporte, arte e cultura', 'Segurança', 'Comunicação escola–família', 'Saúde emocional', 'Leitura e escrita'];
   TIPOS.escuta = {
-    nome: 'Escuta das famílias (PPP)', icone: '👪', desc: 'Ficha para os pais contribuírem com o Projeto Político-Pedagógico', setores: ['coordenacao', 'secretaria'],
+    nome: 'Escuta das famílias (PPP)', icone: '👪', desc: 'Ficha para os pais contribuírem com o Projeto Político-Pedagógico', setores: ['coordenacao'],
     titulo: d => `Escuta das famílias — PPP ${d.ano || ''}`,
     novo: () => ({ ano: String(new Date().getFullYear()), data: hoje(), pergs: ESC_PPP.join('\n') }),
     form: d => `<div class="g2">${lab('Ano', inp('ano', d.ano))}${lab('Data', inp('data', d.data, '', 'date'))}</div>
@@ -1210,7 +1220,7 @@ Prática e tira-dúvidas`;
 01 - Kit de réguas (pequeno)` };
   const OBS_MAT = 'Todo o material deve vir marcado com o nome do aluno.';
   TIPOS.material = {
-    nome: 'Lista de material', icone: '🎒', desc: 'Lista de material por turma (Educação Infantil e Anos Iniciais), simples e econômica: 2 por folha', setores: ['secretaria', 'coordenacao', 'avisos'],
+    nome: 'Lista de material', icone: '🎒', desc: 'Lista de material por turma (Educação Infantil e Anos Iniciais), simples e econômica: 2 por folha', setores: ['secretaria', 'avisos'],
     titulo: d => `Lista de material ${d.ano || ''} — ${d.turma || ''}`,
     novo: () => ({ ano: String(new Date().getFullYear() + 1), turma: 'Maternal', itens: '', obs: OBS_MAT, local: 'Trav. Padre Sátiro, 442, São Manoel — São Miguel do Guamá', contato: '(91) 9 8124-8323', copias: '2', data: hoje() }),
     form: d => `<div class="g3">${lab('Turma', sel('turma', d.turma || 'Maternal', TURMAS_MAT))}${lab('Ano letivo', inp('ano', d.ano))}${lab('Entregar até', inp('prazo', d.prazo, '', 'date'))}</div>
@@ -1231,7 +1241,7 @@ Prática e tira-dúvidas`;
   TIPOS.material.prontos = Object.keys(MAT_TURMAS).map(t => ({ nome: 'Lista de material 2027 — ' + t, sub: 'Entrega até 15/01/2027 · 2 listas por folha', dados: { ano: '2027', turma: t, itens: MAT_TURMAS[t], prazo: '2027-01-15', copias: '2' } }));
   const DSEM = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
   TIPOS.frequencia = {
-    nome: 'Frequência de funcionários', icone: '🕘', desc: 'Folha de ponto do mês (uma página por funcionário)', setores: ['secretaria', 'coordenacao', 'financeiro'], fin: ['pag'],
+    nome: 'Frequência de funcionários', icone: '🕘', desc: 'Folha de ponto do mês (uma página por funcionário)', setores: ['secretaria', 'financeiro'], fin: ['pag'],
     titulo: d => `Frequência — ${MESES[+(d.mes || '').slice(5, 7) - 1] || ''} de ${(d.mes || '').slice(0, 4)}`,
     novo: () => { const x = new Date(); return { mes: `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`, turnos: 'Manhã e tarde', data: hoje() }; },
     form: d => `<div class="g3">${lab('Mês', inp('mes', d.mes, '', 'month'))}${lab('Turnos', sel('turnos', d.turnos || 'Manhã e tarde', ['Manhã e tarde', 'Manhã', 'Tarde', 'Noite', 'Tarde e noite']))}${lab('Diretor(a)', inp('diretor', d.diretor))}</div>
@@ -1853,7 +1863,7 @@ Prática e tira-dúvidas`;
   const OCULTOS = new Set(['avprof', 'avaluno', 'equipe']);
   const meus = () => Object.entries(TIPOS).filter(([k, t]) => !OCULTOS.has(k) && t.setores.includes(SETOR) && (SETOR !== 'financeiro' || (t.fin || []).includes(fg)));
   let todosHor = [], profs = [], modo = null, planosTodos = [];
-  async function carregar() { const t = await todos(); lista = t.filter(d => d.setor === SETOR); todosHor = t.filter(d => d.tipo === 'horario'); profs = t.filter(d => d.tipo === 'professor').sort((a, b) => (a.ordem ?? a.criado ?? 0) - (b.ordem ?? b.criado ?? 0)); planosTodos = t.filter(d => d.tipo === 'plano'); tela(); }
+  async function carregar() { const t = await todos(); lista = t.filter(d => d.setor === SETOR || (TIPOS[d.tipo] && TIPOS[d.tipo].setores && !TIPOS[d.tipo].setores.includes(d.setor) && TIPOS[d.tipo].setores[0] === SETOR && ['secretaria', 'coordenacao'].includes(d.setor))).map(d => { if (d.setor !== SETOR) { d.setor = SETOR; if (SETOR === 'financeiro' && !d.grupo) d.grupo = 'rec'; } return d; }); todosHor = t.filter(d => d.tipo === 'horario'); profs = t.filter(d => d.tipo === 'professor').sort((a, b) => (a.ordem ?? a.criado ?? 0) - (b.ordem ?? b.criado ?? 0)); planosTodos = t.filter(d => d.tipo === 'plano'); tela(); }
   function tela() {
     const p = $('#docs');
     if (edit) return formulario();
@@ -1873,11 +1883,15 @@ Prática e tira-dúvidas`;
       return;
     }
     if (SETOR === 'financeiro' && !fg) {
-      p.innerHTML = `<p class="dica">Escolha a área. Cada uma tem os seus documentos.</p><div class="tiles-doc segs">${Object.entries(GRUPOS).map(([k, g]) => { const n = lista.filter(d => d.grupo === k).length; return `<button class="tile-doc seg fin-${k}" data-fg="${k}"><span class="ti">${g.icone}</span><b>${g.nome}</b><small>${g.desc}</small><em>${n ? n + ' documento' + (n > 1 ? 's' : '') : 'abrir'}</em></button>`; }).join('')}</div>`;
+      p.innerHTML = `<p class="dica">Escolha a área. Cada uma tem os seus documentos.</p><div class="tiles-doc segs">${Object.entries(GRUPOS).map(([k, g]) => { const n = lista.filter(d => d.grupo === k).length; return `<button class="tile-doc seg fin-${k}" data-fg="${k}"><span class="ti">${g.icone}</span><b>${g.nome}</b><small>${g.desc}</small><em>${n ? n + ' documento' + (n > 1 ? 's' : '') : 'abrir'}</em></button>`; }).join('')}</div><div class="tiles-doc"><a class="tile-doc tile-mat" href="escola.html#matricula"><span class="ti">🎒</span><b>Matrícula do aluno</b><small>Ficha de cadastro: dados, responsáveis, escola de origem e o dossiê com os documentos (foto ou PDF)</small><em>abrir</em></a><a class="tile-doc" href="escola.html#cad"><span class="ti">👥</span><b>Alunos matriculados</b><small>Ver e completar as fichas e os dossiês</small><em>abrir</em></a></div>`;
       return;
     }
     if (SETOR === 'financeiro' && fg === 'pag' && !fs) {
       p.innerHTML = `<nav class="trilha"><button class="b ghost" data-volta="fg">‹ Financeiro</button><span>›</span><b class="tr-atual">💸 Pagamentos</b></nav><p class="dica">Escolha o grupo da equipe.</p><div class="tiles-doc segs">${Object.entries(GRUPOS.pag.subs).map(([k, g]) => { const n = lista.filter(d => d.grupo === 'pag' && d.sub === k).length; return `<button class="tile-doc seg" data-fs="${k}"><span class="ti">${g.icone}</span><b>${g.nome}</b><small>${g.desc}</small><em>${n ? n + ' documento' + (n > 1 ? 's' : '') : 'abrir'}</em></button>`; }).join('')}</div>`;
+      return;
+    }
+    if (SETOR === 'coordenacao' && !seg) {
+      p.innerHTML = `<p class="dica">Escolha o segmento. Cada um tem os seus documentos.</p><div class="tiles-doc segs">${Object.entries(SEGS).map(([k, g]) => { const n = lista.filter(d => d.seg === k || (!d.seg && g.turmas.includes(d.turma))).length; return `<button class="tile-doc seg" data-seg="${k}"><span class="ti">${g.icone}</span><b>${g.nome}</b><small>${g.desc}</small><em>${n ? n + ' documento' + (n > 1 ? 's' : '') : 'abrir'}</em></button>`; }).join('')}</div><div class="tiles-doc"><a class="tile-doc" href="aulas.html"><span class="ti">🗒️</span><b>Controle das avaliações</b><small>Em “Minhas aulas”, aba Avaliações: 4 avaliações e 2 recuperações por turma</small><em>abrir</em></a><a class="tile-doc" href="aee.html"><span class="ti">🤝</span><b>AEE</b><small>Alunos atendidos, fichas e PEI</small><em>abrir</em></a></div>`;
       return;
     }
     if (SETOR === 'secretaria' && !seg) {
@@ -1893,8 +1907,8 @@ Prática e tira-dúvidas`;
       return;
     }
     if (!tipo) {
-      p.innerHTML = `${seg ? `<nav class="trilha"><button class="b ghost" data-volta="seg">‹ Secretaria</button><span>›</span><b class="tr-atual">${SEGS[seg].icone} ${SEGS[seg].nome}</b></nav>` : ''}${fg ? `<nav class="trilha"><button class="b ghost" data-volta="fg">‹ ${fs ? 'Pagamentos' : 'Financeiro'}</button><span>›</span><b class="tr-atual">${fs ? GRUPOS.pag.subs[fs].icone + ' ' + GRUPOS.pag.subs[fs].nome : GRUPOS[fg].icone + ' ' + GRUPOS[fg].nome}</b></nav>` : ''}<div class="tiles-doc">${meus().map(([k, t]) => { const n = lista.filter(d => d.tipo === k && doSeg(d)).length; return `<button class="tile-doc" data-t="${k}"><span class="ti">${t.icone}</span><b>${t.nome}</b><small>${t.desc}</small><em>${n ? n + ' salvo' + (n > 1 ? 's' : '') : 'novo'}</em></button>`; }).join('')}
-        ${SETOR === 'coordenacao' ? `<a class="tile-doc" href="aulas.html"><span class="ti">🗒️</span><b>Controle das avaliações</b><small>Em “Minhas aulas”, aba Avaliações: 4 avaliações e 2 recuperações por turma</small><em>abrir</em></a><a class="tile-doc" href="aee.html"><span class="ti">🤝</span><b>AEE</b><small>Alunos atendidos, fichas e PEI</small><em>abrir</em></a>` : ''}</div>`;
+      p.innerHTML = `${seg ? `<nav class="trilha"><button class="b ghost" data-volta="seg">‹ ${SETOR === 'coordenacao' ? 'Coordenação' : 'Secretaria'}</button><span>›</span><b class="tr-atual">${SEGS[seg].icone} ${SEGS[seg].nome}</b></nav>` : ''}${fg ? `<nav class="trilha"><button class="b ghost" data-volta="fg">‹ ${fs ? 'Pagamentos' : 'Financeiro'}</button><span>›</span><b class="tr-atual">${fs ? GRUPOS.pag.subs[fs].icone + ' ' + GRUPOS.pag.subs[fs].nome : GRUPOS[fg].icone + ' ' + GRUPOS[fg].nome}</b></nav>` : ''}<div class="tiles-doc">${meus().map(([k, t]) => { const n = lista.filter(d => d.tipo === k && doSeg(d)).length; return `<button class="tile-doc" data-t="${k}"><span class="ti">${t.icone}</span><b>${t.nome}</b><small>${t.desc}</small><em>${n ? n + ' salvo' + (n > 1 ? 's' : '') : 'novo'}</em></button>`; }).join('')}${SETOR === 'financeiro' && fg === 'rec' ? `<a class="tile-doc tile-mat" href="escola.html#matricula"><span class="ti">🎒</span><b>Matrícula do aluno</b><small>Ficha de cadastro: dados, responsáveis, escola de origem e o dossiê com os documentos (foto ou PDF)</small><em>abrir</em></a><a class="tile-doc" href="escola.html#cad"><span class="ti">👥</span><b>Alunos matriculados</b><small>Ver e completar as fichas e os dossiês</small><em>abrir</em></a>` : ''}
+        ${SETOR === 'coordenacao' && !seg ? `<a class="tile-doc" href="aulas.html"><span class="ti">🗒️</span><b>Controle das avaliações</b><small>Em “Minhas aulas”, aba Avaliações: 4 avaliações e 2 recuperações por turma</small><em>abrir</em></a><a class="tile-doc" href="aee.html"><span class="ti">🤝</span><b>AEE</b><small>Alunos atendidos, fichas e PEI</small><em>abrir</em></a>` : ''}</div>`;
       return;
     }
     const t = TIPOS[tipo]; const ordT = d => TURMAS.indexOf(d.turma) * 100 + ((d.classe || ' ').charCodeAt(0) % 100); const l = lista.filter(d => d.tipo === tipo && doSeg(d) && (!etapa || etapaDe(d.turma) === etapa)).sort((a, b) => tipo === 'horario' ? ordT(a) - ordT(b) : (b.data || b.ano || '').localeCompare(a.data || a.ano || '') || (b.criado || 0) - (a.criado || 0));

@@ -12,6 +12,7 @@ service cloud.firestore {
     function perfil() { return dono() ? 'direcao' : u().perfil; }
     function equipe() { return ativo() && perfil() in ['direcao', 'secretaria', 'coordenacao', 'professor', 'aee', 'financeiro']; }
     function gestao() { return ativo() && perfil() in ['direcao', 'secretaria', 'coordenacao']; }
+    function perfilEm(l) { return ativo() && perfil() in l; }
     function direcao() { return ativo() && perfil() == 'direcao'; }
     function familia() { return ativo() && perfil() == 'familia'; }
     function soMudou(campos) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos); }
@@ -33,7 +34,7 @@ service cloud.firestore {
     }
     match /alunos/{id} {
       allow read: if equipe() || (familia() && id in u().alunos);
-      allow write: if gestao();
+      allow write: if gestao() || perfilEm(['financeiro']); // o Financeiro também faz a matrícula
     }
     // diário: professores e gestão lançam notas e frequência
     match /notas/{id} { allow read, write: if equipe(); }
@@ -49,13 +50,13 @@ service cloud.firestore {
       allow write: if gestao();
     }
     // espelho dos documentos e listas que antes ficavam só no aparelho
-    function perfilEm(l) { return ativo() && perfil() in l; }
     match /x_docs/{id} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'financeiro']); match /partes/{n} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'financeiro']); } }
     match /x_aee_alunos/{id} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); match /partes/{n} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); } }
     match /x_aee_atend/{id} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); match /partes/{n} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); } }
     match /x_aee_pei/{id} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); match /partes/{n} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); } }
     match /x_aee_parecer/{id} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); match /partes/{n} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); } }
     match /x_aee_docs/{id} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); match /partes/{n} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); } }
+    match /x_dossie/{id} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'financeiro']); match /partes/{n} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'financeiro']); } }
     match /x_aulas/{id} { allow read, write: if equipe(); match /partes/{n} { allow read, write: if equipe(); } }
     match /x_montar/{id} { allow read, write: if equipe(); match /partes/{n} { allow read, write: if equipe(); } }
     match /x_ls/{id} { allow read, write: if equipe(); match /partes/{n} { allow read, write: if equipe(); } }

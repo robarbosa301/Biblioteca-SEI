@@ -35,7 +35,9 @@
     $('#perTxt').textContent = intervalo()[2]; $('#ant').hidden = $('#prox').hidden = per === 'tudo';
     document.querySelectorAll('.periodo button').forEach(b => b.classList.toggle('on', b.dataset.p === per));
     document.querySelectorAll('.abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === aba));
-    ['aulas', 'avaliacoes', 'diario', 'painel'].forEach(x => { $('#aba-' + x).hidden = x !== aba; });
+    ['aulas', 'avaliacoes', 'diario', 'caderneta', 'painel'].forEach(x => { $('#aba-' + x).hidden = x !== aba; });
+    resumoPerfil(); document.querySelector('.filtros').style.display = aba === 'caderneta' ? 'none' : '';
+    if (aba === 'caderneta') return abaCaderneta();
     // Aulas: navegação por pastas (todas as datas); período e filtros valem para Diário e Painel
     document.querySelector('.filtros').classList.toggle('pastas', aba === 'aulas' || aba === 'avaliacoes');
     const l = filtradas();
@@ -59,11 +61,11 @@
       <h3>${esc(a.conteudo || 'Sem conteúdo informado')}</h3>
       ${(a.habilidades || []).length ? `<p class="hab">${a.habilidades.map(h => `<span>${h}</span>`).join('')}</p>` : ''}
       ${a.diario ? `<p class="cont">${esc(a.diario)}</p>` : ''}
-      <div class="acoes"><a class="b main" href="montar.html#f=${encodeURIComponent(a.src)}&aula=${a.id}">Abrir</a><button class="b" data-dup="${a.id}">Duplicar</button><button class="b ghost" data-del="${a.id}">Excluir</button></div>
+      <div class="acoes">${a.src ? `<a class="b main" href="montar.html#f=${encodeURIComponent(a.src)}&aula=${a.id}">Abrir</a>` : '<span class="tag">📝 registro do diário</span>'}<button class="b" data-dup="${a.id}">Duplicar</button><button class="b ghost" data-del="${a.id}">Excluir</button></div>
     </article>`;
   function abaAulas() {
     const prof = $('#prof').value, aval = aba === 'avaliacoes', alvo = $('#aba-' + aba), l = doProf().filter(a => !!a.avaliacao === aval);
-    if (!prof) { alvo.innerHTML = `<div class="vazio"><p>Comece cadastrando o nome do professor.</p><button class="b main" onclick="document.getElementById('novoProf').click()">➕ Novo professor</button></div>`; return; }
+    if (!prof) { alvo.innerHTML = `<div class="vazio"><p>Comece cadastrando o nome do professor.</p><button class="b main" onclick="document.getElementById('meuPerfil').click()">👤 Preencher meu perfil</button></div>`; return; }
     if (!l.length) { alvo.innerHTML = aval ? vazioAval() : vazio(); return; }
     const chaveT = a => a.etapa + '|' + A.pasta(a);
     if (nav.turma && !l.some(a => chaveT(a) === nav.turma)) nav = { turma: null, disc: null };
@@ -90,10 +92,28 @@
     }
     alvo.innerHTML = (aval && !nav.turma ? controle(l) : '') + `<nav class="trilha">${trilha.join('')}</nav>${html}`;
   }
+  function formRegistro() {
+    const prof = $('#prof').value; if (!prof) return '';
+    const p = A.perfil(prof), ts = p.turmas.length ? p.turmas : A.TURMAS, ds = p.disciplinas.length ? p.disciplinas : A.DISCS;
+    const ult = (() => { try { return JSON.parse(localStorage.getItem('sei-ultimo-reg') || '{}'); } catch (e) { return {}; } })();
+    const opt = (l, v) => l.map(x => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('');
+    return `<form class="reg no-print" id="fReg"><h3>➕ Registrar aula no diário <small style="font-weight:500;color:var(--tx2)">${p.turmas.length ? 'turmas e disciplinas do seu perfil' : 'dica: preencha 👤 Meu perfil para aparecerem só as suas turmas'}</small></h3>
+      <div class="reg-g"><label>Data<input type="date" name="data" value="${A.hoje()}" required></label><label>Turma<select name="turma">${opt(ts, ult.turma)}</select></label><label>Classe (opcional)<input name="classe" value="${esc(ult.classe || '')}" placeholder="A, B, Manhã…"></label><label>Disciplina<select name="disc">${opt(ds, ult.disc)}</select></label>
+      <label class="larga">Conteúdo da aula<input name="conteudo" required placeholder="Ex.: Frações equivalentes"></label><label class="larga">O que foi feito / observações<textarea name="diario" rows="2" placeholder="Atividades, tarefa de casa, ocorrências…"></textarea></label></div>
+      <div class="pf-bts"><button class="b main">💾 Registrar</button></div></form>`;
+  }
+  function ligarRegistro() {
+    const fm = $('#fReg'); if (!fm) return;
+    fm.onsubmit = async e => { e.preventDefault(); const f = new FormData(fm), turma = f.get('turma');
+      const a = { id: A.novoId(), criada: Date.now(), professor: $('#prof').value, data: f.get('data'), tipo: 'Aula', conteudo: f.get('conteudo').trim(), diario: f.get('diario').trim(), habilidades: [], livre: '',
+        etapa: A.ETAPA_T(turma), turma: A.turmaCurta(turma), classe: f.get('classe').trim(), disciplina: f.get('disc'), src: '' };
+      await A.gravar(a); try { localStorage.setItem('sei-ultimo-reg', JSON.stringify({ turma, disc: a.disciplina, classe: a.classe })); } catch (er) {}
+      todas = await A.todas(); opcoes(); desenhar(); };
+  }
   function abaDiario(l) {
-    if (!l.length) { $('#aba-diario').innerHTML = vazio(); return; }
+    if (!l.length) { $('#aba-diario').innerHTML = formRegistro() + vazio(); ligarRegistro(); return; }
     const linhas = [...l].sort((a, b) => a.data.localeCompare(b.data));
-    $('#aba-diario').innerHTML = `<div class="dtopo no-print"><button class="b" onclick="print()">🖨 Imprimir diário</button><button class="b" id="csv">⬇ Planilha (CSV)</button></div>
+    $('#aba-diario').innerHTML = formRegistro() + `<div class="dtopo no-print"><button class="b" onclick="print()">🖨 Imprimir diário</button><button class="b" id="csv">⬇ Planilha (CSV)</button></div>
     <h2 class="so-print">Diário de aula — ${esc($('#prof').value)} — ${esc(intervalo()[2])}</h2>
     <div class="tab"><table><thead><tr><th>Data</th><th>Turma</th><th>Disciplina</th><th>Conteúdo</th><th>BNCC</th><th>O que foi feito / observações</th></tr></thead><tbody>
     ${linhas.map(a => `<tr><td>${fmt(a.data)}</td><td>${esc(a.etapa)}<br>${esc(a.turma)}</td><td>${esc(a.disciplina)}</td><td>${esc(a.conteudo)}${a.livre ? `<br><small>${esc(a.livre)}</small>` : ''}</td><td>${(a.habilidades || []).join('<br>')}</td>
@@ -104,6 +124,55 @@
       const t = 'Data;Etapa;Turma;Disciplina;Tipo;Conteúdo;Habilidades BNCC;Outra habilidade;Diário\n' + linhas.map(a => [fmt(a.data), a.etapa, a.turma, a.disciplina, a.tipo, a.conteudo, (a.habilidades || []).join(' '), a.livre, a.diario].map(q).join(';')).join('\n');
       baixar('﻿' + t, `diario-${$('#prof').value}-${intervalo()[2]}.csv`, 'text/csv');
     };
+    ligarRegistro();
+  }
+  /* ---------- CADERNETA DIGITAL: o Diário de aula alimenta; notas e faltas vêm da Gestão Escolar ---------- */
+  let cad = { turma: '', disc: '', ano: String(new Date().getFullYear()) };
+  const AVS = ['1ª Avaliação', '2ª Avaliação', '3ª Avaliação', '4ª Avaliação', 'Recuperação'];
+  async function dadosCaderneta(prof) {
+    const D = window.seiDados, ano = cad.ano, tc = A.turmaCurta(cad.turma);
+    const aulas = doProf().filter(a => A.turmaCurta(a.turma) === tc && a.disciplina === cad.disc && (a.data || '').slice(0, 4) === ano).sort((a, b) => (a.data || '').localeCompare(b.data || ''));
+    let alunos = [], notas = [], freq = [];
+    if (D) { try { [alunos, notas, freq] = await Promise.all(['alunos', 'notas', 'frequencia'].map(c => D.listar(c))); } catch (e) {} }
+    alunos = alunos.filter(x => A.turmaCurta(x.turma) === tc && !['Transferido', 'Desistente'].includes(x.situacao)).sort((a, b) => a.nome.localeCompare(b.nome));
+    notas = notas.filter(n => n.ano === ano && A.turmaCurta(n.turma) === tc && n.disciplina === cad.disc);
+    freq = freq.filter(x => x.ano === ano && A.turmaCurta(x.turma) === tc && x.disciplina === cad.disc);
+    return { prof, aulas, alunos, notas, freq };
+  }
+  function htmlCaderneta(d, paraArquivo) {
+    const nt = (al, av) => { const n = d.notas.find(x => x.av === av); const v = n && n.valores ? n.valores[al.id] : undefined; return v === undefined ? '' : String(v).replace('.', ','); };
+    const media = al => { const v = AVS.slice(0, 4).map(av => { const n = d.notas.find(x => x.av === av); return n && n.valores ? n.valores[al.id] : undefined; }).filter(x => x !== undefined); return v.length ? (Math.round(v.reduce((s, x) => s + x, 0) / v.length * 10) / 10).toString().replace('.', ',') : ''; };
+    const faltas = al => d.freq.filter(x => (x.faltas || []).includes(al.id)).length;
+    const th = 'style="background:#0b2a6b;color:#ffffff;border:1px solid #c9d6ec;padding:4px 5px;font-size:9pt;text-align:left;word-wrap:break-word"', td = 'style="border:1px solid #c9d6ec;padding:4px 6px;font-size:9.5pt;vertical-align:top"', tdc = 'style="border:1px solid #c9d6ec;padding:4px 6px;font-size:9.5pt;text-align:center"';
+    const h3 = t => `<h3 style="color:#0b2a6b;font-size:12pt;margin:14px 0 6px;border-bottom:3px solid #ffd21c;padding-bottom:2px">${t}</h3>`;
+    return `<h2 style="color:#0b2a6b;font-size:16pt;margin:0 0 6px">Caderneta digital — ${esc(cad.ano)}</h2>
+      <table class="cab" style="border-collapse:collapse;margin-bottom:6px;font-size:10.5pt"><tr><td style="padding:2px 14px 2px 0"><b>Professor(a):</b> ${esc(d.prof)}</td><td style="padding:2px 14px 2px 0"><b>Disciplina:</b> ${esc(cad.disc)}</td></tr><tr><td style="padding:2px 14px 2px 0"><b>Turma:</b> ${esc(A.turmaCurta(cad.turma))}${[...new Set(d.aulas.map(a => a.classe).filter(Boolean))].length ? ' (' + esc([...new Set(d.aulas.map(a => a.classe).filter(Boolean))].join(', ')) + ')' : ''}</td><td style="padding:2px 14px 2px 0"><b>Segmento:</b> ${esc(A.ETAPA_T(cad.turma))}</td></tr></table>
+      ${paraArquivo ? '' : `<div class="cad-res"><span>📝 ${d.aulas.length} aula${d.aulas.length === 1 ? '' : 's'} registrada${d.aulas.length === 1 ? '' : 's'}</span><span>✅ ${d.freq.length} chamada${d.freq.length === 1 ? '' : 's'}</span><span>🎒 ${d.alunos.length} aluno${d.alunos.length === 1 ? '' : 's'}</span></div>`}
+      ${h3('1. Registro das aulas (conteúdos)')}
+      ${d.aulas.length ? `<table style="width:100%;border-collapse:collapse;table-layout:fixed"><colgroup><col width="6%"><col width="13%"><col width="30%"><col width="14%"><col width="37%"></colgroup><thead><tr><th ${th}>Nº</th><th ${th}>Data</th><th ${th}>Conteúdo</th><th ${th}>BNCC</th><th ${th}>O que foi feito</th></tr></thead><tbody>${d.aulas.map((a, i) => `<tr><td ${tdc}>${i + 1}</td><td ${tdc}>${fmt(a.data)}</td><td ${td}>${esc(a.conteudo || '')}${a.avaliacao ? ` <b>(${esc(a.avaliacao)})</b>` : ''}</td><td ${td}>${(a.habilidades || []).join(', ')}</td><td ${td}>${esc(a.diario || '')}</td></tr>`).join('')}</tbody></table>` : '<p style="font-size:10pt;color:#5a6f8e">Nenhuma aula registrada para esta turma e disciplina. Registre na aba 📝 Diário de aula.</p>'}
+      ${h3('2. Alunos: frequência e notas')}
+      ${d.alunos.length ? `<table style="width:100%;border-collapse:collapse;table-layout:fixed"><colgroup><col width="6%"><col width="34%"><col width="9%"><col width="8%"><col width="8%"><col width="8%"><col width="8%"><col width="8%"><col width="11%"></colgroup><thead><tr><th ${th}>Nº</th><th ${th}>Aluno(a)</th><th ${th}>Faltas</th>${AVS.map(av => `<th ${th}>${av.replace('Avaliação', 'Av.').replace('Recuperação', 'Rec.')}</th>`).join('')}<th ${th}>Média</th></tr></thead><tbody>${d.alunos.map((al, i) => `<tr><td ${tdc}>${i + 1}</td><td ${td}>${esc(al.nome)}</td><td ${tdc}>${faltas(al)}</td>${AVS.map(av => `<td ${tdc}>${nt(al, av)}</td>`).join('')}<td ${tdc}><b>${media(al)}</b></td></tr>`).join('')}</tbody></table><p style="font-size:9pt;color:#5a6f8e">Faltas em ${d.freq.length} chamada(s) lançada(s). Notas e frequência são lançadas na Gestão Escolar › Diário.</p>` : '<p style="font-size:10pt;color:#5a6f8e">Nenhum aluno desta turma no cadastro da Gestão Escolar deste aparelho.</p>'}`;
+  }
+  async function abaCaderneta() {
+    const el = $('#aba-caderneta'), prof = $('#prof').value;
+    if (!prof) { el.innerHTML = `<div class="vazio"><p>Comece preenchendo o seu perfil.</p><button class="b main" onclick="document.getElementById('meuPerfil').click()">👤 Preencher meu perfil</button></div>`; return; }
+    const p = A.perfil(prof), doP = doProf();
+    const ts = [...new Set(p.turmas.concat(doP.map(a => A.turmaLonga(a.turma))))].sort((x, y) => A.TURMAS.indexOf(x) - A.TURMAS.indexOf(y));
+    const ds = [...new Set(p.disciplinas.concat(doP.map(a => a.disciplina)))].filter(Boolean).sort();
+    if (!ts.length || !ds.length) { el.innerHTML = `<div class="vazio"><p>Para abrir a caderneta, informe no seu perfil as turmas e as disciplinas (ou registre uma aula no Diário).</p><button class="b main" onclick="document.getElementById('meuPerfil').click()">👤 Meu perfil</button></div>`; return; }
+    if (!cad.turma && !cad.disc) { try { const u = JSON.parse(localStorage.getItem('sei-ultimo-reg') || '{}'); cad.turma = u.turma || ''; cad.disc = u.disc || ''; } catch (e) {} }
+    if (!ts.includes(cad.turma)) cad.turma = ts[0]; if (!ds.includes(cad.disc)) cad.disc = ds[0];
+    const anos = [...new Set([String(new Date().getFullYear())].concat(doP.map(a => (a.data || '').slice(0, 4)).filter(Boolean)))].sort().reverse();
+    const d = await dadosCaderneta(prof);
+    el.innerHTML = `<div class="cad-sel no-print"><select id="cadT" aria-label="Turma">${ts.map(t => `<option ${t === cad.turma ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select><select id="cadD" aria-label="Disciplina">${ds.map(t => `<option ${t === cad.disc ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select><select id="cadA" aria-label="Ano">${anos.map(t => `<option ${t === cad.ano ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+      <div class="dtopo no-print"><button class="b" onclick="print()">🖨 Imprimir</button><button class="b" id="cadPdf">⬇ PDF</button><button class="b" id="cadWord">⬇ Word</button><a class="b" href="escola.html#diario">📊 Lançar notas e frequência</a></div>
+      <div class="cad-folha">${htmlCaderneta(d, false)}</div>`;
+    $('#cadT').onchange = e => { cad.turma = e.target.value; abaCaderneta(); }; $('#cadD').onchange = e => { cad.disc = e.target.value; abaCaderneta(); }; $('#cadA').onchange = e => { cad.ano = e.target.value; abaCaderneta(); };
+    const nome = `Caderneta ${cad.disc} - ${A.turmaCurta(cad.turma)} - ${cad.ano}`;
+    const folha = () => window.seiFolha ? window.seiFolha.compor({ estilo: 'folha', titulo: 'Caderneta digital', curto: nome, placa: { grande: cad.ano, linhas: ['CADERNETA', 'DIGITAL'] },
+      campos: [['Professor(a)', prof], ['Disciplina', cad.disc], ['Turma', A.turmaCurta(cad.turma)], ['Ano letivo', cad.ano]], selo: ['COD. INEP', '15590798'], rodape: ['Coordenação Pedagógica', 'Sistema de Ensino Incentivo'], num: 'SEI' }) : Promise.resolve(null);
+    const gerar = async tipo => { const F = await folha(), h = (F && F.cab ? `<img class="folha-cab" src="${F.cab}" alt="">` : '') + htmlCaderneta(d, true); if (tipo === 'pdf') await window.seiBaixar.pdf(h, nome, F || undefined); else await window.seiBaixar.word(h, nome, '', F || undefined); };
+    $('#cadPdf').onclick = () => gerar('pdf'); $('#cadWord').onclick = () => gerar('word');
   }
   async function abaPainel(l) {
     const el = $('#aba-painel');
@@ -120,7 +189,7 @@
       <div class="g2"><div class="graf"><h3>Por disciplina</h3>${barras(porDisc)}</div><div class="graf"><h3>Por turma</h3>${barras(porTurma)}</div></div>
       <div class="graf"><h3>Conteúdos mais trabalhados</h3>${barras(porCont)}</div>
       <div class="graf" id="cobertura"><h3>Cobertura da BNCC — onde focar</h3><p class="dica">Escolha a turma e a disciplina para ver as habilidades já trabalhadas e as que ainda faltam.</p>
-        <div class="cob-sel"><select id="cobSel">${conta(doProf(), a => a.src + '|' + a.etapa + ' · ' + a.turma + ' · ' + a.disciplina).map(([k]) => `<option value="${esc(k.split('|')[0])}">${esc(k.split('|')[1])}</option>`).join('')}</select></div><div id="cobOut"></div></div>`;
+        <div class="cob-sel"><select id="cobSel">${conta(doProf().filter(a => a.src), a => a.src + '|' + a.etapa + ' · ' + a.turma + ' · ' + a.disciplina).map(([k]) => `<option value="${esc(k.split('|')[0])}">${esc(k.split('|')[1])}</option>`).join('')}</select></div><div id="cobOut"></div></div>`;
     const cob = async () => {
       const src = $('#cobSel').value; const todasH = await A.habilidades(src);
       const feitas = new Map(); doProf().filter(a => a.src === src).forEach(a => (a.habilidades || []).forEach(h => feitas.set(h, (feitas.get(h) || 0) + 1)));
@@ -157,11 +226,27 @@
   document.addEventListener('change', async e => {
     if (e.target.dataset.diario) { const a = await A.pegar(e.target.dataset.diario); a.diario = e.target.value; await A.gravar(a); const x = todas.find(y => y.id === a.id); if (x) x.diario = a.diario; }
   });
-  $('#novoProf').onclick = () => {
-    const n = (prompt('Nome do professor(a):') || '').trim().replace(/\s+/g, ' ');
-    if (!n) return;
-    A.definirProfessor(n); nav = { turma: null, disc: null }; carregar();
-  };
+  function resumoPerfil() {
+    const n = $('#prof').value, p = n ? A.perfil(n) : null, el = $('#perfilRes'); if (!el) return;
+    el.innerHTML = !n ? '' : p.disciplinas.length || p.turmas.length ? `📚 <b>${esc(p.disciplinas.join(', ') || '—')}</b> · 🎒 <b>${esc(p.turmas.map(A.turmaCurta).join(', ') || '—')}</b>` : '⚠️ Complete o seu perfil com as disciplinas e as turmas (👤 Meu perfil).';
+  }
+  function abrirPerfil(novo) {
+    const n = novo ? '' : $('#prof').value, p = n ? A.perfil(n) : { disciplinas: [], turmas: [] };
+    const extra = p.disciplinas.filter(x => !A.DISCS.includes(x));
+    $('#pfNome').value = n; $('#pfOutra').value = extra.join(', ');
+    $('#pfDiscs').innerHTML = A.DISCS.map(x => `<label><input type="checkbox" value="${esc(x)}" ${p.disciplinas.includes(x) ? 'checked' : ''}>${esc(x)}</label>`).join('');
+    $('#pfTurmas').innerHTML = A.TURMAS.map(x => `<label><input type="checkbox" value="${esc(x)}" ${p.turmas.includes(x) ? 'checked' : ''}>${esc(A.turmaCurta(x))}</label>`).join('');
+    $('#pfNome').dataset.antes = n; $('#dlgPerfil').showModal(); if (novo || !n) $('#pfNome').focus();
+  }
+  $('#meuPerfil').onclick = () => abrirPerfil(false);
+  $('#pfNovo').onclick = () => abrirPerfil(true);
+  $('#dlgPerfil').addEventListener('close', () => {
+    if ($('#dlgPerfil').returnValue !== 'ok') return;
+    const n = $('#pfNome').value.trim().replace(/\s+/g, ' '); if (!n) return;
+    const marc = sel => [...document.querySelectorAll(sel + ' input:checked')].map(i => i.value);
+    const discs = marc('#pfDiscs').concat($('#pfOutra').value.split(',').map(x => x.trim()).filter(Boolean));
+    A.salvarPerfil(n, { disciplinas: [...new Set(discs)], turmas: marc('#pfTurmas') }); nav = { turma: null, disc: null }; carregar();
+  });
   $('#ant').onclick = () => mover(-1); $('#prox').onclick = () => mover(1);
   $('#prof').onchange = () => { A.definirProfessor($('#prof').value); nav = { turma: null, disc: null }; opcoes(); desenhar(); };
   $('#fTurma').onchange = $('#fDisc').onchange = desenhar;

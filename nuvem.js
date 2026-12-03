@@ -56,7 +56,7 @@
   }
   async function enviarLocais(u) { // primeira vez neste aparelho: manda o que só existe aqui
     const chave = 'sei-enviado-' + u.email; if (localStorage.getItem(chave)) return;
-    const podeEscrever = col => u.perfil === 'direcao' || (GESTAO.includes(u.perfil) && col !== 'usuarios') || (u.perfil === 'professor' && ['notas', 'frequencia', 'boletins'].includes(col));
+    const podeEscrever = col => u.perfil === 'direcao' || (GESTAO.includes(u.perfil) && col !== 'usuarios') || (u.perfil === 'professor' && ['notas', 'frequencia', 'boletins'].includes(col)) || (u.perfil === 'financeiro' && col === 'alunos');
     for (const col of COLS) { if (!podeEscrever(col)) continue; for (const o of await D.listar(col)) { try { const s = await ref(col, o.id).get(); if (!s.exists || (s.data().atualizado || 0) < (o.atualizado || 0)) await ref(col, o.id).set(limpo(o)); } catch (e) { console.warn('envio', col, e.code); } } }
     localStorage.setItem(chave, '1');
   }

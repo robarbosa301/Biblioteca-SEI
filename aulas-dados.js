@@ -24,6 +24,15 @@
   const professorAtual = () => LS('sei-professor') || '';
   const definirProfessor = n => { LSset('sei-professor', n); const l = professores(); if (n && !l.includes(n)) { l.push(n); LSset('sei-professores', JSON.stringify(l)); } };
   const professores = () => { try { return JSON.parse(LS('sei-professores') || '[]'); } catch (e) { return []; } };
+  // perfil: disciplinas e turmas de cada professor (para não precisar escrever de novo a cada aula)
+  const TURMAS = ['Maternal', 'Pré I', 'Pré II', '1º ano', '2º ano', '3º ano', '4º ano', '5º ano', '6º ano', '7º ano', '8º ano', '9º ano', '1ª série (Médio)', '2ª série (Médio)', '3ª série (Convênio)', 'Pré-vestibular'];
+  const DISCS = ['Língua Portuguesa', 'Matemática', 'Ciências', 'História', 'Geografia', 'Inglês', 'Espanhol', 'Arte', 'Educação Física', 'Ensino Religioso', 'Estudos Amazônicos', 'Redação', 'Literatura', 'Biologia', 'Física', 'Química', 'Filosofia', 'Sociologia'];
+  const ETAPA_T = t => /Maternal|Pré I/.test(t) ? 'Educação Infantil' : /^[1-5]º/.test(t) ? 'Fundamental I' : /º ano/.test(t) ? 'Fundamental II' : /Convênio/.test(t) ? 'Convênio' : /Médio/.test(t) ? 'Ensino Médio' : 'Pré-vestibular';
+  const turmaCurta = t => String(t || '').replace(/ \((Médio|Convênio)\)$/, '');
+  const turmaLonga = t => TURMAS.find(x => turmaCurta(x) === turmaCurta(t)) || t;
+  const perfis = () => { try { return JSON.parse(LS('sei-perfis-prof') || '{}'); } catch (e) { return {}; } };
+  const perfil = n => Object.assign({ disciplinas: [], turmas: [] }, perfis()[n] || {});
+  const salvarPerfil = (n, p) => { const t = perfis(); t[n] = { disciplinas: p.disciplinas || [], turmas: p.turmas || [], atualizado: Date.now() }; LSset('sei-perfis-prof', JSON.stringify(t)); definirProfessor(n); };
 
   /* dados da folha a partir do caminho da arte */
   const NOMES = { 'lingua-portuguesa': 'Língua Portuguesa', literatura: 'Literatura', redacao: 'Redação', matematica: 'Matemática', fisica: 'Física', quimica: 'Química', biologia: 'Biologia', historia: 'História', geografia: 'Geografia', filosofia: 'Filosofia', sociologia: 'Sociologia', ingles: 'Inglês', espanhol: 'Espanhol', arte: 'Arte', artes: 'Arte', 'educacao-fisica': 'Educação Física', ciencias: 'Ciências', 'ensino-religioso': 'Ensino Religioso' };
@@ -55,5 +64,5 @@
   const novoId = () => 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const pasta = a => (a.turma || '') + (a.classe ? ' ' + a.classe : '');  // ex.: 6º ano A
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  window.seiAulas = { todas, pegar, gravar, apagar, professorAtual, definirProfessor, professores, info, habilidades, carregarBNCC, hoje, novoId, esc, pasta, EF, EM };
+  window.seiAulas = { todas, pegar, gravar, apagar, professorAtual, definirProfessor, professores, perfil, salvarPerfil, TURMAS, DISCS, ETAPA_T, turmaCurta, turmaLonga, info, habilidades, carregarBNCC, hoje, novoId, esc, pasta, EF, EM };
 })();

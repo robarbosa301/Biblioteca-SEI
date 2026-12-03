@@ -75,3 +75,35 @@ details ul{margin:4px 0;padding-left:18px}details li{margin:3px 0;font-size:14px
 .tag.av{background:#fff1d6;color:#7a4b00}
 .controle table{min-width:640px}.controle td,.controle th{text-align:center}.controle td:first-child,.controle td:nth-child(2),.controle th:first-child,.controle th:nth-child(2){text-align:left}
 .controle td.ok{color:#1c6b33;font-weight:700}.controle td.ok small{display:block;font-weight:600;color:var(--tx2);font-size:11px}.controle td.falta{color:#b8c3d3}
+
+/* perfil do professor */
+.perfil-res{flex-basis:100%;margin:2px 0 0;color:#dfe9ff;font-size:13.5px}.perfil-res b{color:#fff}
+.dlg-perfil{border:0;border-radius:16px;padding:0;width:min(640px,94vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dlg-perfil::backdrop{background:rgba(4,20,60,.55)}
+.dlg-perfil form{padding:18px;display:flex;flex-direction:column;gap:12px}
+.dlg-perfil h2{margin:0;color:var(--azul);font-size:20px}
+.dlg-perfil label{display:flex;flex-direction:column;gap:4px;font-weight:700;color:var(--azul)}
+.dlg-perfil input{font:15px system-ui;padding:9px 10px;border:1px solid var(--bd);border-radius:9px}
+.dlg-perfil fieldset{border:1px solid var(--bd);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.dlg-perfil legend{font-weight:800;color:var(--azul);padding:0 6px}
+.pf-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pf-chips label{flex-direction:row;align-items:center;gap:6px;font:600 13.5px system-ui;color:var(--tx);border:1px solid var(--bd);border-radius:999px;padding:6px 11px;cursor:pointer;background:#fff}
+.pf-chips label:has(input:checked){background:var(--azul);color:#fff;border-color:var(--azul)}
+.pf-chips input{width:auto;margin:0;accent-color:#ffd21c}
+.pf-bts{display:flex;gap:8px;flex-wrap:wrap}
+/* registrar aula no diário */
+.reg{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
+.reg h3{margin:0 0 8px;color:var(--azul);font-size:16px}
+.reg-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.reg label{display:flex;flex-direction:column;gap:3px;font:700 13px system-ui;color:var(--azul)}
+.reg input,.reg select,.reg textarea{font:14.5px system-ui;padding:8px;border:1px solid var(--bd);border-radius:9px;width:100%;box-sizing:border-box}
+.reg .larga{grid-column:1/-1}.reg .pf-bts{margin-top:8px}
+/* caderneta digital */
+.cad-sel{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.cad-sel select{font:inherit;padding:8px 10px;border-radius:9px;border:1px solid var(--bd)}
+.cad-folha{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px;overflow:auto}
+.cad-folha h2{margin:0 0 4px;color:#0b2a6b;font-size:20px}.cad-folha h3{margin:16px 0 6px;color:#0b2a6b;font-size:15px;border-bottom:3px solid #ffd21c;padding-bottom:3px}
+.cad-folha table{width:100%;border-collapse:collapse;font-size:13px}.cad-folha th,.cad-folha td{border:1px solid #c9d6ec;padding:5px 7px;text-align:left;vertical-align:top}
+.cad-folha th{background:#0b2a6b;color:#fff;position:static}.cad-folha td.n{text-align:center;white-space:nowrap}
+.cad-folha .cab td{border:0;padding:2px 10px 2px 0}.cad-res{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.cad-res span{background:#eef5ff;color:#0b2a6b;border-radius:999px;padding:4px 10px;font-weight:700;font-size:13px}
+@media print{.dlg-perfil,.reg,.cad-sel{display:none!important}.cad-folha{border:0;padding:0}}
+.sei-pdf table,.cad-folha .cab{min-width:0!important}.cad-folha table{min-width:560px}.cad-folha .cab{min-width:0}
