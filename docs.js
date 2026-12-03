@@ -434,17 +434,22 @@
   const REFS_G = { rec: ['Mensalidade', 'Matrícula', 'Taxa do material', 'Outro'], pag: ['Salário', 'Vale-transporte', 'Vale-alimentação', 'Serviço prestado', 'Outro'], alug: ['Aluguel de sala', 'Caução', 'Outro'] };
   const refsDe = d => REFS_G[d.grupo] || REFS_G.rec; const REFS = REFS_G.rec;
   const finPadrao = o => { if (o.grupo === 'pag' && o.tipo === 'declaracao') o.modelo = 'servico'; if (o.tipo === 'recibo' && o.grupo && !refsDe(o).includes(o.ref)) o.ref = refsDe(o)[0]; return o; };
-  let recPBagora = false; const recPB = () => recPBagora; // preto e branco: escolhido no botão (Imprimir/PDF preto e branco)
+  let recPBagora = false, recEnvio = false; const recPB = () => recPBagora;
+  const grupoCanh = x => x.turma || (x.grupo === 'pag' ? 'Equipe (pagamentos)' : x.grupo === 'alug' ? 'Aluguel de salas' : 'Sem turma');
+  const canhCard = x => { const G = x.grupo || 'rec', PAG = G === 'pag', comMes = ['Mensalidade', 'Salário', 'Vale-transporte', 'Vale-alimentação', 'Aluguel de sala']; const ref = comMes.includes(x.ref) ? x.ref + ' · ' + (x.mes || '') : x.ref === 'Outro' ? x.outro || 'Outro' : x.ref || ''; const v = String(x.valor || '').trim();
+    return `<div class="cn-cart"><div class="cn-h"><img src="assets/docs/logo-sei.png?v=3" alt=""><b>CANHOTO</b>${x.numero ? `<em>Nº ${esc(x.numero)}</em>` : ''}</div><p><small>${PAG ? 'Recebedor(a)' : 'Recebi de'}</small><span>${esc(x.de || '—')}</span></p>${x.aluno ? `<p><small>${PAG ? 'Função' : x.grupo === 'alug' ? 'Sala / período' : 'Aluno(a)'}</small><span>${esc(x.aluno)}</span></p>` : ''}<p><small>Valor</small><span>${v ? 'R$ ' + esc(v) : '—'}</span></p><p><small>Referente a</small><span>${esc(ref)}</span></p><p><small>Data</small><span>${fmt(x.data) || '—'}</span></p><p class="cn-env">${x.enviado ? '📤 Recibo enviado em ' + fmt(String(x.enviado).slice(0, 10)) : '🖨 Recibo ainda não enviado em PDF'}</p></div>`; }; // preto e branco: escolhido no botão (Imprimir/PDF preto e branco)
   TIPOS.recibo = {
     nome: 'Recibo', icone: '🧾', desc: 'Recibo de pagamento com canhoto (preenchido ou em branco)', setores: ['secretaria', 'financeiro'], fin: ['rec', 'pag', 'alug'], livre: true,
-    titulo: d => d.lote ? `Recibos em bloco (${d.lote.length})` : d.branco === 'sim' ? 'Recibos em branco' : `Recibo — ${d.de || ''} · ${d.ref || ''}${d.mes && d.ref !== 'Matrícula' && d.ref !== 'Taxa do material' && d.ref !== 'Outro' ? ' ' + d.mes : ''}`,
+    titulo: d => d.canhotos ? `Canhotos — ${d.pasta || ''}` : d.lote ? `Recibos em bloco (${d.lote.length})` : d.branco === 'sim' ? 'Recibos em branco' : `Recibo — ${d.de || ''} · ${d.ref || ''}${d.mes && d.ref !== 'Matrícula' && d.ref !== 'Taxa do material' && d.ref !== 'Outro' ? ' ' + d.mes : ''}`,
     novo: l => ({ data: hoje(), ref: 'Mensalidade', mes: MESES[new Date().getMonth()], vias: '1', branco: 'nao', assinante: ((l || []).filter(x => x.tipo === 'recibo' && x.assinante && !/^(setor financeiro|coordenação)$/i.test(x.assinante.trim())).sort((a, c) => (c.atualizado || c.criado || 0) - (a.atualizado || a.criado || 0))[0] || {}).assinante || '' }),
     form: d => `<div class="g2">${lab('Tipo', `<select id="branco"><option value="nao" ${d.branco !== 'sim' ? 'selected' : ''}>Preenchido</option><option value="sim" ${d.branco === 'sim' ? 'selected' : ''}>Em branco (para preencher à mão)</option></select>`)}${lab('Cópias deste recibo na folha', `<select id="vias">${[['1', '1 — só este recibo'], ['2', '2 cópias'], ['3', '3 cópias'], ['5', '5 cópias']].map(([v, t]) => `<option value="${v}" ${String(d.vias || '1') === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`)}</div>
       <div class="g3">${lab(d.grupo === 'pag' ? 'Quem recebeu (funcionário)' : d.grupo === 'alug' ? 'Recebi de (locatário)' : 'Recebi de', inp('de', d.de, d.grupo === 'pag' ? 'Nome do professor ou funcionário' : 'Nome de quem pagou'))}${lab('Valor (R$)', inp('valor', d.valor, 'Ex.: 554,00'))}${lab(d.grupo === 'pag' ? 'Função (opcional)' : d.grupo === 'alug' ? 'Sala / período (opcional)' : 'Aluno(a) (opcional)', inp('aluno', d.aluno))}</div>
+      ${d.grupo === 'pag' || d.grupo === 'alug' ? '' : `<div class="g2">${lab('Turma do aluno (para a pasta de canhotos)', `<select id="turma"><option value="">— escolha —</option>${TURMAS.map(t => `<option ${d.turma === t ? 'selected' : ''}>${t}</option>`).join('')}</select>`)}</div>`}
       <div class="g3">${lab('Referente a', sel('ref', d.ref || refsDe(d)[0], refsDe(d)))}${lab('Mês de referência', sel('mes', d.mes || MESES[0], MESES))}${lab('Outro (descreva)', inp('outro', d.outro))}</div>
       <div class="g3">${lab('Data', inp('data', d.data, '', 'date'))}${lab('Nº do recibo (opcional)', inp('numero', d.numero))}${lab(d.grupo === 'pag' ? 'Responsável do Setor Financeiro (opcional)' : 'Nome do responsável (Setor Financeiro)', inp('assinante', d.assinante, 'Ex.: nome de quem assina'))}</div>`,
-    campos: ['branco', 'vias', 'de', 'valor', 'aluno', 'ref', 'mes', 'outro', 'data', 'numero', 'assinante'],
-    doc: d => { if (d.lote) { const n = +d.vias === 5 ? 5 : 3; const cx = d.lote.map(x => TIPOS.recibo.doc(Object.assign({}, x, { vias: '1', lote: null })).replace(/^<div class="rec-pag rc-n\d+( rc-pb)?">/, '').replace(/<\/div>$/, '')); const pg = []; for (let i = 0; i < cx.length; i += n) pg.push(cx.slice(i, i + n));
+    campos: ['branco', 'vias', 'de', 'valor', 'aluno', 'turma', 'ref', 'mes', 'outro', 'data', 'numero', 'assinante'],
+    doc: d => { if (d.canhotos) return `${cab('CANHOTOS DOS RECIBOS — ' + String(d.pasta || '').toUpperCase())}<div class="cn-grade">${d.canhotos.map(canhCard).join('')}</div>`;
+      if (d.lote) { const n = +d.vias === 5 ? 5 : 3; const cx = d.lote.map(x => TIPOS.recibo.doc(Object.assign({}, x, { vias: '1', lote: null })).replace(/^<div class="rec-pag[^"]*">/, '').replace(/<\/div>$/, '')); const pg = []; for (let i = 0; i < cx.length; i += n) pg.push(cx.slice(i, i + n));
         return pg.map((g, i) => `<div class="rec-pag rc-n${n}${recPB() ? ' rc-pb' : ''}"${i ? ' style="page-break-before:always;break-before:page"' : ''}>${g.join('')}</div>`).join(''); }
       const b = d.branco === 'sim'; const vnum = String(d.valor || '').replace(/\./g, '').replace(',', '.'); const val = b ? '' : reais(d.valor) || ''; const vs = b ? '' : brl(vnum);
       const G = d.grupo || 'rec', PAG = G === 'pag', ALG = G === 'alug'; const comMes = ['Mensalidade', 'Salário', 'Vale-transporte', 'Vale-alimentação', 'Aluguel de sala'];
@@ -466,6 +471,7 @@
               <div class="rc-ass"><i></i>${PAG ? `<b>${esc(d.de || 'Recebedor(a)')}</b><br><small>Recebedor(a)</small>` : nomeFin ? `<b class="rc-ass-nome">${esc(nomeFin)}</b><small class="rc-ass-setor">Setor Financeiro</small>` : '<b>Setor Financeiro</b>'}</div></div>
             <img class="rc-masc" src="${IMG_M}" alt=""></div>
           <div class="rc-rod"><span>📍 Tv. Padre Sátiro, 442 — São Miguel do Guamá/PA</span><span>📞 (91) 9 8124-8323</span><span>📷 @_sei01</span></div></div></div>`;
+      if (recEnvio && !b) return `<div class="rec-pag rc-n3 rc-envio${recPB() ? ' rc-pb' : ''}"><div class="rc-cx rc-cx-env">${um.replace(/<div class="rc-can">[\s\S]*?<\/div>\s*(?=<div class="rc-main">)/, '').replace('class="rc rc-branco', 'class="rc rc-sem-can rc-branco')}</div></div>`;
       const n = Math.max(1, Math.min(5, +d.vias || 1)); return `<div class="rec-pag rc-n${n === 1 ? 3 : n}${recPB() ? ' rc-pb' : ''}">${Array.from({ length: n }, () => `<div class="rc-cx"><i class="rc-tes">✂</i><i class="rc-tes rc-tes-l">✂</i><i class="rc-tes rc-tes-r">✂</i>${um}</div>`).join('')}</div>`; }
   };
   /* ---------- financeiro: controle de mensalidades e orçamento de vales ---------- */
@@ -1832,7 +1838,17 @@ Prática e tira-dúvidas`;
   }
 
   /* ---------- telas ---------- */
-  let lista = [], tipo = null, edit = null;
+  let lista = [], tipo = null, edit = null, canh = null;
+  function telaCanhotos() {
+    const p = $('#docs'); const rec = lista.filter(d => d.tipo === 'recibo' && doSeg(d) && d.branco !== 'sim');
+    const pastas = {}; rec.forEach(x => { (pastas[grupoCanh(x)] = pastas[grupoCanh(x)] || []).push(x); });
+    const ordem = Object.keys(pastas).sort((a, b) => ((TURMAS.indexOf(a) + 1) || 99) - ((TURMAS.indexOf(b) + 1) || 99) || a.localeCompare(b));
+    const trilha = `<nav class="trilha"><button class="b ghost" data-volta="canh">‹ ${canh === '*' ? 'Recibos' : 'Canhotos'}</button><span>›</span><b class="tr-atual">📁 ${canh === '*' ? 'Canhotos' : esc(canh)}</b></nav>`;
+    if (canh === '*') { p.innerHTML = trilha + `<p class="dica">Como no talão de papel: quando você envia o recibo em PDF, o <b>canhoto fica guardado aqui</b>, separado por turma.</p>${ordem.length ? `<div class="tiles-doc cn-pastas">${ordem.map(k => `<button class="tile-doc" data-canh="${esc(k)}"><span class="ti">📁</span><b>${esc(k)}</b><small>${pastas[k].length} canhoto(s)</small><em>abrir</em></button>`).join('')}</div>` : '<p class="dica">Nenhum recibo preenchido ainda.</p>'}`; return; }
+    const l = (pastas[canh] || []).sort((a, b) => (b.data || '').localeCompare(a.data || '') || (b.criado || 0) - (a.criado || 0));
+    p.innerHTML = trilha + `<div class="acoes"><button class="b main" id="cnImp">🖨 Imprimir / ⬇ PDF dos canhotos desta pasta</button></div><div class="cn-lista">${l.map(x => `<article class="cn-item">${canhCard(x)}<div class="acoes"><button class="b" data-verac="${x.id}">🧾 Ver o recibo</button><button class="b ghost" data-ed="${x.id}">✏️ Editar</button></div></article>`).join('')}</div>`;
+    $('#cnImp').onclick = () => verPrevia({ tipo: 'recibo', canhotos: l, pasta: canh }, `Canhotos — ${canh} (${l.length})`, true);
+  }
   // folhas do diretor: ficam escondidas no site até a direção liberar ("publique as folhas do diretor")
   const OCULTOS = new Set(['avprof', 'avaluno', 'equipe']);
   const meus = () => Object.entries(TIPOS).filter(([k, t]) => !OCULTOS.has(k) && t.setores.includes(SETOR) && (SETOR !== 'financeiro' || (t.fin || []).includes(fg)));
@@ -1841,6 +1857,8 @@ Prática e tira-dúvidas`;
   function tela() {
     const p = $('#docs');
     if (edit) return formulario();
+    if (tipo !== 'recibo') canh = null;
+    if (tipo === 'recibo' && canh) return telaCanhotos();
     const unico = meus().length === 1;
     if (unico) tipo = meus()[0][0];
     if (SETOR === 'horarios' && modo === 'profs') return telaProfs();
@@ -1883,6 +1901,7 @@ Prática e tira-dúvidas`;
     const voltaTxt = etapa ? 'Etapas' : unico ? '' : seg ? SEGS[seg].nome : fs ? GRUPOS.pag.subs[fs].nome : fg ? GRUPOS[fg].nome : { secretaria: 'Secretaria', coordenacao: 'Coordenação', avisos: 'Avisos', financeiro: 'Financeiro' }[SETOR];
     p.innerHTML = `${voltaTxt && (!unico || etapa) ? `<nav class="trilha"><button class="b ghost" data-volta="1">‹ ${esc(voltaTxt)}</button><span>›</span><b class="tr-atual">${t.icone} ${etapa ? ETAPAS[etapa].nome : t.nome}</b></nav>` : ''}
       <div class="acoes"><button class="b main" id="novoDoc">➕ Novo ${t.nome.toLowerCase().split(' /')[0]}</button><button class="b" id="verModelo">👁 Ver modelo</button>${tipo === 'recibo' ? '<button class="b main" id="emBranco">🖨 Recibos em branco · 3 por folha</button><button class="b main" id="emBranco5">🖨 Recibos em branco · 5 por folha</button>' : ''}</div>
+      ${tipo === 'recibo' ? `<button class="b cn-pasta-bt" data-canh="*">📁 Canhotos guardados <span>${l.filter(x => x.branco !== 'sim').length}</span></button>` : ''}
       ${tipo === 'recibo' && l.length ? `<div class="rc-lote"><b>🧾 Em bloco:</b> marque os recibos (☑) e imprima ou baixe todos juntos num PDF só. <span class="rc-lote-ac"><button class="b ghost" id="loteTodos">☑ Marcar todos</button><select id="loteN"><option value="3">3 por folha</option><option value="5">5 por folha</option></select><button class="b main" id="loteVer" disabled>🖨 Imprimir / ⬇ PDF em bloco (<span id="loteQt">0</span>)</button></span><small>Para um só recibo, use o botão dele: 🖨 Imprimir / ⬇ PDF. Na prévia você escolhe colorido ou preto e branco.</small></div>` : ''}
       ${t.prontos ? `<h4 class="pr-h">📌 Prontos para usar</h4><div class="cards prontos">${t.prontos.map((x, i) => `<article class="aula pronto"><div class="topo"><b>Pronto</b><span class="tag">${t.icone}</span></div><h3>${esc(x.nome)}</h3><p class="dica">${esc(x.sub || '')}</p><div class="acoes"><button class="b" data-pver="${i}">👁 Ver</button><button class="b main" data-pusar="${i}">✏️ Usar este</button></div></article>`).join('')}</div>${l.length ? '<h4 class="pr-h">Meus documentos</h4>' : ''}` : ''}
       ${l.length ? `<div class="cards">${l.map(d => `<article class="aula"><div class="topo"><b>${fmt(d.data) || esc(d.ano || '')}</b><span class="tag">${t.icone}</span></div><h3>${tipo === 'recibo' ? `<label class="rc-marca"><input type="checkbox" data-lote="${d.id}"> ` : ''}${esc(t.titulo(d))}${tipo === 'recibo' ? '</label>' : ''}</h3>
@@ -1936,8 +1955,10 @@ Prática e tira-dúvidas`;
     let w = $('#pvJan'); if (!w) { document.body.insertAdjacentHTML('beforeend', '<div id="pvJan" class="pv-jan no-print"><div class="pv-jan-in"><div class="pv-bar"><b>👁 Prévia</b><small id="pvJanSub"></small><button type="button" class="b ghost" id="pvJanX">✕ Fechar</button></div><div class="pv-box" id="pvJanBox"><div class="pv-pag sei-pdf" id="pvJanPag"></div></div></div></div>'); w = $('#pvJan'); $('#pvJanX').onclick = () => { w.hidden = true; }; w.onclick = e => { if (e.target === w) w.hidden = true; }; }
     $('#pvJanSub').textContent = sub || TIPOS[d.tipo].titulo(d); w.hidden = false;
     let ac = $('#pvJanAc'); if (!ac) { $('#pvJanSub').insertAdjacentHTML('afterend', '<span id="pvJanAc"></span>'); ac = $('#pvJanAc'); }
-    ac.innerHTML = acoes ? (d.tipo === 'recibo' ? '<span class="pva-g"><button type="button" class="b main" data-pva="imp">🖨 Imprimir colorido</button><button type="button" class="b pva-pb" data-pva="imp" data-pb="1">🖨 Imprimir preto e branco</button></span><span class="pva-g"><button type="button" class="b" data-pva="pdf">⬇ PDF colorido</button><button type="button" class="b pva-pb" data-pva="pdf" data-pb="1">⬇ PDF preto e branco</button></span>' : '<button type="button" class="b main" data-pva="imp">🖨 Imprimir</button> <button type="button" class="b" data-pva="pdf">⬇ PDF</button> <button type="button" class="b" data-pva="word">⬇ Word</button>') : '';
-    ac.onclick = async e => { const k = e.target.closest('[data-pva]'); if (!k) return; const v = k.dataset.pva; recPBagora = !!k.dataset.pb; try { if (v === 'imp') await imprimir(d); else await baixar2(v, d); } finally { recPBagora = false; } }; const pag = $('#pvJanPag'); pag.innerHTML = '<p style="padding:20mm;text-align:center;font-size:14pt">Carregando…</p>';
+    const cheio = d.tipo === 'recibo' && !d.canhotos && (d.lote || d.branco !== 'sim');
+    ac.innerHTML = acoes ? (d.tipo === 'recibo' && d.canhotos ? '<button type="button" class="b main" data-pva="imp">🖨 Imprimir canhotos</button> <button type="button" class="b" data-pva="pdf">⬇ PDF dos canhotos</button>' : d.tipo === 'recibo' ? `<span class="pva-g"><button type="button" class="b main" data-pva="imp">🖨 Imprimir colorido</button><button type="button" class="b pva-pb" data-pva="imp" data-pb="1">🖨 Imprimir preto e branco</button></span><span class="pva-g"><button type="button" class="b" data-pva="pdf" ${cheio ? 'data-env="1"' : ''}>⬇ PDF colorido${cheio ? ' para enviar' : ''}</button><button type="button" class="b pva-pb" data-pva="pdf" data-pb="1" ${cheio ? 'data-env="1"' : ''}>⬇ PDF preto e branco${cheio ? ' para enviar' : ''}</button></span>${cheio ? '<small class="pva-dica">🖨 Imprimir: sai com canhoto, para destacar no papel. ⬇ PDF para enviar: sai <b>só o recibo</b> — o canhoto fica guardado em <b>📁 Canhotos</b>, na pasta da turma.</small>' : ''}` : '<button type="button" class="b main" data-pva="imp">🖨 Imprimir</button> <button type="button" class="b" data-pva="pdf">⬇ PDF</button> <button type="button" class="b" data-pva="word">⬇ Word</button>') : '';
+    ac.onclick = async e => { const k = e.target.closest('[data-pva]'); if (!k) return; const v = k.dataset.pva; recPBagora = !!k.dataset.pb; recEnvio = !!k.dataset.env; try { if (v === 'imp') await imprimir(d); else await baixar2(v, d); } finally { recPBagora = false; recEnvio = false; }
+      if (k.dataset.env) { const quando = new Date().toISOString(); for (const x of (d.lote || [d])) if (x.id) { x.enviado = quando; await gravar(x); } } }; const pag = $('#pvJanPag'); pag.innerHTML = '<p style="padding:20mm;text-align:center;font-size:14pt">Carregando…</p>';
     if (window.seiFolha) await prepFolha(d); segDoc = d.seg || null; nCab = 0; pag.innerHTML = via1(TIPOS[d.tipo].doc(d)); pag.style.setProperty('--pvfundo', FOLHA && FOLHA.fundo ? `url(${FOLHA.fundo})` : 'none');
     await Promise.all([...pag.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
     const box = $('#pvJanBox'); const k = box.clientWidth / pag.offsetWidth; pag.style.transform = `scale(${k})`; box.style.height = Math.ceil(pag.offsetHeight * k) + 'px';
@@ -1969,6 +1990,8 @@ Prática e tira-dúvidas`;
     if (b.dataset.seg) { seg = b.dataset.seg; tipo = null; tela(); scrollTo(0, 0); }
     if (b.dataset.fg) { fg = b.dataset.fg; fs = null; tipo = null; tela(); scrollTo(0, 0); }
     if (b.dataset.fs) { fs = b.dataset.fs; tipo = null; tela(); scrollTo(0, 0); }
+    if (b.dataset.canh) { canh = b.dataset.canh; tela(); scrollTo(0, 0); return; }
+    if (b.dataset.volta === 'canh') { canh = canh === '*' ? null : '*'; tela(); return; }
     if (b.dataset.volta) { if (b.dataset.volta === 'fg') { if (fs) fs = null; else fg = null; tipo = null; } else if (b.dataset.volta === 'seg') { seg = null; tipo = null; } else if (b.dataset.volta === '1') { if (etapa) etapa = null; else tipo = null; } edit = null; tela(); }
     if (b.dataset.ver) verPrevia(lista.find(d => d.id === b.dataset.ver));
     if (b.dataset.verac) verPrevia(lista.find(d => d.id === b.dataset.verac), null, true);

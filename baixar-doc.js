@@ -56,10 +56,11 @@
       const rol = [window.scrollX, window.scrollY]; window.scrollTo(0, 0); // com a página rolada, a captura saía deslocada
       const canvas = await html2pdf().set(opt).from(caixa).toContainer().then(function () { this.prop.container.style.background = 'transparent'; if (this.prop.overlay) this.prop.overlay.style.background = 'transparent'; }).toCanvas().get('canvas');
       window.scrollTo(rol[0], rol[1]);
-      const base = await html2pdf().set({ jsPDF: opt.jsPDF }).from('<div></div>').toPdf().get('pdf');
+      const envio1 = html.includes('rc-envio'); const altEnv = envio1 ? Math.ceil(canvas.height / (canvas.width / (210 - MARG.l - MARG.r)) + MARG.t + MARG.b + 1) : 297; // recibo para enviar: página do tamanho do recibo
+      const base = await html2pdf().set({ jsPDF: envio1 ? { unit: 'mm', format: [210, altEnv], orientation: altEnv < 210 ? 'landscape' : 'portrait' } : opt.jsPDF }).from('<div></div>').toPdf().get('pdf');
       const doc = base; // já vem com uma página A4 em branco
       const recibo = html.includes('rec-pag'), moldura = recibo ? null : await imgCarrega(fol ? fol.fundo : 'assets/docs/moldura-doc.jpg?v=3'); const cabImg = fol && fol.cab ? await imgCarrega(fol.cab) : null;
-      const larg = 210 - MARG.l - MARG.r, alt = 297 - MARG.t - MARG.b, pxmm = canvas.width / larg, pagPx = Math.floor(alt * pxmm);
+      const larg = 210 - MARG.l - MARG.r, alt = altEnv - MARG.t - MARG.b, pxmm = canvas.width / larg, pagPx = Math.floor(alt * pxmm);
       const n = Math.max(1, Math.ceil((canvas.height - 2) / pagPx));
       for (let p = 0; p < n; p++) {
         if (p) doc.addPage();

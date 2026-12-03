@@ -990,3 +990,18 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pv-pag:has(> .rec-pag){padding:2.5mm!important}
 .rc-tes{top:-1.55mm!important}.rc-n5 .rc-tes{top:-1.15mm!important}
 .rc-pb .rc-tit,.rc-pb.rc-n5 .rc-tit{min-width:0!important}.rc-pb .rc-top{margin:.8mm .8mm 0!important;overflow:hidden}
+/* recibo para enviar (PDF digital): sem canhoto, sem linhas de recorte */
+.rc-cx-env{border:0!important;padding:0!important}.rc-envio .rc-cx-env{height:auto!important}.rc-envio .rc-cx-env .rc{height:92mm!important}
+.rc-envio.rec-pag{padding:0!important}
+.rc-sem-can .rc-main{margin-left:0}
+.pva-dica{display:block;flex-basis:100%;color:#4a5a7a;font-size:13px;margin-top:4px;line-height:1.35}
+/* pasta de canhotos */
+.cn-pasta-bt{margin:6px 0 2px;background:#fff8e1!important;color:#3b3000!important;border:1px solid #f0d27a!important}.cn-pasta-bt span{background:#0b2a6b;color:#fff;border-radius:99px;padding:1px 8px;margin-left:4px;font-size:12px}
+.cn-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:12px}
+.cn-item{background:#fff;border-radius:16px;padding:10px;box-shadow:0 6px 18px rgba(0,0,0,.12)}.cn-item .acoes{margin-top:8px}
+.cn-cart{background:linear-gradient(180deg,#e6edff,#d4e0ff);border:2px solid #e6b422;border-radius:10px;padding:8px 10px;font-family:Arial,sans-serif;color:#0b2a6b;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cn-h{display:flex;align-items:center;gap:6px;border-bottom:1px solid rgba(11,42,91,.25);padding-bottom:4px;margin-bottom:4px}.cn-h img{height:26px}.cn-h b{font:800 13px 'SEI Rubik',Arial,sans-serif;letter-spacing:2px}.cn-h em{margin-left:auto;font-style:normal;font-weight:700;font-size:12px}
+.cn-cart p{margin:3px 0}.cn-cart small{display:block;font:700 9px Arial;text-transform:uppercase;letter-spacing:.5px;color:#1e4fb8}.cn-cart span{display:block;background:#fff;border:1px solid rgba(11,42,91,.3);border-radius:5px;padding:3px 6px;font:700 13px Arial;min-height:16px}
+.cn-cart .cn-env{font-size:11px;color:#33476e;margin-top:6px}
+.cn-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}.cn-grade .cn-cart{padding:2.5mm 3mm}.cn-grade .cn-cart span{font-size:9pt}.cn-grade .cn-h img{height:7mm}
+.rc-envio .rc-cx-env .rc{height:86mm!important}.rc-sem-can .rc-chip:has(.rc-esp-l){flex:0 0 78mm!important}
