@@ -460,7 +460,7 @@
               <div class="rc-ass"><i></i><b>${esc(PAG ? (d.de || 'Recebedor(a)') : (d.assinante || 'Setor Financeiro'))}</b>${PAG ? '<br><small>Recebedor(a)</small>' : ''}</div></div>
             <img class="rc-masc" src="assets/docs/mascote-sei.png?v=14" alt=""></div>
           <div class="rc-rod"><span>📍 Tv. Padre Sátiro, 442 — São Miguel do Guamá/PA</span><span>📞 (91) 9 8124-8323</span><span>📷 @_sei01</span></div></div></div>`;
-      const n = Math.max(1, Math.min(5, +d.vias || 3)); return `<div class="rec-pag rc-n${n}">${Array.from({ length: n }, () => um).join('<div class="rc-corte">✂ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</div>')}</div>`; }
+      const n = Math.max(1, Math.min(5, +d.vias || 3)); return `<div class="rec-pag rc-n${n}">${Array.from({ length: n }, () => `<div class="rc-cx"><i class="rc-tes">✂</i><i class="rc-tes rc-tes-l">✂</i><i class="rc-tes rc-tes-r">✂</i>${um}</div>`).join('')}</div>`; }
   };
   /* ---------- financeiro: controle de mensalidades e orçamento de vales ---------- */
   const MES_ABR = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];

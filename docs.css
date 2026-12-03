@@ -851,3 +851,19 @@ main#docs .tiles-doc .tile-doc{box-shadow:0 10px 18px rgba(2,10,45,.45)}
 .rc-n3 .rc-branco .rc-ass{right:35mm}.rc-n3 .rc-branco .rc-fim{padding-right:89mm!important}
 .rc-n5 .rc-branco .rc-ass{right:24mm}.rc-n5 .rc-branco .rc-fim{padding-right:72mm!important}
 .rc-n3 .rc-branco .rc-ref{padding-right:24mm!important}.rc-n3 .rc-branco .rc-chip:has(.rc-esp-l){margin-right:10mm}
+/* linhas de recorte tracejadas em volta de cada recibo (em cima, embaixo e nas laterais), folha inteira */
+@page recibo{size:A4;margin:4mm 5mm}
+.rc-cx{position:relative;box-sizing:border-box;border:.3mm dashed #7d8aa3;padding:1.8mm;margin-top:-.3mm}.rc-cx:first-child{margin-top:0}
+.rc-tes{position:absolute;font-style:normal;font:9pt Arial,sans-serif;color:#5b6884;line-height:1;background:#fff;padding:0 .6mm;top:-2.1mm;left:12mm;z-index:2}
+.rc-tes-l{top:50%;left:-1.9mm;padding:.6mm 0;transform:translateY(-50%) rotate(90deg)}
+.rc-cx .rc{height:auto!important}
+.rc-n1 .rc-cx{height:288.6mm}.rc-n2 .rc-cx{height:144.45mm}.rc-n3 .rc-cx{height:96.4mm}.rc-n5 .rc-cx{height:57.9mm}
+.rc-cx{display:flex}.rc-cx>.rc{flex:1;width:100%}
+.rc-n5 .rc-tes{font-size:7pt;top:-1.7mm}.rc-n5 .rc-tes-l{left:-1.6mm}.rc-n5 .rc-cx{padding:1.3mm}
+.rc-tes{font-size:12pt;top:-2.8mm;padding:0 .8mm}
+.rc-tes-l,.rc-tes-r{transform:none;top:auto;bottom:10mm;left:-2.2mm;padding:.8mm 0;font-size:11pt}.rc-tes-r{left:auto;right:-2.2mm}
+.rc-n5 .rc-tes{font-size:9pt;top:-2.2mm}.rc-n5 .rc-tes-l,.rc-n5 .rc-tes-r{top:auto;bottom:6mm;font-size:8.5pt;left:-1.8mm}.rc-n5 .rc-tes-r{left:auto;right:-1.8mm}
+.rec-pag.rc-n1,.rec-pag.rc-n2,.rec-pag.rc-n3,.rec-pag.rc-n5{padding:2.8mm 2.6mm 0;box-sizing:border-box}
+.rc-n1 .rc-cx{height:285.6mm}.rc-n2 .rc-cx{height:142.9mm}.rc-n3 .rc-cx{height:95.4mm}.rc-n5 .rc-cx{height:57.3mm}
+@page recibo{size:A4;margin:4mm 3mm}
+.rc-cx{padding:1.6mm 1.4mm}.rc-n5 .rc-cx{padding:1.2mm}

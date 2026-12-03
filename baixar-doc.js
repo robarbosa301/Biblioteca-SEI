@@ -13,7 +13,7 @@
   const MARG0 = { t: 13, l: 14, r: 14, b: 31 }, MARG_F = { t: 27, l: 12, r: 12, b: 14 }, CAB_MM = 420 * 210 / 1240;
   const imgCarrega = src => new Promise((ok, er) => { const i = new Image(); i.onload = () => ok(i); i.onerror = er; i.src = src; });
   async function pdf(html, nome, fol) {
-    const MARG = html.includes('rec-pag') ? { t: 6, l: 8, r: 8, b: 6 } : fol ? MARG_F : MARG0; // recibos: ocupam a folha inteira
+    const MARG = html.includes('rec-pag') ? { t: 4, l: 3, r: 3, b: 4 } : fol ? MARG_F : MARG0; // recibos: ocupam a folha inteira
     aviso('⏳ Gerando o PDF…');
     if (!window.html2pdf) await carregar('assets/vendor/html2pdf.bundle.min.js');
     const fora = document.createElement('div'); Object.assign(fora.style, { position: 'fixed', left: '-10000px', top: '0', width: (210 - MARG.l - MARG.r) + 'mm' });
