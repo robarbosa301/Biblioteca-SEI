@@ -8,6 +8,34 @@
   const espera = el => Promise.all([...el.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
   function aviso(t) { let a = document.getElementById('aeeAviso'); if (!a) { a = document.createElement('div'); a.id = 'aeeAviso'; a.className = 'no-print'; document.body.append(a); } a.textContent = t; a.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(() => { a.hidden = true; }, 3000); }
 
+
+  /* ---------- entregar o arquivo: no celular, janela com Compartilhar (WhatsApp…), Baixar e Abrir ---------- */
+  function baixarBlob(blob, arq) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = arq; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+  function entregar(blob, arq, rotulo) {
+    let file = null; try { file = new File([blob], arq, { type: blob.type }); } catch (e) { /* navegador antigo */ }
+    const podeComp = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+    const celular = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (!celular && !podeComp) { baixarBlob(blob, arq); aviso(`✅ ${rotulo} baixado.`); return; }
+    const old = document.getElementById('seiEntrega'); if (old) old.remove();
+    const url = URL.createObjectURL(blob);
+    const w = document.createElement('div'); w.id = 'seiEntrega'; w.className = 'no-print';
+    w.style.cssText = 'position:fixed;inset:0;background:rgba(5,20,50,.55);z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:16px;font-family:system-ui,Arial,sans-serif';
+    const bt = 'display:block;width:100%;border:0;border-radius:14px;padding:14px 16px;font-size:17px;font-weight:700;margin-top:10px;cursor:pointer';
+    w.innerHTML = `<div style="background:#fff;border-radius:20px;padding:18px;width:100%;max-width:420px;box-shadow:0 20px 50px rgba(0,0,0,.35)">
+      <div style="font-size:18px;font-weight:800;color:#0b2a5b">✅ ${rotulo} pronto</div><div style="font-size:13px;color:#4a5a7a;margin-top:4px;word-break:break-word">${arq.replace(/[<>&]/g, '')}</div>
+      ${podeComp ? `<button data-e="comp" style="${bt};background:#25d366;color:#fff">📲 Compartilhar (WhatsApp, e-mail…)</button>` : ''}
+      <button data-e="baixar" style="${bt};background:#1f6feb;color:#fff">⬇ Baixar no aparelho</button>
+      <button data-e="abrir" style="${bt};background:#eaf1ff;color:#0b2a5b">👁 Abrir ${rotulo}</button>
+      <button data-e="x" style="${bt};background:none;color:#4a5a7a;font-weight:600">Fechar</button></div>`;
+    const fechar = () => { w.remove(); setTimeout(() => URL.revokeObjectURL(url), 120000); };
+    w.onclick = async e => { if (e.target === w) return fechar(); const k = e.target.closest('[data-e]'); if (!k) return; const v = k.dataset.e;
+      if (v === 'x') return fechar();
+      if (v === 'comp') { try { await navigator.share({ files: [file], title: arq }); fechar(); } catch (er) { if (er && er.name !== 'AbortError') alert('Não deu para compartilhar daqui. Toque em “Baixar” e envie o arquivo pelo WhatsApp.'); } return; }
+      if (v === 'baixar') { baixarBlob(blob, arq); aviso(`✅ ${rotulo} baixado — veja em Downloads/Arquivos.`); return; }
+      if (v === 'abrir') { const j = window.open(url, '_blank'); if (!j) location.href = url; } };
+    document.body.append(w);
+  }
+
   /* ---------- PDF ---------- */
   // PDF com a moldura da escola em todas as páginas (fundo, borda, rodapé com QR Code)
   const MARG0 = { t: 13, l: 14, r: 14, b: 31 }, MARG_F = { t: 27, l: 12, r: 12, b: 14 }, CAB_MM = 420 * 210 / 1240;
@@ -42,8 +70,7 @@
         c.getContext('2d').drawImage(canvas, 0, p * pagPx, canvas.width, h, 0, 0, canvas.width, h);
         doc.addImage(c.toDataURL('image/png'), 'PNG', MARG.l, MARG.t, larg, h / pxmm, undefined, 'FAST');
       }
-      doc.save(nomeArq(nome) + '.pdf');
-      aviso('✅ PDF baixado.');
+      entregar(doc.output('blob'), nomeArq(nome) + '.pdf', 'PDF');
     } catch (e) { alert('Não consegui gerar o PDF: ' + (e && e.message || e)); }
     fora.remove();
   }
@@ -238,10 +265,8 @@
       zip.file('word/_rels/document.xml.rels', rels + '</Relationships>');
       zip.file('word/document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${corpo}<w:sectPr>${secHdr}<w:pgSz w:w="11906" w:h="16838"/>${marg.replace('<w:titlePg/>', '')}${marg.includes('titlePg') ? '<w:titlePg/>' : ''}</w:sectPr></w:body></w:document>`);
       const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', compression: 'DEFLATE' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nomeArq(nome) + '.docx';
-      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      aviso('✅ Arquivo do Word baixado.');
+      entregar(blob, nomeArq(nome) + '.docx', 'Arquivo do Word');
     } catch (e) { alert('Não consegui gerar o arquivo do Word: ' + (e && e.message || e)); }
   }
-  window.seiBaixar = { pdf, word, paraWord };
+  window.seiBaixar = { pdf, word, paraWord, entregar };
 })();

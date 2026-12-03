@@ -124,7 +124,7 @@
   async function certificadosPdf(aviso) {
     const l = lista(); if (!l.length) return alert('Coloque pelo menos um nome.'); const doc = await novoPdf('l');
     for (const [i, [t, n]] of l.entries()) { aviso(`⏳ ${i + 1} de ${l.length}…`); const cv = await render(certificado(t, n), 170); if (i) doc.addPage('a4', 'l'); doc.addImage(cv.toDataURL('image/jpeg', .9), 'JPEG', 0, 0, 297, 210, undefined, 'FAST'); }
-    doc.save(`Certificados-${st.bim}-Bimestre-${st.ano}.pdf`);
+    (window.seiBaixar ? seiBaixar.entregar(doc.output('blob'), `Certificados-${st.bim}-Bimestre-${st.ano}.pdf`, 'PDF') : doc.save(`Certificados-${st.bim}-Bimestre-${st.ano}.pdf`));
   }
   // grade das medalhas na folha A4 em pé, conforme o tamanho escolhido
   const grade = (dd) => { const d = dd || +st.tamMed || 33, passo = d + 1.2, col = Math.floor((210 - 6 + 1.2) / passo + 1e-6), lin = Math.floor((297 - 8 + 1.2) / passo + 1e-6); return { d, passo, col, lin, x0: (210 - (col - 1) * passo - d) / 2, y0: (297 - (lin - 1) * passo - d) / 2 }; };
@@ -132,7 +132,7 @@
   async function medalhasPdf(aviso) {
     const l = lista(); if (!l.length) return alert('Coloque pelo menos um nome.'); aviso('⏳ Desenhando…'); const imgs = await medalhasImgs(), g = grade(), por = g.col * g.lin, doc = await novoPdf('p');
     l.forEach(([t], i) => { if (i && i % por === 0) doc.addPage('a4', 'p'); const j = i % por; doc.addImage(imgs[t], 'PNG', g.x0 + (j % g.col) * g.passo, g.y0 + Math.floor(j / g.col) * g.passo, g.d, g.d, 'm-' + t, 'FAST'); });
-    doc.save(`Medalhas-${st.bim}-Bimestre-${st.ano}.pdf`);
+    (window.seiBaixar ? seiBaixar.entregar(doc.output('blob'), `Medalhas-${st.bim}-Bimestre-${st.ano}.pdf`, 'PDF') : doc.save(`Medalhas-${st.bim}-Bimestre-${st.ano}.pdf`));
   }
 
   /* ---------- Word ---------- */

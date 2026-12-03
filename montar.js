@@ -315,7 +315,7 @@
       const nome = ($('#titulo').textContent.replace('Montar folha · ', '') + (identificacao ? ' - ' + identificacao : '')).replace(/[\\/:*?"<>|]/g, '-');
       let w = html2pdf().set({ margin: 0, image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4' } }).from(ws[0]).toPdf();
       for (const pg of ws.slice(1)) w = w.get('pdf').then(p => p.addPage()).from(pg).toContainer().toCanvas().toPdf();
-      await w.save(nome + '.pdf');
+      if (window.seiBaixar && seiBaixar.entregar) seiBaixar.entregar(await w.outputPdf('blob'), nome + '.pdf', 'PDF'); else await w.save(nome + '.pdf');
     } catch (e) { alert('Não consegui gerar o PDF: ' + (e && e.message || e)); }
     b.disabled = false; b.textContent = '⬇ Baixar PDF'; render();
   };

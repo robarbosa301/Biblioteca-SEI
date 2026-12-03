@@ -178,7 +178,7 @@
         doc.setFontSize(8); doc.setTextColor(90); doc.text(`Folha ${r * md.c + c + 1} de ${md.r * md.c}  ·  linha ${r + 1}, coluna ${c + 1}  ·  ${nome}`, md.pw / 2, md.ph - 2.5, { align: 'center' }); } total++;
       }
     }
-    doc.save(`Listao-dos-Aprovados-${st.ano}${st.modo === 'turma' ? '-por-turma' : ''}-folhas-A4.pdf`); msg(`✅ PDF pronto: ${total} folhas A4`);
+    (window.seiBaixar ? seiBaixar.entregar(doc.output('blob'), `Listao-dos-Aprovados-${st.ano}${st.modo === 'turma' ? '-por-turma' : ''}-folhas-A4.pdf`, 'PDF') : doc.save(`Listao-dos-Aprovados-${st.ano}${st.modo === 'turma' ? '-por-turma' : ''}-folhas-A4.pdf`)); msg(`✅ PDF pronto: ${total} folhas A4`);
   });
   function guia(doc, canvas, md, nome) { // primeira folha: como montar
     doc.setFontSize(18); doc.setTextColor(11, 42, 91); doc.text('Como montar o painel', 105, 20, { align: 'center' });
@@ -200,7 +200,7 @@
     for (let i = 0; i < ps.length; i++) { msg(`⏳ Montando ${i + 1} de ${ps.length}…`); const { canvas } = await render(ps[i], { W: md.Wf, H: md.Hf });
       if (!doc) doc = await novoPdf([md.Wf, md.Hf], o); else doc.addPage([md.Wf, md.Hf], o);
       doc.addImage(canvas.toDataURL('image/jpeg', .92), 'JPEG', 0, 0, md.Wf, md.Hf, undefined, 'FAST'); }
-    doc.save(`Listao-dos-Aprovados-${st.ano}${st.modo === 'turma' ? '-por-turma' : ''}-arte-${Math.round(md.Wf / 10)}x${Math.round(md.Hf / 10)}cm.pdf`); msg('✅ Arte pronta');
+    (window.seiBaixar ? seiBaixar.entregar(doc.output('blob'), `Listao-dos-Aprovados-${st.ano}${st.modo === 'turma' ? '-por-turma' : ''}-arte-${Math.round(md.Wf / 10)}x${Math.round(md.Hf / 10)}cm.pdf`, 'PDF') : doc.save(`Listao-dos-Aprovados-${st.ano}${st.modo === 'turma' ? '-por-turma' : ''}-arte-${Math.round(md.Wf / 10)}x${Math.round(md.Hf / 10)}cm.pdf`)); msg('✅ Arte pronta');
   });
   /* ---------- saída 3: imagem para postar ---------- */
   // Word editável: a arte vai de fundo (sem os nomes) e os nomes ficam em texto, para acrescentar ou trocar

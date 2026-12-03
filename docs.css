@@ -909,3 +909,10 @@ main#docs .tiles-doc .tile-doc{box-shadow:0 10px 18px rgba(2,10,45,.45)}
 /* assinatura: nome do responsável e, embaixo, Setor Financeiro */
 .rc-ass .rc-ass-nome{display:block;line-height:1.1}.rc-ass .rc-ass-setor{display:block;font:700 6pt Arial,sans-serif;color:#33476e;letter-spacing:.3px;margin-top:.2mm}
 .rc-n5 .rc-ass .rc-ass-setor{font-size:4.8pt;margin-top:0}
+/* prévia no celular: o título do recibo não pode ser espremido */
+.pv-pag,.sei-pdf{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.rc-top .rc-tit{flex:1 1 auto;min-width:52mm}.rc-n5 .rc-top .rc-tit{min-width:80mm}.rc-top .rc-data{flex:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.rc-top .rc-tit{min-width:0!important}
+/* prévia dos recibos com as mesmas margens do PDF/impressão (a folha inteira) */
+.pv-pag:has(> .rec-pag){padding:4mm 3mm;background:#fff}
