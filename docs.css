@@ -867,3 +867,11 @@ main#docs .tiles-doc .tile-doc{box-shadow:0 10px 18px rgba(2,10,45,.45)}
 .rc-n1 .rc-cx{height:285.6mm}.rc-n2 .rc-cx{height:142.9mm}.rc-n3 .rc-cx{height:95.4mm}.rc-n5 .rc-cx{height:57.3mm}
 @page recibo{size:A4;margin:4mm 3mm}
 .rc-cx{padding:1.6mm 1.4mm}.rc-n5 .rc-cx{padding:1.2mm}
+/* tesourinha só sobre a linha, sem fundo branco, sem invadir o recibo */
+.rc-tes{background:none!important;padding:0!important;font-size:8pt!important;line-height:1;top:-1.55mm!important;color:#4d5a78}
+.rc-tes-l,.rc-tes-r{top:auto!important;bottom:10mm;left:-1.45mm!important;font-size:8pt!important}.rc-tes-r{left:auto!important;right:-1.45mm!important}
+.rc-n5 .rc-tes{font-size:6pt!important;top:-1.15mm!important}.rc-n5 .rc-tes-l,.rc-n5 .rc-tes-r{font-size:6pt!important;left:-1.1mm!important}.rc-n5 .rc-tes-r{left:auto!important;right:-1.1mm!important}
+/* aviso vermelho maior e mais embaixo */
+.rc-n3 .rc-branco .rc-aviso,.rc-n3 .rc-aviso{font-size:7pt!important;line-height:1.2;padding:1mm 1.8mm!important;margin-bottom:.6mm}
+.rc-n3 .rc-fim{padding-right:80mm!important}
+.rc-n5 .rc-aviso{font-size:5.9pt!important;padding:.6mm 1.2mm!important;margin-bottom:.3mm}
