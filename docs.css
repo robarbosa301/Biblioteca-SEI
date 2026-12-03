@@ -774,3 +774,4 @@ main#docs .tiles-doc .tile-doc{box-shadow:0 10px 18px rgba(2,10,45,.45)}
 .rc-branco .rc-l span{min-height:5mm}.rc-branco .rc-l{margin-bottom:.9mm}.rc-branco .rc-ref{margin:.2mm 0 .6mm}
 .rc-branco .rc-can p span{min-height:6.4mm}.rc-branco .rc-can>b{margin-bottom:.8mm}
 .rc-n3 .rc-branco .rc-aviso{font-size:6pt;line-height:1.2}
+.rc-branco .rc-body{background:linear-gradient(180deg,#2fd2f2,#0db3dd)!important}
