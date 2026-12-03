@@ -754,3 +754,10 @@ main#docs .tiles-doc .tile-doc{box-shadow:0 10px 18px rgba(2,10,45,.45)}
 .rc-esp{display:inline-block;width:26mm;height:3.6mm;border-bottom:.35mm solid #33415f;margin-left:1mm}
 .rc-branco .rc-chip:has(.rc-esp-l){flex:1 1 100%}.rc-esp-l{flex:1;width:auto;min-width:60mm}
 .rc-branco .rc-chip:has(.rc-esp-l){display:flex}
+/* canhoto em branco: azul-claro da logo, com faixas brancas para escrever */
+.rc-branco .rc-can{background:linear-gradient(180deg,#3db8f0,#1592d6)!important;box-shadow:none;color:#fff}
+.rc-branco .rc-can>b{color:#fff;text-shadow:0 .3mm .6mm rgba(0,40,100,.35)}.rc-branco .rc-can>em{color:#fff}
+.rc-branco .rc-can p{border-bottom:0;justify-content:flex-end}.rc-branco .rc-can p small{color:#fff;font-size:5.8pt;margin-bottom:.4mm}
+.rc-branco .rc-can p span{display:block;background:#fff;border-radius:1.2mm;min-height:6.4mm;box-shadow:inset 0 0 0 .25mm rgba(11,42,91,.25)}
+.rc-branco .rc-can-masc{opacity:.22}
+.rc-branco .rc-can-logo{filter:drop-shadow(0 0 .6mm #fff) drop-shadow(0 0 .6mm #fff)}
