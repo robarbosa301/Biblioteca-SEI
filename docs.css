@@ -1022,3 +1022,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .rc-branco .rc-body{justify-content:space-between}.rc-branco .rc-fim{margin-top:0!important}
 .rc-n3 .rc-branco .rc-l span{min-height:7.6mm!important}.rc-n3 .rc-branco .rc-ref{gap:1.4mm 1.4mm!important}
 .rc-n3 .rc-branco .rc-chip{padding-top:.9mm!important;padding-bottom:.9mm!important}
+/* recibo preenchido: letras maiores (diminuem sozinhas quando o texto é comprido) */
+.rc-n3 .rc-cheio .rc-l span.fz0{font-size:14pt!important}.rc-n3 .rc-cheio .rc-l span.fz1{font-size:12pt!important}.rc-n3 .rc-cheio .rc-l span.fz2{font-size:10.5pt!important}.rc-n3 .rc-cheio .rc-l span.fz3{font-size:9pt!important}
+.rc-n5 .rc-cheio .rc-l span.fz0{font-size:10.4pt!important}.rc-n5 .rc-cheio .rc-l span.fz1{font-size:9.2pt!important}.rc-n5 .rc-cheio .rc-l span.fz2{font-size:8pt!important}.rc-n5 .rc-cheio .rc-l span.fz3{font-size:7pt!important}
+.rc-cheio .rc-l span.rc-tu{font-weight:800;line-height:1.05;white-space:normal}
+.rc-n3 .rc-cheio .rc-l span.rc-tu.tz0{font-size:14pt!important}.rc-n3 .rc-cheio .rc-l span.rc-tu.tz1{font-size:12pt!important}.rc-n3 .rc-cheio .rc-l span.rc-tu.tz2{font-size:10pt!important}.rc-n3 .rc-cheio .rc-l span.rc-tu.tz3{font-size:8.4pt!important}
+.rc-n5 .rc-cheio .rc-l span.rc-tu.tz0{font-size:10.4pt!important}.rc-n5 .rc-cheio .rc-l span.rc-tu.tz1{font-size:9pt!important}.rc-n5 .rc-cheio .rc-l span.rc-tu.tz2{font-size:7.6pt!important}.rc-n5 .rc-cheio .rc-l span.rc-tu.tz3{font-size:6.6pt!important}
+.rc-n3 .rc-cheio .rc-esp{font-size:10.5pt!important;height:5.4mm!important;vertical-align:-1.4mm;min-width:24mm}
+.rc-n5 .rc-cheio .rc-esp{font-size:8pt!important;height:3.9mm!important;vertical-align:-.9mm}
+.rc-cheio .rc-chip.on{font-weight:800}
