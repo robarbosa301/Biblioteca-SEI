@@ -1005,3 +1005,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .cn-cart .cn-env{font-size:11px;color:#33476e;margin-top:6px}
 .cn-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}.cn-grade .cn-cart{padding:2.5mm 3mm}.cn-grade .cn-cart span{font-size:9pt}.cn-grade .cn-h img{height:7mm}
 .rc-envio .rc-cx-env .rc{height:86mm!important}.rc-sem-can .rc-chip:has(.rc-esp-l){flex:0 0 78mm!important}
+/* turma ao lado do aluno, no recibo */
+.rc-l .rc-tu-l{flex:none;margin-left:2.5mm}
+.rc-l span.rc-tu{flex:0 0 30mm!important;justify-content:center!important;text-align:center!important;padding:0 1mm!important;font-weight:700;font-size:10pt}
+.rc-n5 .rc-l span.rc-tu{flex-basis:24mm!important;font-size:7.6pt}
+.rc-envio .rc-l span.rc-tu,.rc-sem-can .rc-l span.rc-tu{flex-basis:34mm!important}
