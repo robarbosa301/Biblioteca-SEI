@@ -903,3 +903,6 @@ main#docs .tiles-doc .tile-doc{box-shadow:0 10px 18px rgba(2,10,45,.45)}
 .rc-cheio .rc-esp{display:inline-flex!important;align-items:flex-end;justify-content:center;height:4.4mm!important;min-height:0;padding:0 1mm .15mm!important;vertical-align:-.9mm;font-size:1.05em}
 .rc-cheio .rc-esp-l{justify-content:flex-start;padding-left:2.5mm!important}
 .rc-n5 .rc-cheio .rc-esp{height:3.3mm!important;vertical-align:-.6mm}
+/* texto das faixas mais à esquerda, perto da borda (sem encostar) */
+.rc-cheio .rc-l span{justify-content:flex-start!important;text-align:left!important;padding:0 3mm 0 4mm!important}
+.rc-n5 .rc-cheio .rc-l span{padding:0 2mm 0 3mm!important}
