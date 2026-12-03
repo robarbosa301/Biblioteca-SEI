@@ -916,3 +916,59 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .rc-top .rc-tit{min-width:0!important}
 /* prévia dos recibos com as mesmas margens do PDF/impressão (a folha inteira) */
 .pv-pag:has(> .rec-pag){padding:4mm 3mm;background:#fff}
+/* ===== Recibo para impressora PRETO E BRANCO: sem áreas escuras ===== */
+.rc-pb-op{display:flex;gap:10px;align-items:flex-start;background:#fff8e1;border:1px solid #f0d27a;border-radius:12px;padding:10px 12px;margin:10px 0;cursor:pointer;font-size:14px;color:#3b3000}.rc-pb-op input{width:20px;height:20px;flex:none;margin-top:1px}
+.rc-pb .rc{border:.5mm solid #6b7690!important;box-shadow:none!important;background:#fff!important}
+.rc-pb .rc-can{background:#fff!important;color:#1d2433!important;box-shadow:none!important;border-right:.35mm dashed #8a93a8}
+.rc-pb .rc-can p small,.rc-pb .rc-can>b,.rc-pb .rc-can em{color:#1d2433!important}
+.rc-pb .rc-can-masc,.rc-pb .rc-agua{opacity:.05!important;filter:grayscale(1)}
+.rc-pb .rc-top{background:#fff!important;color:#1d2433!important;border:.35mm solid #6b7690;border-radius:2mm;margin:1mm 1mm 0}
+.rc-pb .rc-tit-img{filter:brightness(0);opacity:.8}.rc-pb .rc-tit small,.rc-pb .rc-data,.rc-pb .rc-data small,.rc-pb .rc-data span,.rc-pb .rc-data b{color:#1d2433!important}
+.rc-pb .rc-dt{color:#1d2433!important}.rc-pb .rc-dt i{border:.3mm solid #6b7690;box-sizing:border-box}
+.rc-pb .rc-val{background:#fff!important;border:.4mm solid #6b7690;box-shadow:none!important;color:#1d2433!important}
+.rc-pb .rc-body,.rc-pb .rc-main{background:#fff!important}
+.rc-pb .rc-l span,.rc-pb .rc-can p span,.rc-pb .rc-val-b span{background:#fff!important;border:.3mm solid #8a93a8!important}
+.rc-pb .rc-l small,.rc-pb .rc-ref small{color:#1d2433!important}
+.rc-pb .rc-chip{background:#fff!important;border:.3mm solid #8a93a8!important;color:#1d2433!important}
+.rc-pb .rc-chip i{background:#fff!important;border-color:#6b7690!important;color:#1d2433!important}
+.rc-pb .rc-chip.on{border:.5mm solid #1d2433!important;font-weight:800}.rc-pb .rc-chip.on .rc-esp{color:#1d2433!important;border-bottom-color:#1d2433!important}
+.rc-pb .rc-esp{border-bottom-color:#555!important}
+.rc-pb .rc-aviso{background:#fff!important;color:#1d2433!important;border:.3mm solid #8a93a8;border-left:.8mm solid #555}
+.rc-pb .rc-ass i{background:#1d2433!important;border-color:#1d2433!important}.rc-pb .rc-ass b,.rc-pb .rc-ass small{color:#1d2433!important}
+.rc-pb .rc-masc{filter:grayscale(1) brightness(1.35) contrast(.75) drop-shadow(0 0 0 transparent)!important;opacity:.6}
+.rc-pb .rc-rod{background:#fff!important;color:#1d2433!important;border-top:.35mm solid #6b7690!important}
+.rc-pb .rc-can-logo,.rc-pb .rc-top>img{filter:grayscale(1) brightness(1.15) contrast(.9)}
+
+/* "Outro" termina antes da área da assinatura do Setor Financeiro */
+.rc-n3 .rc-chip:has(.rc-esp-l){margin-right:88mm!important;flex:0 1 auto!important;min-width:0}.rc-n3 .rc-chip:has(.rc-esp-l) .rc-esp-l{min-width:62mm}
+.rc-n5 .rc-chip:has(.rc-esp-l){margin-right:72mm!important;flex:0 1 auto!important;min-width:0}.rc-n5 .rc-chip:has(.rc-esp-l) .rc-esp-l{min-width:50mm}
+.rc-branco .rc-chip:has(.rc-esp-l){flex-basis:auto!important}
+
+/* canhoto: "Recebi de" maior (cabe nome e sobrenome completos); demais um pouco menores */
+.rc-n3 .rc-branco .rc-can p:nth-of-type(1) span{min-height:14mm!important}
+.rc-n3 .rc-branco .rc-can p:nth-of-type(2) span,.rc-n3 .rc-branco .rc-can p:nth-of-type(4) span{min-height:7.4mm!important}
+.rc-n3 .rc-branco .rc-can p:nth-of-type(3) span{min-height:9mm!important}.rc-n3 .rc-branco .rc-can p:nth-of-type(5) span{min-height:7.4mm!important}
+.rc-n5 .rc-branco .rc-can p:nth-of-type(1) span{min-height:8.4mm!important}
+.rc-n5 .rc-branco .rc-can p:nth-of-type(2) span,.rc-n5 .rc-branco .rc-can p:nth-of-type(4) span,.rc-n5 .rc-branco .rc-can p:nth-of-type(5) span{min-height:4.4mm!important}
+.rc-n5 .rc-branco .rc-can p:nth-of-type(3) span{min-height:5mm!important}
+.rc-n3 .rc-chip:has(.rc-esp-l){flex:0 0 calc(100% - 90mm)!important;margin-right:0!important;display:flex!important}
+.rc-n5 .rc-chip:has(.rc-esp-l){flex:0 0 calc(100% - 74mm)!important;margin-right:0!important;display:flex!important}
+.rc-chip:has(.rc-esp-l) .rc-esp-l{flex:1!important;min-width:0!important;width:auto!important}
+.rc-n5 .rc-branco .rc-can p:nth-of-type(1) span{min-height:7.2mm!important}
+.rc-n5 .rc-branco .rc-can p:nth-of-type(2) span,.rc-n5 .rc-branco .rc-can p:nth-of-type(4) span,.rc-n5 .rc-branco .rc-can p:nth-of-type(5) span{min-height:4.1mm!important}
+.rc-n5 .rc-branco .rc-can p:nth-of-type(3) span{min-height:4.6mm!important}
+.rc-n5 .rc-branco .rc-can-logo{height:9mm!important}
+.rc-pb .rc-tit-img{display:none!important}.rc-pb .rc-tit::before{content:'RECIBO';display:block;font:900 24pt/1 'Arial Black',Arial,sans-serif;letter-spacing:2.5mm;color:#1d2433}
+.rc-n5 .rc-pb .rc-tit::before,.rc-pb.rc-n5 .rc-tit::before{font-size:17pt;letter-spacing:1.8mm}
+.rc-n3 .rc-chip:has(.rc-esp-l){flex:0 0 58mm!important}.rc-n5 .rc-chip:has(.rc-esp-l){flex:0 0 80mm!important}
+.rc-can>*{flex-shrink:0}
+.rc-n3 .rc-branco .rc-can p:nth-of-type(1) span{min-height:12.5mm!important}
+.rc-n3 .rc-branco .rc-can p:nth-of-type(2) span,.rc-n3 .rc-branco .rc-can p:nth-of-type(4) span,.rc-n3 .rc-branco .rc-can p:nth-of-type(5) span{min-height:7mm!important}
+.rc-n3 .rc-branco .rc-can p:nth-of-type(3) span{min-height:8.4mm!important}
+.rc-n5 .rc-branco .rc-can p:nth-of-type(1) span{min-height:6.6mm!important}
+.rc-n5 .rc-branco .rc-can p:nth-of-type(2) span,.rc-n5 .rc-branco .rc-can p:nth-of-type(4) span,.rc-n5 .rc-branco .rc-can p:nth-of-type(5) span{min-height:3.9mm!important}
+.rc-n5 .rc-branco .rc-can p:nth-of-type(3) span{min-height:4.4mm!important}
+.rc-branco .rc-can p{flex:1 1 auto!important}.rc-branco .rc-can p:nth-of-type(1){flex-grow:0!important}
+.rc-pb .rc-tit::before{font-size:19pt!important;letter-spacing:1.4mm!important;white-space:nowrap}
+.rc-pb.rc-n5 .rc-tit::before{font-size:15pt!important;letter-spacing:1.2mm!important}
+.rc-pb .rc-tit{flex:1 1 auto;min-width:44mm!important}.rc-pb.rc-n5 .rc-tit{min-width:30mm!important}
