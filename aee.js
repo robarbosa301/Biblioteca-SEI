@@ -29,6 +29,7 @@
   const PARTICIPA = ['Realizou com autonomia', 'Realizou com apoio parcial', 'Realizou com apoio total', 'Não realizou'];
   const ADAPTA = ['Avaliação adaptada', 'Tempo estendido', 'Leitura da prova pelo professor', 'Menos questões por folha', 'Letra ampliada', 'Uso de imagens', 'Mediador / apoio em sala', 'Material concreto', 'Sentar próximo ao professor', 'Enunciados curtos', 'Pausas durante a atividade'];
   const AREAS = [['comunicacao', 'Comunicação e linguagem'], ['cognitivo', 'Cognitivo e acadêmico'], ['social', 'Socioafetivo e comportamento'], ['autonomia', 'Autonomia e vida diária'], ['motor', 'Coordenação motora']];
+  const CONDICOES = ['Em avaliação', 'Sem diagnóstico fechado', 'Sala multifuncional'];
   const SERIES = ['Maternal', 'Pré I', 'Pré II', '1º ano', '2º ano', '3º ano', '4º ano', '5º ano', '6º ano', '7º ano', '8º ano', '9º ano', '1ª série (Médio)', '2ª série (Médio)', '3ª série (Médio)'];
 
   let alunos = [], atual = null, aba = 'perfil', edit = null;
@@ -48,7 +49,7 @@
   function lista() {
     const q = $('#busca').value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const l = alunos.filter(a => !q || a.nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q));
-    $('#alunos').innerHTML = l.length ? l.map(a => `<button class="al ${atual && atual.id === a.id ? 'on' : ''}" data-al="${a.id}"><b>${esc(a.nome)}</b><small>${esc([a.serie, a.classe].filter(Boolean).join(' '))}${(a.necessidades || []).length ? ' · ' + esc(a.necessidades[0]) : ''}</small></button>`).join('')
+    $('#alunos').innerHTML = l.length ? l.map(a => `<button class="al ${atual && atual.id === a.id ? 'on' : ''}" data-al="${a.id}"><b>${esc(a.nome)}</b><small>${esc([a.serie, a.classe].filter(Boolean).join(' '))}${(a.condicao || []).length ? ' · ' + esc(a.condicao.join(', ')) : ''}${(a.necessidades || []).length ? ' · ' + esc(a.necessidades[0]) : ''}</small></button>`).join('')
       : `<p class="dica">${alunos.length ? 'Nenhum aluno encontrado.' : 'Nenhum aluno cadastrado ainda.'}</p>`;
   }
 
@@ -73,6 +74,7 @@
       <div class="g3">${campo('Série', `<select id="pSerie"><option value="">—</option>${SERIES.map(s => `<option ${a.serie === s ? 'selected' : ''}>${s}</option>`).join('')}</select>`)}${campo('Turma', inp('pClasse', a.classe, 'A, B…'))}${campo('Turno', inp('pTurno', a.turno, 'Manhã, Tarde'))}</div>
       <div class="g2">${campo('Responsável', inp('pResp', a.responsavel, 'Nome do responsável'))}${campo('Telefone do responsável', inp('pTel', a.telefone, '(91) 9…', 'tel'))}</div>
       <div class="g2">${campo('Professor(a) regente', inp('pRegente', a.regente))}${campo('Profissional do AEE', inp('pAee', a.profissional))}</div>
+      ${campo('Situação do aluno', chips('cond', CONDICOES, a.condicao), 'full')}
       ${campo('Necessidades / condição', chips('nec', NECESSIDADES, a.necessidades) + inp('pNecOutra', a.necOutra, 'Outra (opcional)'), 'full')}
       ${campo('Laudo / informações de saúde (opcional)', txt('pLaudo', a.laudo, 'Ex.: laudo de 2025; usa óculos; medicação no horário da tarde…', 2), 'full')}
       ${campo('Pontos fortes', txt('pFortes', a.fortes, 'O que o aluno já faz bem'), 'full')}
@@ -85,7 +87,7 @@
       e.preventDefault(); const f = e.target; const nome = val('pNome').trim(); if (!nome) { alert('Escreva o nome do aluno.'); return; }
       const o = Object.assign(atual.id ? atual : { id: novoId(), criado: Date.now() }, {
         nome, nascimento: val('pNasc'), serie: val('pSerie'), classe: val('pClasse').trim(), turno: val('pTurno').trim(), responsavel: val('pResp').trim(), telefone: val('pTel').trim(),
-        regente: val('pRegente').trim(), profissional: val('pAee').trim(), necessidades: marcados(f, 'nec'), necOutra: val('pNecOutra').trim(), laudo: val('pLaudo').trim(),
+        regente: val('pRegente').trim(), profissional: val('pAee').trim(), condicao: marcados(f, 'cond'), necessidades: marcados(f, 'nec'), necOutra: val('pNecOutra').trim(), laudo: val('pLaudo').trim(),
         fortes: val('pFortes').trim(), interesses: val('pInteresses').trim(), dificuldades: val('pDific').trim(), aprende: marcados(f, 'apr'), aprendeOutra: val('pAprOutra').trim()
       });
       await gravar('alunos', o); aviso('Perfil salvo.'); carregar(o.id);
@@ -377,7 +379,7 @@
   const rodape = () => `<div class="sei-rod"><span>📍 Tv. Padre Sátiro, 442 — São Miguel do Guamá/PA</span><span>📞 (91) 9 8124-8323</span><span>📷 @_sei01</span><span class="rod-qr"><img src="assets/docs/qr-whatsapp.png" width="62" alt="QR Code do WhatsApp da escola"><br>Fale com a escola</span></div>`;
   const linha = (r, v) => `<tr><th>${r}</th><td>${v || '&nbsp;'}</td></tr>`;
   const bloco = (t, v, alto) => `<div class="doc-b"><h4>${t}</h4><div class="doc-t${alto ? ' alto' : ''}">${v ? br(v) : '&nbsp;'}</div></div>`;
-  const idAluno = a => `<table class="doc-id">${linha('Aluno(a)', esc(a.nome))}${linha('Série / turma / turno', esc([a.serie, a.classe, a.turno].filter(Boolean).join(' · ')))}${linha('Data de nascimento', fmt(a.nascimento))}${linha('Necessidades', esc(necTxt(a)))}</table>`;
+  const idAluno = a => `<table class="doc-id">${linha('Aluno(a)', esc(a.nome))}${linha('Série / turma / turno', esc([a.serie, a.classe, a.turno].filter(Boolean).join(' · ')))}${linha('Data de nascimento', fmt(a.nascimento))}${(a.condicao || []).length ? linha('Situação', esc(a.condicao.join(', '))) : ''}${linha('Necessidades', esc(necTxt(a)))}</table>`;
   const assin = ns => `<div class="doc-ass">${ns.map(n => `<div><span></span>${n}</div>`).join('')}</div>`;
   function docPerfil(a) {
     return cab('FICHA DO ALUNO') + idAluno(a) + `<table class="doc-id">${linha('Responsável', esc(a.responsavel) + (a.telefone ? ' · ' + esc(a.telefone) : ''))}${linha('Professor(a) regente', esc(a.regente))}${linha('Profissional do AEE', esc(a.profissional))}</table>`
