@@ -972,3 +972,21 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .rc-pb .rc-tit::before{font-size:19pt!important;letter-spacing:1.4mm!important;white-space:nowrap}
 .rc-pb.rc-n5 .rc-tit::before{font-size:15pt!important;letter-spacing:1.2mm!important}
 .rc-pb .rc-tit{flex:1 1 auto;min-width:44mm!important}.rc-pb.rc-n5 .rc-tit{min-width:30mm!important}
+/* P&B: título escuro (mesma letra do colorido), logo e mascote de fundo como no colorido */
+.rc-tit-pb{display:none!important}.rc-pb .rc-tit-cor{display:none!important}.rc-pb .rc-tit-pb{display:block!important}
+.rc-pb .rc-tit::before{content:none!important;display:none!important}
+.rc-pb .rc-can-masc{opacity:.16!important;filter:grayscale(1)!important}
+.rc-pb .rc-agua{opacity:.1!important;filter:grayscale(1)!important}
+.rc-pb .rc-masc{filter:grayscale(1) brightness(1.15) contrast(.85)!important;opacity:.75}
+.rc-pb .rc-can-logo,.rc-pb .rc-top>img{filter:grayscale(1)!important}
+/* botões da prévia: colorido / preto e branco */
+.pva-g{display:inline-flex;flex-wrap:wrap;gap:6px;margin:0 8px 6px 0}.pva-pb{background:#fff;color:#1d2433;border:2px solid #1d2433}
+
+/* bordas mínimas: aproveitar o máximo da folha A4 */
+@page recibo{size:A4;margin:2.5mm}
+.rec-pag.rc-n1,.rec-pag.rc-n2,.rec-pag.rc-n3,.rec-pag.rc-n5{padding:1.8mm 1.6mm 0!important}
+.rc-cx{padding:1.1mm!important}.rc-n5 .rc-cx{padding:.9mm!important}
+.rc-n1 .rc-cx{height:290mm}.rc-n2 .rc-cx{height:145.4mm}.rc-n3 .rc-cx{height:96.95mm}.rc-n5 .rc-cx{height:58.2mm}
+.pv-pag:has(> .rec-pag){padding:2.5mm!important}
+.rc-tes{top:-1.55mm!important}.rc-n5 .rc-tes{top:-1.15mm!important}
+.rc-pb .rc-tit,.rc-pb.rc-n5 .rc-tit{min-width:0!important}.rc-pb .rc-top{margin:.8mm .8mm 0!important;overflow:hidden}

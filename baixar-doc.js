@@ -41,7 +41,7 @@
   const MARG0 = { t: 13, l: 14, r: 14, b: 31 }, MARG_F = { t: 27, l: 12, r: 12, b: 14 }, CAB_MM = 420 * 210 / 1240;
   const imgCarrega = src => new Promise((ok, er) => { const i = new Image(); i.onload = () => ok(i); i.onerror = er; i.src = src; });
   async function pdf(html, nome, fol) {
-    const MARG = html.includes('rec-pag') ? { t: 4, l: 3, r: 3, b: 4 } : fol ? MARG_F : MARG0; // recibos: ocupam a folha inteira
+    const MARG = html.includes('rec-pag') ? { t: 2.5, l: 2.5, r: 2.5, b: 2.5 } : fol ? MARG_F : MARG0; // recibos: ocupam a folha inteira
     aviso('⏳ Gerando o PDF…');
     if (!window.html2pdf) await carregar('assets/vendor/html2pdf.bundle.min.js');
     const fora = document.createElement('div'); Object.assign(fora.style, { position: 'fixed', left: '-10000px', top: '0', width: (210 - MARG.l - MARG.r) + 'mm' });
@@ -68,6 +68,7 @@
         const h = Math.min(pagPx, canvas.height - p * pagPx); if (h <= 0) break;
         const c = document.createElement('canvas'); c.width = canvas.width; c.height = h;
         c.getContext('2d').drawImage(canvas, 0, p * pagPx, canvas.width, h, 0, 0, canvas.width, h);
+        if (html.includes('rc-pb')) { const cx = c.getContext('2d'), im = cx.getImageData(0, 0, c.width, h), px = im.data; for (let k = 0; k < px.length; k += 4) { const y = .299 * px[k] + .587 * px[k + 1] + .114 * px[k + 2]; px[k] = px[k + 1] = px[k + 2] = y; } cx.putImageData(im, 0, 0); } // recibo preto e branco: página em tons de cinza
         doc.addImage(c.toDataURL('image/png'), 'PNG', MARG.l, MARG.t, larg, h / pxmm, undefined, 'FAST');
       }
       entregar(doc.output('blob'), nomeArq(nome) + '.pdf', 'PDF');
