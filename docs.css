@@ -833,3 +833,15 @@ main#docs .tiles-doc .tile-doc{box-shadow:0 10px 18px rgba(2,10,45,.45)}
 /* assinatura mais baixa, com espaço para assinar */
 .rc-ass{padding-top:9mm!important}.rc-ass i{margin-bottom:.3mm}.rc-n5 .rc-ass{padding-top:5mm!important}
 .rc-fim{margin-bottom:-.4mm}
+/* ajuste 2: data maior e assinatura ainda mais baixa */
+.rc-dt{gap:1mm}.rc-dt i{width:9.5mm;height:7mm}.rc-dt i.a{width:16mm}
+.rc-n5 .rc-dt i{width:7.5mm;height:5.4mm}.rc-n5 .rc-dt i.a{width:12.5mm}
+.rc-ass{padding-top:14mm!important;margin-bottom:-1.2mm}.rc-n5 .rc-ass{padding-top:8mm!important;margin-bottom:-.8mm}
+/* assinatura presa ao pé do recibo: a linha fica bem embaixo e sobra espaço acima para assinar */
+.rc-fim{position:relative;margin-bottom:0}
+.rc-ass{position:absolute;right:30mm;bottom:.4mm;padding-top:0!important;margin-bottom:0!important}
+.rc-n5 .rc-ass{right:18mm;bottom:.2mm}
+.rc-fim{padding-right:91mm!important}.rc-n5 .rc-fim{padding-right:67mm!important}
+.rc-n3 .rc-branco .rc-l span{min-height:8.6mm!important}.rc-n3 .rc-branco .rc-l{margin-bottom:1mm!important}
+.rc-n3 .rc-fim{padding-right:84mm!important}.rc-n3 .rc-ass{width:52mm}
+.rc-fim{position:static}.rc-body{position:relative}.rc-ass{bottom:1.2mm}.rc-n5 .rc-ass{bottom:.8mm}
