@@ -906,3 +906,6 @@ main#docs .tiles-doc .tile-doc{box-shadow:0 10px 18px rgba(2,10,45,.45)}
 /* texto das faixas mais à esquerda, perto da borda (sem encostar) */
 .rc-cheio .rc-l span{justify-content:flex-start!important;text-align:left!important;padding:0 3mm 0 4mm!important}
 .rc-n5 .rc-cheio .rc-l span{padding:0 2mm 0 3mm!important}
+/* assinatura: nome do responsável e, embaixo, Setor Financeiro */
+.rc-ass .rc-ass-nome{display:block;line-height:1.1}.rc-ass .rc-ass-setor{display:block;font:700 6pt Arial,sans-serif;color:#33476e;letter-spacing:.3px;margin-top:.2mm}
+.rc-n5 .rc-ass .rc-ass-setor{font-size:4.8pt;margin-top:0}
