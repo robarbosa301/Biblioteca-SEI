@@ -881,3 +881,9 @@ main#docs .tiles-doc .tile-doc{box-shadow:0 10px 18px rgba(2,10,45,.45)}
 .rc-n3 .rc-cheio .rc-can p span{font-size:7.6pt!important}
 .rc-cheio .rc-can p span{white-space:normal!important;word-break:break-word;line-height:1.05}
 .rc-n3 .rc-cheio .rc-can p span{font-size:7pt!important}.rc-n5 .rc-cheio .rc-can p span{font-size:5.6pt!important}
+/* recibos em bloco */
+.rc-lote{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#eaf1ff;border:1px solid #c7d6f5;border-radius:12px;padding:10px 12px;margin:10px 0}
+.rc-lote small{flex-basis:100%;color:#4a5a7a}.rc-lote-ac{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rc-lote select{padding:7px;border-radius:8px}
+.rc-marca{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.rc-marca input{width:20px;height:20px;flex:none;margin-top:2px}
+.rec-pag+.rec-pag{break-before:page;page-break-before:always}
+.rec-pag .rc-cx:last-child{margin-bottom:0}
