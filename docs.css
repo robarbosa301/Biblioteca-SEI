@@ -761,3 +761,16 @@ main#docs .tiles-doc .tile-doc{box-shadow:0 10px 18px rgba(2,10,45,.45)}
 .rc-branco .rc-can p span{display:block;background:#fff;border-radius:1.2mm;min-height:6.4mm;box-shadow:inset 0 0 0 .25mm rgba(11,42,91,.25)}
 .rc-branco .rc-can-masc{opacity:.22}
 .rc-branco .rc-can-logo{filter:drop-shadow(0 0 .6mm #fff) drop-shadow(0 0 .6mm #fff)}
+/* recibo em branco: miolo no mesmo azul-claro, com faixas brancas para escrever */
+.rc-branco .rc-body{background:linear-gradient(180deg,#3db8f0,#1592d6)}
+.rc-branco .rc-agua{opacity:.1}
+.rc-branco .rc-l small,.rc-branco .rc-ref small{color:#fff;text-shadow:0 .2mm .5mm rgba(0,40,100,.3)}
+.rc-branco .rc-l span{background:#fff;border:0;border-radius:1.2mm;min-height:5.8mm;box-shadow:inset 0 0 0 .25mm rgba(11,42,91,.2)}
+.rc-branco .rc-l{align-items:center}
+.rc-branco .rc-chip{border-color:#fff}.rc-branco .rc-esp{border-bottom-color:#0b2a6b}
+.rc-branco .rc-ass span,.rc-branco .rc-ass b{color:#fff}.rc-branco .rc-ass i{border-color:#fff!important;background:#fff}
+.rc-branco .rc-can p span{min-height:7.6mm}
+.rc-branco .rc-ext{background:#fff!important}
+.rc-branco .rc-l span{min-height:5mm}.rc-branco .rc-l{margin-bottom:.9mm}.rc-branco .rc-ref{margin:.2mm 0 .6mm}
+.rc-branco .rc-can p span{min-height:6.4mm}.rc-branco .rc-can>b{margin-bottom:.8mm}
+.rc-n3 .rc-branco .rc-aviso{font-size:6pt;line-height:1.2}
