@@ -739,3 +739,12 @@ main#docs .tiles-doc .tile-doc{box-shadow:0 10px 18px rgba(2,10,45,.45)}
 .rs-t td.rs-e{font:800 8pt Arial,sans-serif;letter-spacing:1.5px;color:#5b6886;background:#f3f5f9}
 .rs-t tbody tr:nth-child(even) td:not(.rs-n):not(.rs-e){background:#f8fafe}
 .rs-leg{font:7.5pt Arial,sans-serif;color:#5b6886;margin:0 0 2mm}
+/* recibo em branco: canhoto claro para escrever à caneta e campo de valor ao lado do R$ */
+.rc-branco .rc-can{background:#fff!important;color:#0b2a6b;border-right:0;box-shadow:inset 0 0 0 .5mm #0b2a6b}
+.rc-branco .rc-can>b{color:#0b2a6b}.rc-branco .rc-can>em{color:#1e4fb8}
+.rc-branco .rc-can p{border-bottom:.35mm solid #7d8aa5}.rc-branco .rc-can p small{color:#1e4fb8}
+.rc-branco .rc-can-logo{filter:none}
+.rc-val-b{text-align:left;min-width:48mm;padding:1.2mm 2.4mm}
+.rc-val-b>div{display:flex;align-items:center;gap:1.6mm}.rc-val-b b{flex:none}
+.rc-val-b span{flex:1;height:7.5mm;background:#fff;border-radius:1.6mm;box-shadow:inset 0 0 0 .3mm rgba(11,42,91,.35)}
+.rc-branco .rc-ext{background:none!important}.rc-branco .rc-chip i{background:#fff}
