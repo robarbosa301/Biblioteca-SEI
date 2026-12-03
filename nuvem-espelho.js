@@ -89,17 +89,36 @@
   muda('Conectando…', 'off', '⏳');
 
   /* ---------- sincronização ---------- */
+  // registro grande (ex.: PDF de laudo): vai dividido em partes de até 0,9 MB, numa subcoleção "partes"
+  const LIMITE = 21000000; // ≈ 15 MB de arquivo
+  async function gravarNuvem(col, id, txt, t) {
+    const d = db.collection(col).doc(idNuvem(id));
+    if (txt.length <= MAX) return d.set({ id, v: txt, t, por: u.email });
+    const n = Math.ceil(txt.length / MAX);
+    for (let i = 0; i < n; i++) await d.collection('partes').doc(String(i)).set({ v: txt.slice(i * MAX, (i + 1) * MAX), t });
+    await d.set({ id, partes: n, t, por: u.email }); // por último: quem recebe só lê depois que todas as partes chegaram
+  }
+  async function juntarPartes(col, id, r) {
+    const d = db.collection(col).doc(idNuvem(id)); const ps = [];
+    for (let i = 0; i < r.partes; i++) { const s = await d.collection('partes').doc(String(i)).get(); if (!s.exists || s.data().t !== r.t) throw new Error('parte ' + i + ' ainda não chegou'); ps.push(s.data().v); }
+    return ps.join('');
+  }
+  async function apagarNuvem(col, id, extras) {
+    const d = db.collection(col).doc(idNuvem(id));
+    try { const s = await d.collection('partes').get(); for (const x of s.docs) await x.ref.delete(); } catch (x) {}
+    await d.delete().catch(() => {});
+  }
   let db = null, u = null, ultima = 0, rodando = false, parar = [];
   const meus = () => ESP.filter(e => e.quem.includes(u.perfil));
   async function enviarEspelho(e) {
     const m = marcas(e.col), loc = await lerTudo(e), vistos = new Set(); let n = 0;
     for (const { id, valor } of loc) {
       vistos.add(id); const txt = JSON.stringify(valor), h = hash(txt); if (m[id] && m[id].h === h) continue;
-      if (txt.length > MAX) { console.warn('nuvem: registro grande demais, fica só no aparelho', e.col, id); continue; }
-      const t = Date.now(); await db.collection(e.col).doc(idNuvem(id)).set({ id, v: txt, t, por: u.email });
-      m[id] = { h, t }; n++;
+      if (txt.length > LIMITE) { console.warn('nuvem: arquivo grande demais (mais de 15 MB), fica só no aparelho', e.col, id); continue; }
+      const t = Date.now(); await gravarNuvem(e.col, id, txt, t);
+      m[id] = { h, t, p: Math.max(0, Math.ceil(txt.length / MAX) - 1) }; n++;
     }
-    for (const id of Object.keys(m)) if (!vistos.has(id)) { await db.collection(e.col).doc(idNuvem(id)).delete().catch(() => {}); delete m[id]; n++; } // apagado neste aparelho
+    for (const id of Object.keys(m)) if (!vistos.has(id)) { await apagarNuvem(e.col, id, m[id].p || 0); delete m[id]; n++; } // apagado neste aparelho
     guardarMarcas(e.col, m); return n;
   }
   async function aplicarEspelho(e, snap) {
@@ -108,13 +127,14 @@
       if (ch.doc.metadata.hasPendingWrites) continue; const r = ch.doc.data(), id = r && r.id ? r.id : idLocal(ch.doc.id);
       if (ch.type === 'removed') { if (m[id]) { await apagarLocal(e, id).catch(() => {}); delete m[id]; mudou = true; } continue; }
       if (m[id] && m[id].t >= r.t) continue; // já temos esta versão (ou mais nova)
-      let valor; try { valor = JSON.parse(r.v); } catch (x) { continue; }
+      let txt = r.v; if (r.partes) { try { txt = await juntarPartes(e.col, id, r); } catch (x) { console.warn('nuvem: partes', x); continue; } }
+      let valor; try { valor = JSON.parse(txt); } catch (x) { continue; }
       if (!loc) loc = new Map((await lerTudo(e)).map(x => [x.id, x.valor]));
       const aqui = loc.get(id);
       if (aqui) { const h = hash(JSON.stringify(aqui)), mexeu = !m[id] || h !== m[id].h, ts = aqui.atualizado || aqui.atualizada || 0;
-        if (h === hash(r.v)) { m[id] = { h, t: r.t }; continue; } // igual
+        if (h === hash(txt)) { m[id] = { h, t: r.t }; continue; } // igual
         if (mexeu && ts > r.t) continue; } // a versão deste aparelho é mais nova: vai ser enviada
-      await gravarLocal(e, id, valor); m[id] = { h: hash(r.v), t: r.t }; mudou = true;
+      await gravarLocal(e, id, valor); m[id] = { h: hash(txt), t: r.t }; mudou = true;
     }
     guardarMarcas(e.col, m); if (mudou) chegou();
   }

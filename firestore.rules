@@ -50,15 +50,15 @@ service cloud.firestore {
     }
     // espelho dos documentos e listas que antes ficavam só no aparelho
     function perfilEm(l) { return ativo() && perfil() in l; }
-    match /x_docs/{id} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'financeiro']); }
-    match /x_aee_alunos/{id} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); }
-    match /x_aee_atend/{id} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); }
-    match /x_aee_pei/{id} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); }
-    match /x_aee_parecer/{id} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); }
-    match /x_aee_docs/{id} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); }
-    match /x_aulas/{id} { allow read, write: if equipe(); }
-    match /x_montar/{id} { allow read, write: if equipe(); }
-    match /x_ls/{id} { allow read, write: if equipe(); }
+    match /x_docs/{id} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'financeiro']); match /partes/{n} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'financeiro']); } }
+    match /x_aee_alunos/{id} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); match /partes/{n} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); } }
+    match /x_aee_atend/{id} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); match /partes/{n} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); } }
+    match /x_aee_pei/{id} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); match /partes/{n} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); } }
+    match /x_aee_parecer/{id} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); match /partes/{n} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); } }
+    match /x_aee_docs/{id} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); match /partes/{n} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); } }
+    match /x_aulas/{id} { allow read, write: if equipe(); match /partes/{n} { allow read, write: if equipe(); } }
+    match /x_montar/{id} { allow read, write: if equipe(); match /partes/{n} { allow read, write: if equipe(); } }
+    match /x_ls/{id} { allow read, write: if equipe(); match /partes/{n} { allow read, write: if equipe(); } }
     // o resto: só a Direção
     match /{col}/{id} { allow read, write: if direcao(); }
   }
