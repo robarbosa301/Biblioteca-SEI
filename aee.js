@@ -29,7 +29,8 @@
   const PARTICIPA = ['Realizou com autonomia', 'Realizou com apoio parcial', 'Realizou com apoio total', 'Não realizou'];
   const ADAPTA = ['Avaliação adaptada', 'Tempo estendido', 'Leitura da prova pelo professor', 'Menos questões por folha', 'Letra ampliada', 'Uso de imagens', 'Mediador / apoio em sala', 'Material concreto', 'Sentar próximo ao professor', 'Enunciados curtos', 'Pausas durante a atividade'];
   const AREAS = [['comunicacao', 'Comunicação e linguagem'], ['cognitivo', 'Cognitivo e acadêmico'], ['social', 'Socioafetivo e comportamento'], ['autonomia', 'Autonomia e vida diária'], ['motor', 'Coordenação motora']];
-  const SERIES = ['1º ano', '2º ano', '3º ano', '4º ano', '5º ano', '6º ano', '7º ano', '8º ano', '9º ano', '1ª série (Médio)', '2ª série (Médio)', '3ª série (Médio)'];
+  const CONDICOES = ['Em avaliação', 'Sem diagnóstico fechado', 'Sala multifuncional'];
+  const SERIES = ['Maternal', 'Pré I', 'Pré II', '1º ano', '2º ano', '3º ano', '4º ano', '5º ano', '6º ano', '7º ano', '8º ano', '9º ano', '1ª série (Médio)', '2ª série (Médio)', '3ª série (Médio)'];
 
   let alunos = [], atual = null, aba = 'perfil', edit = null;
   const chips = (nome, lista, marcados) => `<div class="chips">${lista.map(x => `<label><input type="checkbox" name="${nome}" value="${esc(x)}" ${(marcados || []).includes(x) ? 'checked' : ''}><span>${esc(x)}</span></label>`).join('')}</div>`;
@@ -48,7 +49,7 @@
   function lista() {
     const q = $('#busca').value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const l = alunos.filter(a => !q || a.nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q));
-    $('#alunos').innerHTML = l.length ? l.map(a => `<button class="al ${atual && atual.id === a.id ? 'on' : ''}" data-al="${a.id}"><b>${esc(a.nome)}</b><small>${esc([a.serie, a.classe].filter(Boolean).join(' '))}${(a.necessidades || []).length ? ' · ' + esc(a.necessidades[0]) : ''}</small></button>`).join('')
+    $('#alunos').innerHTML = l.length ? l.map(a => `<button class="al ${atual && atual.id === a.id ? 'on' : ''}" data-al="${a.id}"><b>${esc(a.nome)}</b><small>${esc([a.serie, a.classe].filter(Boolean).join(' '))}${(a.condicao || []).length ? ' · ' + esc(a.condicao.join(', ')) : ''}${(a.necessidades || []).length ? ' · ' + esc(a.necessidades[0]) : ''}</small></button>`).join('')
       : `<p class="dica">${alunos.length ? 'Nenhum aluno encontrado.' : 'Nenhum aluno cadastrado ainda.'}</p>`;
   }
 
@@ -59,20 +60,22 @@
       p.innerHTML = `<div class="vazio"><h2>🤝 Atendimento Educacional Especializado</h2><p>Cadastre cada aluno atendido pelo AEE com as necessidades e o jeito como aprende melhor. Depois, registre os atendimentos, monte o Plano Educacional Individualizado (PEI) e crie atividades adaptadas no padrão da escola.</p><button class="b main" onclick="document.getElementById('novoAluno').click()">➕ Cadastrar aluno</button></div>`;
       return;
     }
-    const abas = [['perfil', '👤 Perfil'], ['atend', '🗂️ Atendimentos'], ['pei', '🎯 PEI'], ['parecer', '📄 Parecer'], ['docs', '📑 Relatórios AEE'], ['ativ', '✏️ Atividade adaptada']];
-    p.innerHTML = `<div class="topo-al"><h2>${esc(atual.nome)}</h2><small>${esc([atual.serie, atual.classe, atual.turno].filter(Boolean).join(' · '))}</small></div>
+    const abas = [['perfil', '👤 Perfil'], ['atend', '🗂️ Atendimentos'], ['pei', '🎯 PEI'], ['parecer', '📄 Parecer'], ['docs', '📑 Relatórios AEE'], ['arq', '📎 Arquivos'], ['ativ', '✏️ Atividade adaptada']];
+    p.innerHTML = `<div class="topo-al">${atual.foto ? `<img class="topo-foto" src="${atual.foto}" alt="">` : ''}<h2>${esc(atual.nome)}</h2><small>${esc([atual.serie, atual.classe, atual.turno].filter(Boolean).join(' · '))}</small></div>
       <nav class="abas-al">${abas.map(([k, n]) => `<button data-aba="${k}" class="${aba === k ? 'on' : ''}">${n}</button>`).join('')}</nav><section id="cont"></section>`;
-    ({ perfil, atend, pei, parecer, docs: relatorios, ativ })[aba]();
+    ({ perfil, atend, pei, parecer, docs: relatorios, arq: arquivos, ativ })[aba]();
   }
 
   // Perfil
   function perfil() {
     const a = atual || {};
     $('#cont').innerHTML = `<form id="fPerfil" class="ficha">
+      <div class="al-foto"><div class="al-foto-prev" id="pFotoPrev">${a.foto ? `<img src="${a.foto}" alt="Foto do aluno">` : '<span>📷<br>Sem foto</span>'}</div><div><label class="b main">📷 Escolher ou tirar foto<input type="file" id="pFoto" accept="image/*" hidden></label> <button type="button" class="b" id="pFotoTira" ${a.foto ? '' : 'hidden'}>Tirar foto</button><p class="dica" style="margin:6px 0 0">A foto aparece na ficha do aluno e nos documentos do AEE.</p></div></div>
       <div class="g2">${campo('Nome do aluno *', inp('pNome', a.nome, 'Nome completo'))}${campo('Data de nascimento', inp('pNasc', a.nascimento, '', 'date'))}</div>
       <div class="g3">${campo('Série', `<select id="pSerie"><option value="">—</option>${SERIES.map(s => `<option ${a.serie === s ? 'selected' : ''}>${s}</option>`).join('')}</select>`)}${campo('Turma', inp('pClasse', a.classe, 'A, B…'))}${campo('Turno', inp('pTurno', a.turno, 'Manhã, Tarde'))}</div>
       <div class="g2">${campo('Responsável', inp('pResp', a.responsavel, 'Nome do responsável'))}${campo('Telefone do responsável', inp('pTel', a.telefone, '(91) 9…', 'tel'))}</div>
       <div class="g2">${campo('Professor(a) regente', inp('pRegente', a.regente))}${campo('Profissional do AEE', inp('pAee', a.profissional))}</div>
+      ${campo('Situação do aluno', chips('cond', CONDICOES, a.condicao), 'full')}
       ${campo('Necessidades / condição', chips('nec', NECESSIDADES, a.necessidades) + inp('pNecOutra', a.necOutra, 'Outra (opcional)'), 'full')}
       ${campo('Laudo / informações de saúde (opcional)', txt('pLaudo', a.laudo, 'Ex.: laudo de 2025; usa óculos; medicação no horário da tarde…', 2), 'full')}
       ${campo('Pontos fortes', txt('pFortes', a.fortes, 'O que o aluno já faz bem'), 'full')}
@@ -81,11 +84,16 @@
       ${campo('Como aprende melhor', chips('apr', APRENDE, a.aprende) + inp('pAprOutra', a.aprendeOutra, 'Outro (opcional)'), 'full')}
       <div class="acoes"><button class="b main" type="submit">💾 Salvar</button><button class="b" type="button" data-vermod="perfil">👁 Ver ficha</button>${atual.id ? `<button class="b" type="button" data-imp="perfil">🖨 Imprimir ficha do aluno</button><button class="b" type="button" data-baixa="word" data-imp2="perfil">⬇ Word</button><button class="b" type="button" data-baixa="pdf" data-imp2="perfil">⬇ PDF</button><button class="b ghost" type="button" id="delAluno">Excluir aluno</button>` : ''}</div>
     </form>`;
+    let foto = a.foto || '';
+    $('#pFoto').onchange = async e => { const f0 = e.target.files[0]; if (!f0) return; const url = await lerArq(f0); const im = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = url; });
+      const k = Math.min(1, 480 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      foto = c.toDataURL('image/jpeg', .85); $('#pFotoPrev').innerHTML = `<img src="${foto}" alt="Foto do aluno">`; $('#pFotoTira').hidden = false; };
+    $('#pFotoTira').onclick = () => { foto = ''; $('#pFotoPrev').innerHTML = '<span>📷<br>Sem foto</span>'; $('#pFotoTira').hidden = true; };
     $('#fPerfil').onsubmit = async e => {
       e.preventDefault(); const f = e.target; const nome = val('pNome').trim(); if (!nome) { alert('Escreva o nome do aluno.'); return; }
       const o = Object.assign(atual.id ? atual : { id: novoId(), criado: Date.now() }, {
         nome, nascimento: val('pNasc'), serie: val('pSerie'), classe: val('pClasse').trim(), turno: val('pTurno').trim(), responsavel: val('pResp').trim(), telefone: val('pTel').trim(),
-        regente: val('pRegente').trim(), profissional: val('pAee').trim(), necessidades: marcados(f, 'nec'), necOutra: val('pNecOutra').trim(), laudo: val('pLaudo').trim(),
+        regente: val('pRegente').trim(), profissional: val('pAee').trim(), foto, condicao: marcados(f, 'cond'), necessidades: marcados(f, 'nec'), necOutra: val('pNecOutra').trim(), laudo: val('pLaudo').trim(),
         fortes: val('pFortes').trim(), interesses: val('pInteresses').trim(), dificuldades: val('pDific').trim(), aprende: marcados(f, 'apr'), aprendeOutra: val('pAprOutra').trim()
       });
       await gravar('alunos', o); aviso('Perfil salvo.'); carregar(o.id);
@@ -215,6 +223,30 @@
       <p class="doc-fim">São Miguel do Guamá — PA, ${fmt(x.data)}.</p><div class="doc-ass um"><div><span></span><b>${PROF_PAR.nome}</b><br>${PROF_PAR.cargo}</div></div></div>`;
   }
 
+  // Arquivos do aluno: laudos, relatórios médicos, avaliações e outros (PDF, foto ou Word)
+  const CAT_ARQ = ['Laudo', 'Relatório médico / terapêutico', 'Avaliação', 'Relatório da escola', 'Atividade do aluno', 'Outro'];
+  const tamTxt = n => n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+  const icoArq = m => /pdf/.test(m) ? '📕' : /image/.test(m) ? '🖼️' : /word|document/.test(m) ? '📘' : '📄';
+  const lerArq = f => new Promise((ok, er) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => er(r.error); r.readAsDataURL(f); });
+  // fotos grandes são reduzidas (até 1600 px) para caber no aparelho e na nuvem; PDF e Word vão como estão
+  const reduzir = async (f, url) => { if (!/^image\/(jpeg|png|webp)/.test(f.type) || f.size < 400000) return url;
+    const im = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = url; }); const k = Math.min(1, 1600 / Math.max(im.width, im.height));
+    const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .85); };
+  async function arquivos() {
+    const l = (await todos('docs')).filter(x => x.aluno === atual.id && x.tipo === 'arquivo').sort((a, b) => (b.data || '').localeCompare(a.data || '') || (b.criado || 0) - (a.criado || 0));
+    $('#cont').innerHTML = `<div class="ficha"><p class="dica">Guarde aqui os arquivos de ${esc(atual.nome.split(' ')[0])}: laudos, relatórios médicos e terapêuticos, avaliações, atividades. Pode ser <b>PDF</b>, <b>foto</b> ou <b>Word</b>.</p>
+      <div class="g3">${campo('Tipo', `<select id="arqCat">${CAT_ARQ.map(c => `<option>${c}</option>`).join('')}</select>`)}${campo('Data do documento', inp('arqData', hoje(), '', 'date'))}${campo('Observação (opcional)', inp('arqObs', '', 'Ex.: laudo do neuropediatra'))}</div>
+      <div class="acoes"><label class="b main">📎 Escolher arquivo(s)<input type="file" id="arqIn" multiple accept=".pdf,.doc,.docx,image/*" hidden></label></div></div>
+      ${l.length ? `<div class="cards">${l.map(x => `<article class="aula"><div class="topo"><b>${icoArq(x.mime)} ${esc(x.categoria || 'Arquivo')}</b><span class="tag">${fmt(x.data)}</span></div><h3 style="word-break:break-word">${esc(x.nome)}</h3>${x.obs ? `<p class="dica">${esc(x.obs)}</p>` : ''}<p class="dica">${tamTxt(x.tamanho || 0)}</p>
+        <div class="acoes"><button class="b main" data-abrearq="${x.id}">👁 Abrir</button><button class="b" data-baixaarq="${x.id}">⬇ Baixar</button><button class="b" data-delarq="${x.id}">🗑️</button></div></article>`).join('')}</div>` : '<p class="dica">Nenhum arquivo ainda.</p>'}`;
+    $('#arqIn').onchange = async e => { const fs = [...e.target.files]; let ok = 0;
+      for (const f of fs) { if (f.size > 15 * 1048576) { alert(`"${f.name}" é maior que 15 MB. Reduza o arquivo e tente de novo.`); continue; }
+        const url = await reduzir(f, await lerArq(f)); const tam = Math.round((url.length - url.indexOf(',') - 1) * .75);
+        await gravar('docs', { id: novoId(), tipo: 'arquivo', aluno: atual.id, nome: f.name, mime: f.type || 'application/octet-stream', tamanho: tam, url, categoria: val('arqCat'), data: val('arqData'), obs: val('arqObs').trim(), criado: Date.now() }); ok++; }
+      if (ok) aviso(ok === 1 ? 'Arquivo guardado.' : ok + ' arquivos guardados.'); arquivos(); };
+  }
+  const blobDe = x => { const [cab, b64] = x.url.split(','); const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: (cab.match(/data:([^;]+)/) || [])[1] || x.mime }); };
+
   // Atividade adaptada (Montar folha em uma coluna, letra grande)
   let mol = null;
   async function ativ() {
@@ -256,7 +288,7 @@
   const umRad = (raiz, nome) => { const i = raiz.querySelector(`input[name="${nome}"]:checked`); return i ? i.value : ''; };
   async function relatorios() {
     if (edit && edit.tipo === 'doc') return formDoc(edit.obj);
-    const l = (await todos('docs')).filter(x => x.aluno === atual.id).sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+    const l = (await todos('docs')).filter(x => x.aluno === atual.id && x.tipo !== 'arquivo').sort((a, b) => (b.data || '').localeCompare(a.data || ''));
     $('#cont').innerHTML = `<p class="dica">Documentos do AEE no padrão da escola. Os dados do aluno entram sozinhos; o que ficar em branco sai com linhas para preencher à mão.</p>
       <div class="cards">${Object.entries(DOCS_AEE).map(([k, [ic, sig, nome, desc]]) => { const meus = l.filter(x => x.tipo === k); return `<article class="aula"><div class="topo"><b>${ic} ${sig}</b><span class="tag">${meus.length} salvo(s)</span></div><h3>${nome}</h3><p class="dica">${desc}</p>
         <div class="acoes"><button class="b main" data-novodoc="${k}">➕ Novo</button><button class="b" data-vermod="${k}">👁 Ver modelo</button><button class="b" data-baixa="word" data-imp2="${k}">⬇ Word em branco</button><button class="b" data-baixa="pdf" data-imp2="${k}">⬇ PDF em branco</button></div>
@@ -377,7 +409,8 @@
   const rodape = () => `<div class="sei-rod"><span>📍 Tv. Padre Sátiro, 442 — São Miguel do Guamá/PA</span><span>📞 (91) 9 8124-8323</span><span>📷 @_sei01</span><span class="rod-qr"><img src="assets/docs/qr-whatsapp.png" width="62" alt="QR Code do WhatsApp da escola"><br>Fale com a escola</span></div>`;
   const linha = (r, v) => `<tr><th>${r}</th><td>${v || '&nbsp;'}</td></tr>`;
   const bloco = (t, v, alto) => `<div class="doc-b"><h4>${t}</h4><div class="doc-t${alto ? ' alto' : ''}">${v ? br(v) : '&nbsp;'}</div></div>`;
-  const idAluno = a => `<table class="doc-id">${linha('Aluno(a)', esc(a.nome))}${linha('Série / turma / turno', esc([a.serie, a.classe, a.turno].filter(Boolean).join(' · ')))}${linha('Data de nascimento', fmt(a.nascimento))}${linha('Necessidades', esc(necTxt(a)))}</table>`;
+  const idAluno0 = a => `<table class="doc-id">${linha('Aluno(a)', esc(a.nome))}${linha('Série / turma / turno', esc([a.serie, a.classe, a.turno].filter(Boolean).join(' · ')))}${linha('Data de nascimento', fmt(a.nascimento))}${(a.condicao || []).length ? linha('Situação', esc(a.condicao.join(', '))) : ''}${linha('Necessidades', esc(necTxt(a)))}</table>`;
+  const idAluno = a => a.foto ? `<table class="doc-idf" width="100%"><tr><td valign="top">${idAluno0(a)}</td><td class="doc-foto" width="32mm" valign="top"><img src="${a.foto}" alt="Foto do aluno" width="110"></td></tr></table>` : idAluno0(a);
   const assin = ns => `<div class="doc-ass">${ns.map(n => `<div><span></span>${n}</div>`).join('')}</div>`;
   function docPerfil(a) {
     return cab('FICHA DO ALUNO') + idAluno(a) + `<table class="doc-id">${linha('Responsável', esc(a.responsavel) + (a.telefone ? ' · ' + esc(a.telefone) : ''))}${linha('Professor(a) regente', esc(a.regente))}${linha('Profissional do AEE', esc(a.profissional))}</table>`
@@ -460,6 +493,9 @@
     if (t.dataset.novodoc) { edit = { tipo: 'doc', obj: novoDoc(t.dataset.novodoc) }; relatorios(); }
     if (t.dataset.eddoc) { edit = { tipo: 'doc', obj: (await todos('docs')).find(x => x.id === t.dataset.eddoc) }; relatorios(); }
     if (t.dataset.deldoc && confirm('Excluir este documento?')) { await apagar('docs', t.dataset.deldoc); relatorios(); }
+    if (t.dataset.abrearq || t.dataset.baixaarq) { const id = t.dataset.abrearq || t.dataset.baixaarq, x = (await todos('docs')).find(o => o.id === id); if (!x) return; const u = URL.createObjectURL(blobDe(x));
+      if (t.dataset.abrearq) { const w = window.open(u, '_blank'); if (!w) location.href = u; } else { const a = document.createElement('a'); a.href = u; a.download = x.nome; document.body.append(a); a.click(); a.remove(); } setTimeout(() => URL.revokeObjectURL(u), 60000); }
+    if (t.dataset.delarq && confirm('Excluir este arquivo?')) { await apagar('docs', t.dataset.delarq); arquivos(); }
   });
   $('#novoAluno').onclick = () => { atual = { necessidades: [], aprende: [] }; aba = 'perfil'; edit = null; lista(); $('#painel').innerHTML = `<div class="topo-al"><h2>Novo aluno</h2></div><section id="cont"></section>`; perfil(); setTimeout(() => $('#pNome').focus(), 50); };
   $('#busca').oninput = lista;

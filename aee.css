@@ -163,3 +163,11 @@ body.folha #imprimir .doc-2 .doc-aviso,.sei-pdf .doc-2 .doc-aviso{height:122mm}
 .ae-alto tbody td{height:16mm}.ae-rea tr.ae-rl td{height:19mm}
 .ae-l{height:5.9mm}.ae-bl{margin-bottom:0}.ae-bl h4{margin-bottom:0}
 .ae-alto tbody td{height:12.5mm}.ae-rea tr.ae-rl td{height:17mm}.doc-ass{break-inside:avoid}.ae-data{margin-top:5mm}
+/* foto do aluno */
+.al-foto{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.al-foto-prev{width:96px;height:120px;border-radius:12px;overflow:hidden;background:#eef3fc;border:2px dashed #b9c8e6;display:flex;align-items:center;justify-content:center;text-align:center;color:#5b6886;font-size:13px;flex:none}
+.al-foto-prev img{width:100%;height:100%;object-fit:cover}
+.topo-foto{float:left;width:52px;height:64px;object-fit:cover;border-radius:10px;margin-right:12px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.doc-idf{border-collapse:collapse;margin-bottom:3mm;min-width:0}.doc-idf>tbody>tr>td{border:0!important;padding:0!important;background:none!important;vertical-align:top}
+.doc-idf .doc-id{margin-bottom:0}.doc-idf td.doc-foto{width:32mm;padding-left:3mm!important;text-align:right}
+.doc-foto img{width:28mm;height:35mm;object-fit:cover;border-radius:2mm;border:.6pt solid #777}
