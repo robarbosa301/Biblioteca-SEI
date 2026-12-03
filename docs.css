@@ -845,3 +845,9 @@ main#docs .tiles-doc .tile-doc{box-shadow:0 10px 18px rgba(2,10,45,.45)}
 .rc-n3 .rc-branco .rc-l span{min-height:8.6mm!important}.rc-n3 .rc-branco .rc-l{margin-bottom:1mm!important}
 .rc-n3 .rc-fim{padding-right:84mm!important}.rc-n3 .rc-ass{width:52mm}
 .rc-fim{position:static}.rc-body{position:relative}.rc-ass{bottom:1.2mm}.rc-n5 .rc-ass{bottom:.8mm}
+/* mascote maior no canto, sem invadir campos nem a assinatura */
+.rc-branco .rc-masc{height:31mm;right:0}.rc-n5 .rc-branco .rc-masc{height:19mm}
+.rc-n3 .rc-branco .rc-ref{padding-right:37mm!important}.rc-n5 .rc-branco .rc-ref{padding-right:25mm!important}
+.rc-n3 .rc-branco .rc-ass{right:35mm}.rc-n3 .rc-branco .rc-fim{padding-right:89mm!important}
+.rc-n5 .rc-branco .rc-ass{right:24mm}.rc-n5 .rc-branco .rc-fim{padding-right:72mm!important}
+.rc-n3 .rc-branco .rc-ref{padding-right:24mm!important}.rc-n3 .rc-branco .rc-chip:has(.rc-esp-l){margin-right:10mm}
