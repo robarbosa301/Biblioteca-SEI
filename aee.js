@@ -61,7 +61,7 @@
       return;
     }
     const abas = [['perfil', '👤 Perfil'], ['atend', '🗂️ Atendimentos'], ['pei', '🎯 PEI'], ['parecer', '📄 Parecer'], ['docs', '📑 Relatórios AEE'], ['arq', '📎 Arquivos'], ['ativ', '✏️ Atividade adaptada']];
-    p.innerHTML = `<div class="topo-al"><h2>${esc(atual.nome)}</h2><small>${esc([atual.serie, atual.classe, atual.turno].filter(Boolean).join(' · '))}</small></div>
+    p.innerHTML = `<div class="topo-al">${atual.foto ? `<img class="topo-foto" src="${atual.foto}" alt="">` : ''}<h2>${esc(atual.nome)}</h2><small>${esc([atual.serie, atual.classe, atual.turno].filter(Boolean).join(' · '))}</small></div>
       <nav class="abas-al">${abas.map(([k, n]) => `<button data-aba="${k}" class="${aba === k ? 'on' : ''}">${n}</button>`).join('')}</nav><section id="cont"></section>`;
     ({ perfil, atend, pei, parecer, docs: relatorios, arq: arquivos, ativ })[aba]();
   }
@@ -70,6 +70,7 @@
   function perfil() {
     const a = atual || {};
     $('#cont').innerHTML = `<form id="fPerfil" class="ficha">
+      <div class="al-foto"><div class="al-foto-prev" id="pFotoPrev">${a.foto ? `<img src="${a.foto}" alt="Foto do aluno">` : '<span>📷<br>Sem foto</span>'}</div><div><label class="b main">📷 Escolher ou tirar foto<input type="file" id="pFoto" accept="image/*" hidden></label> <button type="button" class="b" id="pFotoTira" ${a.foto ? '' : 'hidden'}>Tirar foto</button><p class="dica" style="margin:6px 0 0">A foto aparece na ficha do aluno e nos documentos do AEE.</p></div></div>
       <div class="g2">${campo('Nome do aluno *', inp('pNome', a.nome, 'Nome completo'))}${campo('Data de nascimento', inp('pNasc', a.nascimento, '', 'date'))}</div>
       <div class="g3">${campo('Série', `<select id="pSerie"><option value="">—</option>${SERIES.map(s => `<option ${a.serie === s ? 'selected' : ''}>${s}</option>`).join('')}</select>`)}${campo('Turma', inp('pClasse', a.classe, 'A, B…'))}${campo('Turno', inp('pTurno', a.turno, 'Manhã, Tarde'))}</div>
       <div class="g2">${campo('Responsável', inp('pResp', a.responsavel, 'Nome do responsável'))}${campo('Telefone do responsável', inp('pTel', a.telefone, '(91) 9…', 'tel'))}</div>
@@ -83,11 +84,16 @@
       ${campo('Como aprende melhor', chips('apr', APRENDE, a.aprende) + inp('pAprOutra', a.aprendeOutra, 'Outro (opcional)'), 'full')}
       <div class="acoes"><button class="b main" type="submit">💾 Salvar</button><button class="b" type="button" data-vermod="perfil">👁 Ver ficha</button>${atual.id ? `<button class="b" type="button" data-imp="perfil">🖨 Imprimir ficha do aluno</button><button class="b" type="button" data-baixa="word" data-imp2="perfil">⬇ Word</button><button class="b" type="button" data-baixa="pdf" data-imp2="perfil">⬇ PDF</button><button class="b ghost" type="button" id="delAluno">Excluir aluno</button>` : ''}</div>
     </form>`;
+    let foto = a.foto || '';
+    $('#pFoto').onchange = async e => { const f0 = e.target.files[0]; if (!f0) return; const url = await lerArq(f0); const im = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = url; });
+      const k = Math.min(1, 480 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      foto = c.toDataURL('image/jpeg', .85); $('#pFotoPrev').innerHTML = `<img src="${foto}" alt="Foto do aluno">`; $('#pFotoTira').hidden = false; };
+    $('#pFotoTira').onclick = () => { foto = ''; $('#pFotoPrev').innerHTML = '<span>📷<br>Sem foto</span>'; $('#pFotoTira').hidden = true; };
     $('#fPerfil').onsubmit = async e => {
       e.preventDefault(); const f = e.target; const nome = val('pNome').trim(); if (!nome) { alert('Escreva o nome do aluno.'); return; }
       const o = Object.assign(atual.id ? atual : { id: novoId(), criado: Date.now() }, {
         nome, nascimento: val('pNasc'), serie: val('pSerie'), classe: val('pClasse').trim(), turno: val('pTurno').trim(), responsavel: val('pResp').trim(), telefone: val('pTel').trim(),
-        regente: val('pRegente').trim(), profissional: val('pAee').trim(), condicao: marcados(f, 'cond'), necessidades: marcados(f, 'nec'), necOutra: val('pNecOutra').trim(), laudo: val('pLaudo').trim(),
+        regente: val('pRegente').trim(), profissional: val('pAee').trim(), foto, condicao: marcados(f, 'cond'), necessidades: marcados(f, 'nec'), necOutra: val('pNecOutra').trim(), laudo: val('pLaudo').trim(),
         fortes: val('pFortes').trim(), interesses: val('pInteresses').trim(), dificuldades: val('pDific').trim(), aprende: marcados(f, 'apr'), aprendeOutra: val('pAprOutra').trim()
       });
       await gravar('alunos', o); aviso('Perfil salvo.'); carregar(o.id);
@@ -403,7 +409,8 @@
   const rodape = () => `<div class="sei-rod"><span>📍 Tv. Padre Sátiro, 442 — São Miguel do Guamá/PA</span><span>📞 (91) 9 8124-8323</span><span>📷 @_sei01</span><span class="rod-qr"><img src="assets/docs/qr-whatsapp.png" width="62" alt="QR Code do WhatsApp da escola"><br>Fale com a escola</span></div>`;
   const linha = (r, v) => `<tr><th>${r}</th><td>${v || '&nbsp;'}</td></tr>`;
   const bloco = (t, v, alto) => `<div class="doc-b"><h4>${t}</h4><div class="doc-t${alto ? ' alto' : ''}">${v ? br(v) : '&nbsp;'}</div></div>`;
-  const idAluno = a => `<table class="doc-id">${linha('Aluno(a)', esc(a.nome))}${linha('Série / turma / turno', esc([a.serie, a.classe, a.turno].filter(Boolean).join(' · ')))}${linha('Data de nascimento', fmt(a.nascimento))}${(a.condicao || []).length ? linha('Situação', esc(a.condicao.join(', '))) : ''}${linha('Necessidades', esc(necTxt(a)))}</table>`;
+  const idAluno0 = a => `<table class="doc-id">${linha('Aluno(a)', esc(a.nome))}${linha('Série / turma / turno', esc([a.serie, a.classe, a.turno].filter(Boolean).join(' · ')))}${linha('Data de nascimento', fmt(a.nascimento))}${(a.condicao || []).length ? linha('Situação', esc(a.condicao.join(', '))) : ''}${linha('Necessidades', esc(necTxt(a)))}</table>`;
+  const idAluno = a => a.foto ? `<table class="doc-idf" width="100%"><tr><td valign="top">${idAluno0(a)}</td><td class="doc-foto" width="32mm" valign="top"><img src="${a.foto}" alt="Foto do aluno" width="110"></td></tr></table>` : idAluno0(a);
   const assin = ns => `<div class="doc-ass">${ns.map(n => `<div><span></span>${n}</div>`).join('')}</div>`;
   function docPerfil(a) {
     return cab('FICHA DO ALUNO') + idAluno(a) + `<table class="doc-id">${linha('Responsável', esc(a.responsavel) + (a.telefone ? ' · ' + esc(a.telefone) : ''))}${linha('Professor(a) regente', esc(a.regente))}${linha('Profissional do AEE', esc(a.profissional))}</table>`

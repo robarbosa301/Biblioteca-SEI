@@ -25,7 +25,9 @@
       await espera(caixa); if (document.fonts && document.fonts.ready) await document.fonts.ready;
       const opt = { margin: [MARG.t, MARG.l, MARG.b, MARG.r], html2canvas: { scale: 2, useCORS: true, backgroundColor: null }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
         pagebreak: { mode: ['css', 'legacy'], avoid: ['.doc-b', '.sei-cab', '.doc-ass', 'tr', '.cal-m', '.doc-aviso'] } };
+      const rol = [window.scrollX, window.scrollY]; window.scrollTo(0, 0); // com a página rolada, a captura saía deslocada
       const canvas = await html2pdf().set(opt).from(caixa).toContainer().then(function () { this.prop.container.style.background = 'transparent'; if (this.prop.overlay) this.prop.overlay.style.background = 'transparent'; }).toCanvas().get('canvas');
+      window.scrollTo(rol[0], rol[1]);
       const base = await html2pdf().set({ jsPDF: opt.jsPDF }).from('<div></div>').toPdf().get('pdf');
       const doc = base; // já vem com uma página A4 em branco
       const moldura = await imgCarrega(fol ? fol.fundo : 'assets/docs/moldura-doc.jpg?v=3'); const cabImg = fol && fol.cab ? await imgCarrega(fol.cab) : null;
