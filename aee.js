@@ -60,10 +60,10 @@
       p.innerHTML = `<div class="vazio"><h2>🤝 Atendimento Educacional Especializado</h2><p>Cadastre cada aluno atendido pelo AEE com as necessidades e o jeito como aprende melhor. Depois, registre os atendimentos, monte o Plano Educacional Individualizado (PEI) e crie atividades adaptadas no padrão da escola.</p><button class="b main" onclick="document.getElementById('novoAluno').click()">➕ Cadastrar aluno</button></div>`;
       return;
     }
-    const abas = [['perfil', '👤 Perfil'], ['atend', '🗂️ Atendimentos'], ['pei', '🎯 PEI'], ['parecer', '📄 Parecer'], ['docs', '📑 Relatórios AEE'], ['ativ', '✏️ Atividade adaptada']];
+    const abas = [['perfil', '👤 Perfil'], ['atend', '🗂️ Atendimentos'], ['pei', '🎯 PEI'], ['parecer', '📄 Parecer'], ['docs', '📑 Relatórios AEE'], ['arq', '📎 Arquivos'], ['ativ', '✏️ Atividade adaptada']];
     p.innerHTML = `<div class="topo-al"><h2>${esc(atual.nome)}</h2><small>${esc([atual.serie, atual.classe, atual.turno].filter(Boolean).join(' · '))}</small></div>
       <nav class="abas-al">${abas.map(([k, n]) => `<button data-aba="${k}" class="${aba === k ? 'on' : ''}">${n}</button>`).join('')}</nav><section id="cont"></section>`;
-    ({ perfil, atend, pei, parecer, docs: relatorios, ativ })[aba]();
+    ({ perfil, atend, pei, parecer, docs: relatorios, arq: arquivos, ativ })[aba]();
   }
 
   // Perfil
@@ -217,6 +217,30 @@
       <p class="doc-fim">São Miguel do Guamá — PA, ${fmt(x.data)}.</p><div class="doc-ass um"><div><span></span><b>${PROF_PAR.nome}</b><br>${PROF_PAR.cargo}</div></div></div>`;
   }
 
+  // Arquivos do aluno: laudos, relatórios médicos, avaliações e outros (PDF, foto ou Word)
+  const CAT_ARQ = ['Laudo', 'Relatório médico / terapêutico', 'Avaliação', 'Relatório da escola', 'Atividade do aluno', 'Outro'];
+  const tamTxt = n => n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+  const icoArq = m => /pdf/.test(m) ? '📕' : /image/.test(m) ? '🖼️' : /word|document/.test(m) ? '📘' : '📄';
+  const lerArq = f => new Promise((ok, er) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => er(r.error); r.readAsDataURL(f); });
+  // fotos grandes são reduzidas (até 1600 px) para caber no aparelho e na nuvem; PDF e Word vão como estão
+  const reduzir = async (f, url) => { if (!/^image\/(jpeg|png|webp)/.test(f.type) || f.size < 400000) return url;
+    const im = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = url; }); const k = Math.min(1, 1600 / Math.max(im.width, im.height));
+    const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .85); };
+  async function arquivos() {
+    const l = (await todos('docs')).filter(x => x.aluno === atual.id && x.tipo === 'arquivo').sort((a, b) => (b.data || '').localeCompare(a.data || '') || (b.criado || 0) - (a.criado || 0));
+    $('#cont').innerHTML = `<div class="ficha"><p class="dica">Guarde aqui os arquivos de ${esc(atual.nome.split(' ')[0])}: laudos, relatórios médicos e terapêuticos, avaliações, atividades. Pode ser <b>PDF</b>, <b>foto</b> ou <b>Word</b>.</p>
+      <div class="g3">${campo('Tipo', `<select id="arqCat">${CAT_ARQ.map(c => `<option>${c}</option>`).join('')}</select>`)}${campo('Data do documento', inp('arqData', hoje(), '', 'date'))}${campo('Observação (opcional)', inp('arqObs', '', 'Ex.: laudo do neuropediatra'))}</div>
+      <div class="acoes"><label class="b main">📎 Escolher arquivo(s)<input type="file" id="arqIn" multiple accept=".pdf,.doc,.docx,image/*" hidden></label></div></div>
+      ${l.length ? `<div class="cards">${l.map(x => `<article class="aula"><div class="topo"><b>${icoArq(x.mime)} ${esc(x.categoria || 'Arquivo')}</b><span class="tag">${fmt(x.data)}</span></div><h3 style="word-break:break-word">${esc(x.nome)}</h3>${x.obs ? `<p class="dica">${esc(x.obs)}</p>` : ''}<p class="dica">${tamTxt(x.tamanho || 0)}</p>
+        <div class="acoes"><button class="b main" data-abrearq="${x.id}">👁 Abrir</button><button class="b" data-baixaarq="${x.id}">⬇ Baixar</button><button class="b" data-delarq="${x.id}">🗑️</button></div></article>`).join('')}</div>` : '<p class="dica">Nenhum arquivo ainda.</p>'}`;
+    $('#arqIn').onchange = async e => { const fs = [...e.target.files]; let ok = 0;
+      for (const f of fs) { if (f.size > 15 * 1048576) { alert(`"${f.name}" é maior que 15 MB. Reduza o arquivo e tente de novo.`); continue; }
+        const url = await reduzir(f, await lerArq(f)); const tam = Math.round((url.length - url.indexOf(',') - 1) * .75);
+        await gravar('docs', { id: novoId(), tipo: 'arquivo', aluno: atual.id, nome: f.name, mime: f.type || 'application/octet-stream', tamanho: tam, url, categoria: val('arqCat'), data: val('arqData'), obs: val('arqObs').trim(), criado: Date.now() }); ok++; }
+      if (ok) aviso(ok === 1 ? 'Arquivo guardado.' : ok + ' arquivos guardados.'); arquivos(); };
+  }
+  const blobDe = x => { const [cab, b64] = x.url.split(','); const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: (cab.match(/data:([^;]+)/) || [])[1] || x.mime }); };
+
   // Atividade adaptada (Montar folha em uma coluna, letra grande)
   let mol = null;
   async function ativ() {
@@ -258,7 +282,7 @@
   const umRad = (raiz, nome) => { const i = raiz.querySelector(`input[name="${nome}"]:checked`); return i ? i.value : ''; };
   async function relatorios() {
     if (edit && edit.tipo === 'doc') return formDoc(edit.obj);
-    const l = (await todos('docs')).filter(x => x.aluno === atual.id).sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+    const l = (await todos('docs')).filter(x => x.aluno === atual.id && x.tipo !== 'arquivo').sort((a, b) => (b.data || '').localeCompare(a.data || ''));
     $('#cont').innerHTML = `<p class="dica">Documentos do AEE no padrão da escola. Os dados do aluno entram sozinhos; o que ficar em branco sai com linhas para preencher à mão.</p>
       <div class="cards">${Object.entries(DOCS_AEE).map(([k, [ic, sig, nome, desc]]) => { const meus = l.filter(x => x.tipo === k); return `<article class="aula"><div class="topo"><b>${ic} ${sig}</b><span class="tag">${meus.length} salvo(s)</span></div><h3>${nome}</h3><p class="dica">${desc}</p>
         <div class="acoes"><button class="b main" data-novodoc="${k}">➕ Novo</button><button class="b" data-vermod="${k}">👁 Ver modelo</button><button class="b" data-baixa="word" data-imp2="${k}">⬇ Word em branco</button><button class="b" data-baixa="pdf" data-imp2="${k}">⬇ PDF em branco</button></div>
@@ -462,6 +486,9 @@
     if (t.dataset.novodoc) { edit = { tipo: 'doc', obj: novoDoc(t.dataset.novodoc) }; relatorios(); }
     if (t.dataset.eddoc) { edit = { tipo: 'doc', obj: (await todos('docs')).find(x => x.id === t.dataset.eddoc) }; relatorios(); }
     if (t.dataset.deldoc && confirm('Excluir este documento?')) { await apagar('docs', t.dataset.deldoc); relatorios(); }
+    if (t.dataset.abrearq || t.dataset.baixaarq) { const id = t.dataset.abrearq || t.dataset.baixaarq, x = (await todos('docs')).find(o => o.id === id); if (!x) return; const u = URL.createObjectURL(blobDe(x));
+      if (t.dataset.abrearq) { const w = window.open(u, '_blank'); if (!w) location.href = u; } else { const a = document.createElement('a'); a.href = u; a.download = x.nome; document.body.append(a); a.click(); a.remove(); } setTimeout(() => URL.revokeObjectURL(u), 60000); }
+    if (t.dataset.delarq && confirm('Excluir este arquivo?')) { await apagar('docs', t.dataset.delarq); arquivos(); }
   });
   $('#novoAluno').onclick = () => { atual = { necessidades: [], aprende: [] }; aba = 'perfil'; edit = null; lista(); $('#painel').innerHTML = `<div class="topo-al"><h2>Novo aluno</h2></div><section id="cont"></section>`; perfil(); setTimeout(() => $('#pNome').focus(), 50); };
   $('#busca').oninput = lista;
