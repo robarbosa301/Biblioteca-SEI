@@ -787,3 +787,7 @@ main#docs .tiles-doc .tile-doc{box-shadow:0 10px 18px rgba(2,10,45,.45)}
 .rc-n3 .rc-branco .rc-aviso{font-size:5.7pt;padding:.8mm 1.4mm}.rc-n3 .rc-branco .rc-ass span{margin-bottom:3.4mm}
 .rc-branco .rc-l span,.rc-branco .rc-chip,.rc-branco .rc-can p span,.rc-val-b span{box-shadow:none!important;border:.3mm solid rgba(11,42,91,.35)!important;box-sizing:border-box}
 .rc-n3 .rc-branco .rc-l span{min-height:7.6mm}
+/* teste: canhoto no mesmo azul royal transparente do miolo */
+.rc-branco .rc-can{background:linear-gradient(180deg,#e6edff,#d4e0ff)!important;color:#0b2a6b;box-shadow:inset 0 0 0 .4mm rgba(11,42,91,.25)}
+.rc-branco .rc-can>b{color:#0b2a6b;text-shadow:none}.rc-branco .rc-can>em{color:#1e4fb8}.rc-branco .rc-can p small{color:#0b2a6b}
+.rc-branco .rc-can-masc{opacity:.16}.rc-branco .rc-can-logo{filter:none}
