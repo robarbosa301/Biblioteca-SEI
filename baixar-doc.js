@@ -13,7 +13,7 @@
   const MARG0 = { t: 13, l: 14, r: 14, b: 31 }, MARG_F = { t: 27, l: 12, r: 12, b: 14 }, CAB_MM = 420 * 210 / 1240;
   const imgCarrega = src => new Promise((ok, er) => { const i = new Image(); i.onload = () => ok(i); i.onerror = er; i.src = src; });
   async function pdf(html, nome, fol) {
-    const MARG = fol ? MARG_F : MARG0;
+    const MARG = html.includes('rec-pag') ? { t: 6, l: 8, r: 8, b: 6 } : fol ? MARG_F : MARG0; // recibos: ocupam a folha inteira
     aviso('⏳ Gerando o PDF…');
     if (!window.html2pdf) await carregar('assets/vendor/html2pdf.bundle.min.js');
     const fora = document.createElement('div'); Object.assign(fora.style, { position: 'fixed', left: '-10000px', top: '0', width: (210 - MARG.l - MARG.r) + 'mm' });
@@ -30,13 +30,13 @@
       window.scrollTo(rol[0], rol[1]);
       const base = await html2pdf().set({ jsPDF: opt.jsPDF }).from('<div></div>').toPdf().get('pdf');
       const doc = base; // já vem com uma página A4 em branco
-      const moldura = await imgCarrega(fol ? fol.fundo : 'assets/docs/moldura-doc.jpg?v=3'); const cabImg = fol && fol.cab ? await imgCarrega(fol.cab) : null;
+      const recibo = html.includes('rec-pag'), moldura = recibo ? null : await imgCarrega(fol ? fol.fundo : 'assets/docs/moldura-doc.jpg?v=3'); const cabImg = fol && fol.cab ? await imgCarrega(fol.cab) : null;
       const larg = 210 - MARG.l - MARG.r, alt = 297 - MARG.t - MARG.b, pxmm = canvas.width / larg, pagPx = Math.floor(alt * pxmm);
       const n = Math.max(1, Math.ceil((canvas.height - 2) / pagPx));
       for (let p = 0; p < n; p++) {
         if (p) doc.addPage();
-        doc.addImage(moldura, 'JPEG', 0, 0, 210, 297, 'moldura', 'FAST');
-        if (p === 0 && cabImg && html.includes('folha-cab')) doc.addImage(cabImg, 'JPEG', 0, 0, 210, CAB_MM, 'cabfolha', 'FAST');
+        if (moldura) doc.addImage(moldura, 'JPEG', 0, 0, 210, 297, 'moldura', 'FAST');
+        if (p === 0 && cabImg && !recibo && html.includes('folha-cab')) doc.addImage(cabImg, 'JPEG', 0, 0, 210, CAB_MM, 'cabfolha', 'FAST');
         const h = Math.min(pagPx, canvas.height - p * pagPx); if (h <= 0) break;
         const c = document.createElement('canvas'); c.width = canvas.width; c.height = h;
         c.getContext('2d').drawImage(canvas, 0, p * pagPx, canvas.width, h, 0, 0, canvas.width, h);

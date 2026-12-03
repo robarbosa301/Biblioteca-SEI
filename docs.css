@@ -817,3 +817,12 @@ main#docs .tiles-doc .tile-doc{box-shadow:0 10px 18px rgba(2,10,45,.45)}
 .rc-ass{padding-top:4mm}.rc-n5 .rc-ass{padding-top:2.4mm}
 .rc-n5 .rc-data{font-size:5.4pt}.rc-n5 .rc-data small{font-size:4.2pt}.rc-n5 .rc-data b{font-size:6.2pt}
 .rc-n2 .rc-data,.rc-n1 .rc-data{font-size:8pt}.rc-n2 .rc-data b,.rc-n1 .rc-data b{font-size:9pt}
+/* recibos ocupam a folha A4 inteira (margem de 6 mm) */
+@page recibo{size:A4;margin:6mm 8mm}
+@media print{body[data-doc=recibo] #imprimir{padding:0!important}body[data-doc=recibo]::before{display:none!important}.rec-pag{page:recibo}}
+.rc-n3 .rc{height:90.5mm}.rc-n2 .rc{height:139mm}.rc-n1 .rc{height:284mm}.rc-n5 .rc{height:54.6mm}
+.rc-n3 .rc-corte{margin:1.2mm 0}
+.rc-n3 .rc-branco .rc-l span{min-height:10mm!important}.rc-n3 .rc-branco .rc-l{margin-bottom:1.2mm!important}
+.rc-n3 .rc-branco .rc-can p span{min-height:9mm!important}.rc-n3 .rc-branco .rc-top>img{height:17mm!important}.rc-n3 .rc-branco .rc-tit-img{height:11mm!important}
+.rc-n3 .rc-branco .rc-val-b span{height:12mm}.rc-n3 .rc-branco .rc-aviso{font-size:6.6pt!important}.rc-n3 .rc-chip{font-size:7.6pt}
+.rc-n5 .rc-l span{min-height:5.4mm!important}.rc-n5 .rc-can p span{min-height:5.4mm!important}.rc-n5 .rc-val-b span{height:7.6mm}
