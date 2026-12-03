@@ -791,3 +791,23 @@ main#docs .tiles-doc .tile-doc{box-shadow:0 10px 18px rgba(2,10,45,.45)}
 .rc-branco .rc-can{background:linear-gradient(180deg,#e6edff,#d4e0ff)!important;color:#0b2a6b;box-shadow:inset 0 0 0 .4mm rgba(11,42,91,.25)}
 .rc-branco .rc-can>b{color:#0b2a6b;text-shadow:none}.rc-branco .rc-can>em{color:#1e4fb8}.rc-branco .rc-can p small{color:#0b2a6b}
 .rc-branco .rc-can-masc{opacity:.16}.rc-branco .rc-can-logo{filter:none}
+/* 5 recibos por folha A4: versão compacta */
+.rc-n5 .rc{height:51mm;border-width:1mm;border-radius:3mm}
+.rc-n5 .rc-corte{margin:.6mm 0;font-size:5.5pt}
+.rc-n5 .rc-can{width:34mm;padding:1.2mm 1.6mm;gap:.4mm}.rc-n5 .rc-can-logo{height:8.5mm}.rc-n5 .rc-can>b{font-size:6.4pt;letter-spacing:1px;margin:0!important}
+.rc-n5 .rc-can p small{font-size:4.6pt!important;margin:0!important}.rc-n5 .rc-can p span{min-height:4.2mm!important}.rc-n5 .rc-can-masc{width:28mm}
+.rc-n5 .rc-top{padding:.6mm 2.4mm!important;gap:2mm}.rc-n5 .rc-top>img{height:9.5mm!important}.rc-n5 .rc-tit-img{height:6mm!important}.rc-n5 .rc-tit small{font-size:4.4pt;margin-top:.2mm}
+.rc-n5 .rc-val{padding:.6mm 1.8mm;min-width:38mm}.rc-n5 .rc-val small{font-size:4.6pt}.rc-n5 .rc-val b{font-size:10pt}.rc-n5 .rc-val-b span{height:6.6mm}
+.rc-n5 .rc-body{padding:1mm 2.4mm .6mm!important}
+.rc-n5 .rc-l{margin-bottom:.6mm!important}.rc-n5 .rc-l small{font-size:5.4pt}.rc-n5 .rc-l span{min-height:4.6mm!important;font-size:7.5pt}
+.rc-n5 .rc-ref{margin:.2mm 0 .3mm!important;gap:.5mm 1mm!important;padding-right:18mm}.rc-n5 .rc-ref small{font-size:5.2pt}
+.rc-n5 .rc-chip{font-size:5.8pt!important;padding:.2mm 1.4mm .2mm .5mm!important}.rc-n5 .rc-chip i{width:2.6mm;height:2.6mm}
+.rc-n5 .rc-esp{height:2.8mm;width:20mm}.rc-n5 .rc-esp-l{min-width:40mm}
+.rc-n5 .rc-fim{padding-right:18mm;gap:2mm}.rc-n5 .rc-aviso{font-size:4.9pt!important;line-height:1.15;padding:.5mm 1mm!important}
+.rc-n5 .rc-ass{width:46mm;font-size:5.4pt}.rc-n5 .rc-ass span{margin-bottom:2.2mm!important}
+.rc-n5 .rc-masc{height:15mm}.rc-n5 .rc-agua{width:40mm}
+.rc-n5 .rc-rod{font-size:4.8pt;padding:.4mm 2mm}
+.rc-n5 .rc{height:47mm}.rc-n5 .rc-corte{margin:.3mm 0;line-height:1;font-size:5pt}
+.rc-n5 .rc{height:50.5mm}.rc-n5 .rc-l span{min-height:4.2mm!important}.rc-n5 .rc-ass i{margin-bottom:.2mm}.rc-n5 .rc-fim{margin-top:.4mm}
+.rc-n5 .rc{height:49mm}
+.rc-n5 .rc-l span{min-height:4mm!important}.rc-n5 .rc-l{margin-bottom:.35mm!important}.rc-n5 .rc-body{padding-top:.6mm!important;padding-bottom:.3mm!important}.rc-n5 .rc-ref{margin:0 0 .2mm!important}.rc-n5 .rc-ass span{margin-bottom:1.6mm!important}.rc-n5 .rc-top{padding:.3mm 2.4mm!important}
