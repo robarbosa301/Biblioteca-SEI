@@ -751,3 +751,6 @@ main#docs .tiles-doc .tile-doc{box-shadow:0 10px 18px rgba(2,10,45,.45)}
 .rc-branco .rc-can{overflow:hidden}.rc-can-masc{position:absolute;left:50%;top:58%;width:36mm;transform:translate(-50%,-50%);opacity:.14;pointer-events:none}
 .rc-branco .rc-can>*:not(.rc-can-masc){position:relative}
 .rc-val-b span{height:10.5mm}
+.rc-esp{display:inline-block;width:26mm;height:3.6mm;border-bottom:.35mm solid #33415f;margin-left:1mm}
+.rc-branco .rc-chip:has(.rc-esp-l){flex:1 1 100%}.rc-esp-l{flex:1;width:auto;min-width:60mm}
+.rc-branco .rc-chip:has(.rc-esp-l){display:flex}
