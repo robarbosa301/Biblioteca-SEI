@@ -826,3 +826,10 @@ main#docs .tiles-doc .tile-doc{box-shadow:0 10px 18px rgba(2,10,45,.45)}
 .rc-n3 .rc-branco .rc-can p span{min-height:9mm!important}.rc-n3 .rc-branco .rc-top>img{height:17mm!important}.rc-n3 .rc-branco .rc-tit-img{height:11mm!important}
 .rc-n3 .rc-branco .rc-val-b span{height:12mm}.rc-n3 .rc-branco .rc-aviso{font-size:6.6pt!important}.rc-n3 .rc-chip{font-size:7.6pt}
 .rc-n5 .rc-l span{min-height:5.4mm!important}.rc-n5 .rc-can p span{min-height:5.4mm!important}.rc-n5 .rc-val-b span{height:7.6mm}
+/* data em branco: quadrinhos brancos para escrever no cabeçalho escuro */
+.rc-dt{display:flex!important;align-items:center;justify-content:flex-end;gap:.8mm;margin-top:.6mm;color:#fff}
+.rc-dt i{display:inline-block;width:7mm;height:5.6mm;background:#fff;border-radius:1mm}.rc-dt i.a{width:12mm}
+.rc-n5 .rc-dt i{width:5.6mm;height:4.2mm}.rc-n5 .rc-dt i.a{width:9mm}
+/* assinatura mais baixa, com espaço para assinar */
+.rc-ass{padding-top:9mm!important}.rc-ass i{margin-bottom:.3mm}.rc-n5 .rc-ass{padding-top:5mm!important}
+.rc-fim{margin-bottom:-.4mm}
