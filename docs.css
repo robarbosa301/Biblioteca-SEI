@@ -1018,3 +1018,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .rc-n5 .rc-branco .rc-can p:nth-of-type(2) span,.rc-n5 .rc-branco .rc-can p:nth-of-type(4) span,.rc-n5 .rc-branco .rc-can p:nth-of-type(5) span,.rc-n5 .rc-branco .rc-can p:nth-of-type(6) span{min-height:3.4mm!important}
 .rc-n5 .rc-branco .rc-can p:nth-of-type(3) span{min-height:3.9mm!important}
 .rc-branco .rc-can>b{margin-bottom:.6mm!important}
+/* recibo: distribuir as linhas na altura toda (sem vão vazio antes do aviso) */
+.rc-branco .rc-body{justify-content:space-between}.rc-branco .rc-fim{margin-top:0!important}
+.rc-n3 .rc-branco .rc-l span{min-height:7.6mm!important}.rc-n3 .rc-branco .rc-ref{gap:1.4mm 1.4mm!important}
+.rc-n3 .rc-branco .rc-chip{padding-top:.9mm!important;padding-bottom:.9mm!important}
