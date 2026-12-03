@@ -875,3 +875,9 @@ main#docs .tiles-doc .tile-doc{box-shadow:0 10px 18px rgba(2,10,45,.45)}
 .rc-n3 .rc-branco .rc-aviso,.rc-n3 .rc-aviso{font-size:7pt!important;line-height:1.2;padding:1mm 1.8mm!important;margin-bottom:.6mm}
 .rc-n3 .rc-fim{padding-right:80mm!important}
 .rc-n5 .rc-aviso{font-size:5.9pt!important;padding:.6mm 1.2mm!important;margin-bottom:.3mm}
+/* recibo preenchido no mesmo padrão do em branco: texto centrado nas faixas brancas */
+.rc-cheio .rc-l span,.rc-cheio .rc-can p span{display:flex!important;align-items:center;padding:0 1.6mm!important;line-height:1.1}
+.rc-n5 .rc-cheio .rc-can p span{font-size:6.4pt!important;overflow:hidden;white-space:nowrap}
+.rc-n3 .rc-cheio .rc-can p span{font-size:7.6pt!important}
+.rc-cheio .rc-can p span{white-space:normal!important;word-break:break-word;line-height:1.05}
+.rc-n3 .rc-cheio .rc-can p span{font-size:7pt!important}.rc-n5 .rc-cheio .rc-can p span{font-size:5.6pt!important}
