@@ -1069,3 +1069,22 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .rc-it-d{color:#3a4a6b;font-size:12.5px}
 .rc-esp.rc-esp-p{width:12mm!important;min-width:12mm!important;margin-right:1mm}.rc-n5 .rc-esp.rc-esp-p{width:9mm!important;min-width:9mm!important}
 .rc-cheio .rc-esp.rc-esp-p{min-width:12mm!important;width:auto!important}
+/* ===== Cartões no estilo das capas da página inicial (substitui o post-it) ===== */
+@font-face{font-family:'SEI Poppins';src:url(assets/fonts/Poppins-Bold.ttf) format('truetype');font-weight:700;font-display:swap}
+.tiles-doc{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))!important;gap:16px!important;padding:4px 2px!important}
+.tiles-doc .tile-doc{--fx:#78dcff;position:relative;overflow:hidden;transform:none!important;align-items:flex-start!important;text-align:left!important;justify-content:flex-start;gap:4px!important;min-height:138px;padding:16px 16px 14px!important;border:0!important;border-radius:14px!important;
+  background:radial-gradient(ellipse 90% 70% at 85% 10%,rgba(80,170,255,.35),transparent 60%),linear-gradient(160deg,#1a52d6 0%,#0d3aa8 55%,#072a82 100%)!important;
+  outline:2px solid rgba(120,220,255,.55);outline-offset:-2px;box-shadow:0 8px 20px rgba(0,8,40,.5),0 0 16px rgba(60,190,255,.22)!important;transition:transform .18s,box-shadow .18s,outline-color .18s}
+.tiles-doc .tile-doc::before{content:''!important;position:absolute;left:-20%;right:-20%;top:62%;height:120%;width:auto;margin:0;transform:none!important;background:radial-gradient(ellipse at 50% 0,rgba(40,120,255,.35),rgba(10,40,140,.0) 70%)!important;border-top:2px solid rgba(120,200,255,.45);border-radius:50% 50% 0 0;box-shadow:none!important;pointer-events:none}
+.tiles-doc .tile-doc::after{content:'➜';position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 15px system-ui;color:#fff;background:#1d63e6;border:2px solid rgba(140,220,255,.85);box-shadow:0 0 10px rgba(90,200,255,.45)}
+.tiles-doc .tile-doc:hover,.tiles-doc .tile-doc:focus-visible{transform:translateY(-3px)!important;outline-color:#8bf5ff;box-shadow:0 14px 28px rgba(0,8,40,.55),0 0 24px rgba(90,210,255,.5)!important}
+.tiles-doc .tile-doc b{position:relative;z-index:1;font:700 19px/1.15 'SEI Poppins',Poppins,system-ui,sans-serif!important;color:#fff!important;text-shadow:0 2px 6px rgba(0,20,80,.45);padding-right:36px}
+.tiles-doc .tile-doc small{position:relative;z-index:1;display:-webkit-box!important;color:#7fe3ff!important;font:700 12.5px/1.3 system-ui,sans-serif!important;max-width:62%;-webkit-line-clamp:3}
+.tiles-doc .tile-doc .ti{position:absolute;right:12px;bottom:8px;z-index:1;font-size:50px!important;line-height:1;filter:drop-shadow(0 4px 6px rgba(0,10,50,.45))!important}
+.tiles-doc .tile-doc em{position:relative;z-index:1;margin-top:auto!important;align-self:flex-start!important;background:rgba(255,255,255,.14)!important;color:#fff!important;border:1.5px solid rgba(140,220,255,.7);font:700 12px system-ui!important;padding:3px 11px!important;border-radius:999px}
+.tiles-doc .tile-doc.tem-conf{outline-color:#ff8a8a}.tiles-doc .tile-doc.tem-conf em{background:#e53935!important;border-color:#ffb3b3}
+.tiles-doc .tile-doc.ideal{outline-color:#ffd34d}.tiles-doc .tile-doc.ideal em{background:#ffd34d!important;color:#0b2a6b!important;border-color:#ffe48a}
+.tiles-doc .tile-doc.fin-rec,.tiles-doc .tile-doc.fin-pag,.tiles-doc .tile-doc.fin-alug{border-left:0!important}
+.tiles-doc .tile-doc.fin-rec em{border-color:#5ff0b8}.tiles-doc .tile-doc.fin-pag em{border-color:#ff9b9b}.tiles-doc .tile-doc.fin-alug em{border-color:#ffcf6b}
+@media (max-width:600px){.tiles-doc{grid-template-columns:repeat(2,1fr)!important;gap:12px 10px!important}.tiles-doc .tile-doc{min-height:118px;padding:12px 11px 10px!important}.tiles-doc .tile-doc b{font-size:15px!important;padding-right:28px}.tiles-doc .tile-doc small{display:none!important}.tiles-doc .tile-doc .ti{font-size:36px!important;right:8px;bottom:6px}.tiles-doc .tile-doc::after{width:24px;height:24px;top:9px;right:9px;font-size:12px}.tiles-doc .tile-doc em{font-size:11px!important;padding:2px 9px!important}}
+@media (max-width:340px){.tiles-doc{grid-template-columns:1fr!important}}
