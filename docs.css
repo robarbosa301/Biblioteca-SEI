@@ -1067,3 +1067,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .rc-it-x select,.rc-it-x input{width:auto!important;min-width:0;padding:6px 8px!important}.rc-it-x .rcV{width:120px!important}.rc-it-o .rcO{width:170px!important}
 .rc-it:not(.on) .rc-it-x{display:none}
 .rc-it-d{color:#3a4a6b;font-size:12.5px}
+.rc-esp.rc-esp-p{width:12mm!important;min-width:12mm!important;margin-right:1mm}.rc-n5 .rc-esp.rc-esp-p{width:9mm!important;min-width:9mm!important}
+.rc-cheio .rc-esp.rc-esp-p{min-width:12mm!important;width:auto!important}
