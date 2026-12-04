@@ -52,7 +52,7 @@
     try {
       await espera(caixa); if (document.fonts && document.fonts.ready) await document.fonts.ready;
       const opt = { margin: [MARG.t, MARG.l, MARG.b, MARG.r], html2canvas: { scale: 2, useCORS: true, backgroundColor: null }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: ['css', 'legacy'], avoid: ['.doc-b', '.sei-cab', '.doc-ass', 'tr', '.cal-m', '.doc-aviso'] } };
+        pagebreak: { mode: ['css', 'legacy'], avoid: ['.doc-b', '.sei-cab', '.doc-ass', 'tr', '.cal-m', '.doc-aviso', '.cn-cart'] } };
       const rol = [window.scrollX, window.scrollY]; window.scrollTo(0, 0); // com a página rolada, a captura saía deslocada
       const canvas = await html2pdf().set(opt).from(caixa).toContainer().then(function () { this.prop.container.style.background = 'transparent'; if (this.prop.overlay) this.prop.overlay.style.background = 'transparent'; }).toCanvas().get('canvas');
       window.scrollTo(rol[0], rol[1]);

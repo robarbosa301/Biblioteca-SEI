@@ -1038,3 +1038,20 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* mês do recibo preenchido: maior, em maiúsculas */
 .rc-n3 .rc-cheio .rc-esp{font-size:12.5pt!important;height:6mm!important;vertical-align:-1.7mm;letter-spacing:.3px}
 .rc-n5 .rc-cheio .rc-esp{font-size:9.4pt!important;height:4.4mm!important;vertical-align:-1.1mm}
+/* nomes muito compridos: diminuem mais para caber numa linha só */
+.rc-n3 .rc-cheio .rc-l span.fz4{font-size:8pt!important}.rc-n3 .rc-cheio .rc-l span.fz5{font-size:7pt!important}
+.rc-n5 .rc-cheio .rc-l span.fz4{font-size:6.2pt!important}.rc-n5 .rc-cheio .rc-l span.fz5{font-size:5.5pt!important}
+.rc-cheio .rc-l span.fz2,.rc-cheio .rc-l span.fz3,.rc-cheio .rc-l span.fz4{white-space:nowrap;overflow:hidden}
+/* PDF dos canhotos guardados: 2 por linha e letras maiores */
+.cn-grade{grid-template-columns:repeat(2,1fr)!important;gap:5mm!important}
+.cn-grade .cn-cart{padding:4mm 4.5mm!important;border-width:.6mm!important;border-radius:3mm}
+.cn-grade .cn-h img{height:11mm!important}.cn-grade .cn-h b{font-size:13pt!important}.cn-grade .cn-h em{font-size:10pt}
+.cn-grade .cn-cart p{margin:1.6mm 0}.cn-grade .cn-cart small{font-size:7.5pt!important}
+.cn-grade .cn-cart span{font-size:12pt!important;padding:1.4mm 2.4mm!important;font-weight:700}
+.cn-grade .cn-cart .cn-env{font-size:8.5pt!important}
+/* canhotos guardados no PDF: 4 por página sem cortar (letras grandes, espaços mais justos) */
+.cn-grade .cn-cart{padding:2.6mm 3.6mm!important}
+.cn-grade .cn-h{padding-bottom:1.2mm;margin-bottom:1.2mm}.cn-grade .cn-h img{height:8.5mm!important}
+.cn-grade .cn-cart p{margin:.9mm 0!important}.cn-grade .cn-cart small{font-size:7pt!important;margin-bottom:.3mm}
+.cn-grade .cn-cart span{font-size:11pt!important;padding:.9mm 2.2mm!important;line-height:1.15}
+.cn-grade+.cn-grade{margin-top:0}
