@@ -1112,3 +1112,23 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .tile-doc .dm1{right:43%;bottom:5%;width:15cqw}.tile-doc .dm2{right:45%;bottom:30%;width:11cqw}}
 @media (max-width:600px){.tiles-doc .tile-doc .ti{width:35cqw;height:35cqw}}
 @media (min-width:601px){.tiles-doc .tile-doc small{max-width:50%!important}}
+/* mais perto das capas: moldura com borda interna, vinheta, letra das capas, desenhos agrupados e brilhos */
+@font-face{font-family:'SEI Rubik';src:url(assets/fonts/Rubik-ExtraBold.ttf) format('truetype');font-weight:800;font-display:swap}
+.tiles-doc .tile-doc{background:radial-gradient(ellipse 40% 50% at 82% 70%,rgba(95,205,255,.45),transparent 70%),radial-gradient(ellipse 35% 30% at 70% 18%,rgba(120,200,255,.25),transparent 70%),linear-gradient(115deg,transparent 40%,rgba(120,190,255,.10) 41%,transparent 55%),linear-gradient(160deg,#1550d8 0%,#0b37a6 45%,#06257e 100%)!important;
+  outline:2px solid rgba(150,235,255,.75)!important;box-shadow:inset 0 0 0 1.2cqw rgba(10,40,140,.0),inset 0 0 0 1.5cqw rgba(140,225,255,.22),inset 0 0 9cqw rgba(0,8,50,.55),0 8px 22px rgba(0,8,40,.55),0 0 18px rgba(60,190,255,.35)!important}
+.tiles-doc .tile-doc b{font-family:'SEI Rubik','SEI Poppins',system-ui,sans-serif!important;font-weight:800!important;font-size:10.6cqw!important;line-height:1!important;text-shadow:0 .5cqw 0 rgba(0,20,90,.45),0 .8cqw 2cqw rgba(0,20,80,.6)}
+.tiles-doc .tile-doc small{font-family:'SEI Rubik','SEI Poppins',system-ui,sans-serif!important;font-weight:800!important;color:#6fe6ff!important;font-size:max(10px,5.2cqw)!important;line-height:1.12!important}
+.tiles-doc .tile-doc::after{width:14cqw;height:14cqw;font-size:7cqw;top:8%;right:5%;background:radial-gradient(circle at 40% 35%,#2f74f0,#0c3aa8 75%)!important;border:.9cqw solid #9ff0ff!important;box-shadow:0 0 4cqw rgba(110,225,255,.95),0 0 1.2cqw rgba(200,250,255,.9),inset 0 0 2cqw rgba(150,235,255,.55)!important}
+/* desenhos agrupados (sobrepostos) como nas capas */
+.tiles-doc .tile-doc .ti{width:34cqw!important;height:34cqw!important;right:4%!important;bottom:5%!important}
+.tile-doc .dm1{right:30%!important;bottom:4%!important;top:auto!important;width:17cqw!important;z-index:3}
+.tile-doc .dm2{right:27%!important;bottom:auto!important;top:34%!important;width:14cqw!important;transform:rotate(-10deg)}
+.tile-doc .dd{width:11cqw;height:11cqw;opacity:.85}
+.tile-doc .dd1{left:8%!important;bottom:16%!important;top:auto!important;width:13cqw!important;height:13cqw!important}.tile-doc .dd2{left:27%!important;bottom:22%!important;top:auto!important}.tile-doc .dd3{left:44%!important;bottom:8%!important;top:auto!important;width:8cqw!important;height:8cqw!important;display:block!important}
+.tile-doc .dsp{display:block!important;font-size:5cqw!important}.tile-doc .dsp1{left:52%!important;top:44%!important;bottom:auto!important;right:auto!important}.tile-doc .dsp2{left:4%!important;bottom:5%!important;top:auto!important}
+.tile-doc .deco::before,.tile-doc .deco::after{content:'+';position:absolute;font:700 4.5cqw system-ui;color:#a8f2ff;text-shadow:0 0 1.6cqw rgba(140,230,255,1)}.tile-doc .deco::before{right:24%;top:13%}.tile-doc .deco::after{left:38%;top:58%;font-size:3.6cqw;opacity:.8}
+@media (max-width:600px){.tiles-doc .tile-doc b{font-size:11.5cqw!important}.tile-doc .dd3,.tile-doc .dsp1{display:none!important}.tiles-doc .tile-doc .ti{width:36cqw!important;height:36cqw!important}.tile-doc .dm1{right:33%!important;width:16cqw!important}.tile-doc .dm2{right:30%!important;top:40%!important;width:13cqw!important}.tile-doc .dd2{left:24%!important;bottom:30%!important}}
+@media (min-width:601px){.tiles-doc .tile-doc .ti{width:38cqw!important;height:38cqw!important}.tile-doc .dm1{right:33%!important;width:18cqw!important}.tile-doc .dm2{right:30%!important}}.tiles-doc .tile-doc small{margin-top:1.2cqw}
+.tile-doc .deco::before{top:auto;bottom:40%;right:44%}
+@media (min-width:601px){.tile-doc .dm1{right:37%!important}.tile-doc .dm2{top:40%!important;right:33%!important}}
+@media (max-width:600px){.tile-doc .dm1{right:36%!important}.tile-doc .dm2{top:auto!important;bottom:36%!important;right:34%!important}}
