@@ -38,12 +38,18 @@
     '📁': [['🧾', '✅'], ['doc', 'check', 'plus']], '🗒️': [['✅', '📝'], ['check', 'chart', 'pencil']], '🤝': [['🌈', '🧩'], ['inf', 'heart', 'puzzle']],
     '🧭': [['🗺️', '⭐'], ['star', 'chart', 'plus']], '✨': [['⭐', '🎉'], ['star', 'plus', 'heart']], '🏫': [['📚', '🔔'], ['book', 'abc', 'star']]
   };
-  const svg = k => `<svg class="dd" viewBox="0 0 24 24" aria-hidden="true">${S[k] || S.plus}</svg>`;
+  const svg = (k, i) => `<svg class="dd dd${i}" viewBox="0 0 24 24">${S[k] || S.plus}</svg>`;
+  const png = e => 'assets/emoji/' + [...e].filter(c => c !== '️').map(c => c.codePointAt(0).toString(16)).join('-') + '.png';
+  const img = (e, cl) => `<img${cl ? ` class="${cl}"` : ''} src="${png(e)}" alt="" onerror="this.replaceWith(document.createTextNode('${e}'))">`;
+  const ONDA = '<svg class="onda" viewBox="0 0 300 170" preserveAspectRatio="none"><defs><linearGradient id="dgA" x1="0" x2="1"><stop offset="0" stop-color="#46dcff" stop-opacity=".95"/><stop offset=".6" stop-color="#1f8cff" stop-opacity=".5"/><stop offset="1" stop-color="#1e6bff" stop-opacity="0"/></linearGradient><linearGradient id="dgB" x1="0" x2="1"><stop offset="0" stop-color="#2aa8ff" stop-opacity=".6"/><stop offset="1" stop-color="#2a7bff" stop-opacity="0"/></linearGradient></defs><path d="M0 60 C70 40 150 70 300 170 L0 170Z" fill="url(#dgB)"/><path d="M0 95 C80 70 170 105 260 170 L0 170Z" fill="url(#dgA)"/><path d="M0 94 C80 69 170 104 260 170" fill="none" stroke="#d2f8ff" stroke-width="2.5" opacity=".9"/></svg>';
+  const LUZ = '<svg class="luz" viewBox="0 0 120 170" preserveAspectRatio="none"><defs><linearGradient id="dgC" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff6ff" stop-opacity="0"/><stop offset=".45" stop-color="#8aeaff" stop-opacity=".9"/><stop offset="1" stop-color="#8aeaff" stop-opacity="0"/></linearGradient></defs><path d="M120 20 C80 40 50 80 30 150" fill="none" stroke="url(#dgC)" stroke-width="3"/><path d="M120 20 C80 40 50 80 30 150" fill="none" stroke="url(#dgC)" stroke-width="9" opacity=".25"/></svg>';
+  const TROCA = { '👥': '🧑‍🎓' };
   const enfeita = el => { if (el.querySelector(':scope > .deco')) return; const ti = el.querySelector(':scope > .ti'); if (!ti) return;
     const k = ti.textContent.trim(), m = M[k] || M[k.replace(/️/g, '')] || [['⭐', '📄'], ['star', 'doc', 'plus']];
     const d = document.createElement('span'); d.className = 'deco'; d.setAttribute('aria-hidden', 'true');
-    d.innerHTML = m[1].map((s, i) => svg(s).replace('class="dd"', `class="dd dd${i + 1}"`)).join('') + '<i class="dsp dsp1">+</i><i class="dsp dsp2">✦</i>' + m[0].map((e, i) => `<span class="dm dm${i + 1}">${e}</span>`).join('');
-    el.insertBefore(d, el.firstChild); };
+    d.innerHTML = ONDA + LUZ + m[1].map((s, i) => svg(s, i + 1)).join('') + '<i class="dsp dsp1">+</i><i class="dsp dsp2">✦</i>' + m[0].map((e, i) => `<span class="dm dm${i + 1}">${img(e)}</span>`).join('');
+    el.insertBefore(d, el.firstChild); ti.innerHTML = img(TROCA[k] || k);
+    const em = el.querySelector(':scope > em'); if (em && /^(novo|abrir|ver|entrar)$/i.test(em.textContent.trim())) em.classList.add('em-acao'); };
   const tudo = r => (r.querySelectorAll ? r.querySelectorAll('.tile-doc') : []).forEach(enfeita);
   const ini = () => { tudo(document); new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType !== 1) return; if (n.classList.contains('tile-doc')) enfeita(n); tudo(n); }))).observe(document.body, { childList: true, subtree: true }); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ini); else ini();
