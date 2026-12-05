@@ -1132,3 +1132,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tile-doc .deco::before{top:auto;bottom:40%;right:44%}
 @media (min-width:601px){.tile-doc .dm1{right:37%!important}.tile-doc .dm2{top:40%!important;right:33%!important}}
 @media (max-width:600px){.tile-doc .dm1{right:36%!important}.tile-doc .dm2{top:auto!important;bottom:36%!important;right:34%!important}}
+/* onda maior, rabiscos maiores e subtítulo também no celular, como nas capas */
+.tile-doc .deco .onda{width:78%!important;height:78%!important}
+.tile-doc .dd{stroke-width:1.7!important;stroke:#7fe2ff!important;opacity:.9!important}
+.tile-doc .dd1{width:16cqw!important;height:16cqw!important;left:9%!important;bottom:26%!important}.tile-doc .dd2{width:14cqw!important;height:14cqw!important;left:32%!important;bottom:30%!important}
+@media (max-width:600px){.tiles-doc .tile-doc small{display:-webkit-box!important;font-size:max(8px,5.4cqw)!important;max-width:70%!important;margin-top:1cqw;line-height:1.1!important}
+ .tiles-doc .tile-doc b{font-size:11cqw!important}.tiles-doc .tile-doc .ti{width:33cqw!important;height:33cqw!important}
+ .tile-doc .dd1{bottom:12%!important;left:8%!important}.tile-doc .dd2{left:30%!important;bottom:18%!important}.tile-doc .dm2{bottom:38%!important}}
+.tile-doc .deco .onda{height:60%!important;width:76%!important}
+@media (max-width:600px){.tiles-doc .tile-doc b{font-size:10cqw!important}.tile-doc .dm2{bottom:30%!important;right:38%!important}.tile-doc .dd1{bottom:8%!important}.tile-doc .dd2{bottom:12%!important}}
+@media (max-width:600px){.tiles-doc .tile-doc small{max-width:64%!important}.tile-doc .dm1{right:34%!important;bottom:4%!important;width:15cqw!important}.tile-doc .dm2{right:50%!important;bottom:6%!important;top:auto!important;width:12cqw!important;transform:rotate(-8deg)}.tile-doc .dd2{left:26%!important;bottom:24%!important}.tile-doc .dd1{left:6%!important}}
+@media (max-width:600px){.tile-doc .dd2,.tile-doc .deco::before,.tile-doc .deco::after{display:none!important}}
+@media (min-width:601px){.tile-doc .deco .onda{height:50%!important}.tile-doc .dd1{bottom:10%!important;width:13cqw!important;height:13cqw!important}.tile-doc .dd2{bottom:14%!important;left:28%!important;width:11cqw!important;height:11cqw!important}.tile-doc .dm2{top:auto!important;bottom:8%!important;right:52%!important}.tile-doc .dm1{right:36%!important}.tile-doc .deco::before{bottom:30%}}
