@@ -95,7 +95,7 @@
   function certificado(tipo, nome, semTexto) {
     const info = parte(nome), T = TIPOS[tipo], el = document.createElement('div'), nm = bonito(info.nome), some = semTexto ? ' style="visibility:hidden"' : ''; el.className = 'ct-art cn';
     el.classList.add('cn3', 'cn6', 'k-' + tipo);
-    el.innerHTML = `<img class="c3-fundo" src="assets/certificados/fundo-gerado.jpg?v=2" alt=""><div class="cn-moldura"></div>
+    el.innerHTML = `<img class="c3-fundo" src="assets/certificados/${tipo === 'nota10' ? 'fundo-gerado-sem-trofeu.jpg?v=1' : 'fundo-gerado.jpg?v=2'}" alt=""><div class="cn-moldura"></div>
       <div class="cn-papel-logo"></div><img class="cn-logo" src="assets/docs/logo-sei.png" alt="">
       <div class="c6-selo"><div class="c6-selo-in"><small>CÓDIGO INEP</small><b>15590798</b><i>Credenciado · Cert. nº 059/2006<br>Autorizado · Res. nº 614/2024<br>CEE/PA</i></div></div>
       <img class="c3-titulo t-${tipo}" src="assets/certificados/titulo-${tipo}.webp?v=6" alt="">
