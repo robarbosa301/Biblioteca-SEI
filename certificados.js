@@ -91,21 +91,24 @@
   function pecas() { let s = 7, h = ''; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280, cs = ['#ff3b3b', '#ffd600', '#00c853', '#00b8ff', '#ff7a00', '#9d5cff'];
     for (let i = 0; i < 16; i++) { const lado = i % 2, x = lado ? 198 + rnd() * 74 : 12 + rnd() * 70, y = 12 + rnd() * 46, w = 8.5 + rnd() * 5; h += `<img alt="" src="${desenhaPeca(cs[i % cs.length])}" style="position:absolute;left:${x}mm;top:${y}mm;width:${w}mm;height:${w}mm;transform:rotate(${rnd() * 360}deg);opacity:.92;filter:drop-shadow(0 .4mm .6mm rgba(0,0,0,.35))">`; }
     return h; }
-  // onde começa o papel cortado em cada arte (logo abaixo do título da própria arte)
-  const CARD_TOPO = { nota10: 117, destaque: 135.5, aprovado: 133.5 };
   // folha do certificado (A4 deitada, em mm). semTexto: só a arte, para o fundo do Word
   function certificado(tipo, nome, semTexto) {
     const info = parte(nome), T = TIPOS[tipo], el = document.createElement('div'), nm = bonito(info.nome), some = semTexto ? ' style="visibility:hidden"' : ''; el.className = 'ct-art cn';
-    const topo = CARD_TOPO[tipo], alt = 192 - topo; el.classList.add('cn2'); if (alt < 65) el.classList.add('c2-justo');
-    el.innerHTML = `<div class="c2-lado c2-esq"></div><div class="c2-lado c2-dir"></div>
-      <img class="c2-arte" src="assets/certificados/arte-${tipo}.jpg?v=1" alt=""><div class="cn-moldura"></div>
-      <div class="c2-vert c2-v1">CERTIFICADO</div><div class="c2-vert c2-v3">Credenciado pelo Certificado nº 059, de 17/04/2006 · Autorizado pela Resolução nº 614, de 14/11/2024 – CEE/PA · Código INEP 15590798</div><div class="c2-vert c2-v2">DE RECONHECIMENTO · ${T.anual ? 'ANO LETIVO ' : esc(st.bim) + ' BIMESTRE · '}${esc(st.ano)}</div>
-      <div class="c2-card" style="top:${topo}mm;height:${alt}mm"></div>
-      <div class="c2-txt" style="top:${topo}mm;height:${alt}mm"><div class="cn-para"${some}>Certificamos que</div>
-        <div class="cn-nome"><span style="font-size:${Math.min(9, tamNomeMm(nm))}mm${semTexto ? ';visibility:hidden' : ''}">${esc(nm)}</span></div>
+    el.classList.add('cn3');
+    el.innerHTML = `<img class="c3-fundo" src="assets/certificados/fundo-cert.jpg?v=1" alt=""><div class="cn-moldura"></div>
+      <div class="cn-papel-logo"></div><img class="cn-logo" src="assets/docs/logo-sei.png" alt="">
+      <div class="cn-tit">CERTIFICADO</div><div class="cn-sub">DE RECONHECIMENTO · ${T.anual ? 'ANO LETIVO ' : esc(st.bim) + ' BIMESTRE · '}${esc(st.ano)}</div>
+      <img class="c3-titulo t-${tipo}" src="assets/certificados/titulo-${tipo}.webp?v=3" alt="">
+      <img class="c3-livros" src="assets/certificados/livros.webp?v=1" alt=""><img class="c3-masc" src="assets/docs/mascote-sei.png?v=14" alt="">
+      <img class="c3-trofeu" src="assets/certificados/trofeu.webp?v=1" alt=""><img class="c3-medalha" src="assets/certificados/medalha.webp?v=2" alt="">
+      <div class="c2-card"></div>
+      <div class="c2-txt"><div class="cn-para"${some}>Certificamos que</div>
+        <div class="cn-nome"><span style="font-size:${Math.min(9.5, tamNomeMm(nm))}mm${semTexto ? ';visibility:hidden' : ''}">${esc(nm)}</span></div>
         <p class="cn-msg"${some}>${esc(msg(tipo, info))}</p>
         <div class="cn-data">São Miguel do Guamá – PA, ${dataTxt()}.</div>
-        <div class="cn-ass"><div><i></i>Direção</div><div><i></i>Coordenação Pedagógica</div></div></div>`;
+        <div class="cn-ass"><div><i></i>Direção</div><div><i></i>Coordenação Pedagógica</div></div>
+        <div class="c3-legal">Credenciado pelo Certificado nº 059, de 17/04/2006 · Autorizado pela Resolução nº 614, de 14/11/2024 – CEE/PA · Código INEP 15590798</div></div>
+      <img class="c3-rodape" src="assets/certificados/rodape-arte.jpg?v=1" alt="">`;
     return el;
   }
   // medalha redonda (desenhada a 60 mm e reduzida na folha)
