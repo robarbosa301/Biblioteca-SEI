@@ -95,10 +95,12 @@
   function certificado(tipo, nome, semTexto) {
     const info = parte(nome), T = TIPOS[tipo], el = document.createElement('div'), nm = bonito(info.nome), some = semTexto ? ' style="visibility:hidden"' : ''; el.className = 'ct-art cn';
     el.classList.add('cn3', 'cn6');
-    el.innerHTML = `<img class="c3-fundo" src="assets/certificados/fundo-gerado.jpg?v=1" alt=""><div class="cn-moldura"></div>
+    el.innerHTML = `<img class="c3-fundo" src="assets/certificados/fundo-gerado.jpg?v=1" alt=""><div class="cn-moldura"></div><img class="c6-raios" src="assets/certificados/raios.webp?v=1" alt="">
       <div class="cn-papel-logo"></div><img class="cn-logo" src="assets/docs/logo-sei.png" alt="">
       <div class="c6-selo"><div class="c6-selo-in"><small>CÓDIGO INEP</small><b>15590798</b><i>Credenciado · Cert. nº 059/2006<br>Autorizado · Res. nº 614/2024<br>CEE/PA</i></div></div>
-      <img class="c3-titulo t-${tipo}" src="assets/certificados/titulo-${tipo}.webp?v=3" alt="">
+      <img class="c3-titulo t-${tipo}" src="assets/certificados/titulo-${tipo}.webp?v=4" alt="">
+      ${[[100, 14, 10], [199, 11, 8], [84, 58, 7], [216, 66, 8], [116, 80, 6], [186, 80, 6.5], [262, 72, 7], [248, 84, 5], [62, 52, 6], [30, 70, 5]].map(([x, y, w]) => `<img class="c6-brilho" src="assets/certificados/brilho.webp?v=1" alt="" style="left:${x - w / 2}mm;top:${y - w / 2}mm;width:${w}mm">`).join('')}
+${tipo === 'nota10' ? '<img class="c6-estrela" src="assets/certificados/estrela-ouro.webp?v=1" alt="">' : ''}
       <img class="c6-masc" src="assets/docs/mascote-sei.png?v=14" alt="">
       <div class="c2-card"></div>
       <div class="c2-txt"><div class="c5-cert">CERTIFICADO</div><div class="c5-sub">DE RECONHECIMENTO · ${T.anual ? 'ANO LETIVO ' : esc(st.bim) + ' BIMESTRE · '}${esc(st.ano)}</div><div class="cn-para"${some}>Certificamos que</div>
