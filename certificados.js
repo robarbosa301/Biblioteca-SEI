@@ -97,16 +97,15 @@
     el.classList.add('cn3', 'cn6');
     el.innerHTML = `<img class="c3-fundo" src="assets/certificados/fundo-gerado.jpg?v=1" alt=""><div class="cn-moldura"></div>
       <div class="cn-papel-logo"></div><img class="cn-logo" src="assets/docs/logo-sei.png" alt="">
-      <div class="cn-tit">CERTIFICADO</div><div class="cn-sub">DE RECONHECIMENTO · ${T.anual ? 'ANO LETIVO ' : esc(st.bim) + ' BIMESTRE · '}${esc(st.ano)}</div>
+      <div class="c6-selo"><div class="c6-selo-in"><small>CÓDIGO INEP</small><b>15590798</b><i>Credenciado · Cert. nº 059/2006<br>Autorizado · Res. nº 614/2024<br>CEE/PA</i></div></div>
       <img class="c3-titulo t-${tipo}" src="assets/certificados/titulo-${tipo}.webp?v=3" alt="">
       <img class="c6-masc" src="assets/docs/mascote-sei.png?v=14" alt="">
       <div class="c2-card"></div>
-      <div class="c2-txt"><div class="cn-para"${some}>Certificamos que</div>
+      <div class="c2-txt"><div class="c5-cert">CERTIFICADO</div><div class="c5-sub">DE RECONHECIMENTO · ${T.anual ? 'ANO LETIVO ' : esc(st.bim) + ' BIMESTRE · '}${esc(st.ano)}</div><div class="cn-para"${some}>Certificamos que</div>
         <div class="cn-nome"><span style="font-size:${Math.min(9.5, tamNomeMm(nm))}mm${semTexto ? ';visibility:hidden' : ''}">${esc(nm)}</span></div>
         <p class="cn-msg"${some}>${esc(msg(tipo, info))}</p>
         <div class="cn-data">São Miguel do Guamá – PA, ${dataTxt()}.</div>
-        <div class="cn-ass"><div><i></i>Direção</div><div><i></i>Coordenação Pedagógica</div></div>
-        <div class="c3-legal">Credenciado pelo Certificado nº 059, de 17/04/2006 · Autorizado pela Resolução nº 614, de 14/11/2024 – CEE/PA · Código INEP 15590798</div></div>`;
+        <div class="cn-ass"><div><i></i>Direção</div><div><i></i>Coordenação Pedagógica</div></div></div>`;
     return el;
   }
   // medalha redonda (desenhada a 60 mm e reduzida na folha)
