@@ -94,11 +94,11 @@
   // folha do certificado (A4 deitada, em mm). semTexto: só a arte, para o fundo do Word
   function certificado(tipo, nome, semTexto) {
     const info = parte(nome), T = TIPOS[tipo], el = document.createElement('div'), nm = bonito(info.nome), some = semTexto ? ' style="visibility:hidden"' : ''; el.className = 'ct-art cn';
-    el.classList.add('cn3', 'cn6');
+    el.classList.add('cn3', 'cn6', 'k-' + tipo);
     el.innerHTML = `<img class="c3-fundo" src="assets/certificados/fundo-gerado.jpg?v=1" alt=""><div class="cn-moldura"></div>
       <div class="cn-papel-logo"></div><img class="cn-logo" src="assets/docs/logo-sei.png" alt="">
       <div class="c6-selo"><div class="c6-selo-in"><small>CÓDIGO INEP</small><b>15590798</b><i>Credenciado · Cert. nº 059/2006<br>Autorizado · Res. nº 614/2024<br>CEE/PA</i></div></div>
-      <img class="c3-titulo t-${tipo}" src="assets/certificados/titulo-${tipo}.webp?v=5" alt="">
+      <img class="c3-titulo t-${tipo}" src="assets/certificados/titulo-${tipo}.webp?v=6" alt="">
       <img class="c6-masc" src="assets/docs/mascote-sei.png?v=14" alt="">
       <div class="c2-card"></div>
       <div class="c2-txt"><div class="c5-cert">CERTIFICADO</div><div class="c5-sub">DE RECONHECIMENTO · ${T.anual ? 'ANO LETIVO ' : esc(st.bim) + ' BIMESTRE · '}${esc(st.ano)}</div><div class="cn-para"${some}>Certificamos que</div>
