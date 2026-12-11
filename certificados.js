@@ -99,7 +99,7 @@
       <div class="cn-papel-logo"></div><img class="cn-logo" src="assets/docs/logo-sei.png" alt="">
       <div class="c6-selo"><div class="c6-selo-in"><small>CÓDIGO INEP</small><b>15590798</b><i>Credenciado · Cert. nº 059/2006<br>Autorizado · Res. nº 614/2024<br>CEE/PA</i></div></div>
       <img class="c3-titulo t-${tipo}" src="assets/certificados/titulo-${tipo}.webp?v=6" alt="">
-      <img class="c6-masc" src="assets/certificados/mascote-sentado.webp?v=1" alt="">
+      <img class="c6-masc" src="assets/certificados/mascote-sentado.webp?v=2" alt="">
       <div class="c2-card"></div>
       <div class="c2-txt"><div class="c5-cert">CERTIFICADO</div><div class="c5-sub">DE RECONHECIMENTO · ${T.anual ? 'ANO LETIVO ' : esc(st.bim) + ' BIMESTRE · '}${esc(st.ano)}</div><div class="cn-para"${some}>Certificamos que</div>
         <div class="cn-nome"><span style="font-size:${Math.min(9.5, tamNomeMm(nm))}mm${semTexto ? ';visibility:hidden' : ''}">${esc(nm)}</span></div>
