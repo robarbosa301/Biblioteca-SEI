@@ -20,7 +20,13 @@
   // no certificado o nome sai com iniciais maiúsculas
   const bonito = n => n.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/ (Da|De|Do|Das|Dos|E)(?= )/g, w => w.toLowerCase());
   const tamNomeMm = nm => Math.min(10.6, 158 / Math.max(8, nm.length * .62));
-  const msg = tipo => (st['txt_' + tipo] || TIPOS[tipo].texto).replace(/\{BIMESTRE\}/g, st.bim).replace(/\{ANO\}/g, st.ano);
+  // cada linha: "Nome — 6º ano, turma A" (ano e turma são opcionais)
+  const parte = l => { const [nome, ...r] = String(l).split(/\s+[—–-]\s+/); const resto = r.join(' - ').trim(), m = resto.match(/^(.*?)(?:,?\s*turma\s+(.+))?$/i) || [];
+    return { nome: nome.trim(), serie: (m[1] || '').replace(/,\s*$/, '').trim(), turma: (m[2] || '').trim() }; };
+  const serieTxt = s => s.replace(/\s*\(Médio\)/i, ' do Ensino Médio').replace(/\s*\(Convênio\)/i, ' (Convênio)');
+  const msg = (tipo, info) => { let t = (st['txt_' + tipo] || TIPOS[tipo].texto).replace(/\{BIMESTRE\}/g, st.bim).replace(/\{ANO\}/g, st.ano);
+    if (info && info.serie) t = t.replace(/_+\s*ano\b/, /ano|série|pré|maternal/i.test(info.serie) ? serieTxt(info.serie) : info.serie + ' ano');
+    if (info && info.turma) t = t.replace(/turma\s*_+/, 'turma ' + info.turma); return t; };
   const carregar = (g, src) => window[g] ? Promise.resolve() : new Promise((ok, er) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = er; document.head.append(s); });
 
   /* ---------- artes ---------- */
@@ -83,7 +89,7 @@
     return h; }
   // folha do certificado (A4 deitada, em mm). semTexto: só a arte, para o fundo do Word
   function certificado(tipo, nome, semTexto) {
-    const T = TIPOS[tipo], el = document.createElement('div'), nm = bonito(nome), some = semTexto ? ' style="visibility:hidden"' : ''; el.className = 'ct-art cn';
+    const info = parte(nome), T = TIPOS[tipo], el = document.createElement('div'), nm = bonito(info.nome), some = semTexto ? ' style="visibility:hidden"' : ''; el.className = 'ct-art cn';
     el.innerHTML = `<img class="cn-fundo" src="assets/certificados/fundo-${tipo}.jpg?v=3" alt=""><div class="cn-veu"></div><div class="cn-moldura"></div>
       <div class="cn-papel-logo"></div><img class="cn-logo" src="assets/docs/logo-sei.png" alt="">
       <div class="cn-tit">CERTIFICADO</div><div class="cn-sub">DE RECONHECIMENTO · ${T.anual ? 'ANO LETIVO ' : esc(st.bim) + ' BIMESTRE · '}${esc(st.ano)}</div>
@@ -91,7 +97,7 @@
       <div class="cn-card"></div>
       <div class="cn-txt"><div class="cn-para"${some}>Certificamos que</div>
         <div class="cn-nome"><span style="font-size:${tamNomeMm(nm)}mm${semTexto ? ';visibility:hidden' : ''}">${esc(nm)}</span></div>
-        <p class="cn-msg"${some}>${esc(msg(tipo))}</p>
+        <p class="cn-msg"${some}>${esc(msg(tipo, info))}</p>
         <div class="cn-data">São Miguel do Guamá – PA, ____ de ______________ de ${esc(st.ano)}.</div>
         <div class="cn-ass"><div><i></i>Direção</div><div><i></i>Coordenação Pedagógica</div></div></div>
       <img class="cn-masc" src="assets/docs/mascote-sei.png?v=14" alt="">
@@ -162,11 +168,11 @@
       aviso('⏳ Desenhando a arte…'); const cv = await render(certificado(t, 'x', true), 170);
       cabs.push({ rid: 'rF' + gi, arq: `fundo-${t}.jpeg`, dados: await (await fetch(cv.toDataURL('image/jpeg', .9))).arrayBuffer(), xml: desenho('rF' + gi, 900 + gi, 297 * 36000, 210 * 36000, true) });
       const sect = `<w:sectPr><w:headerReference w:type="default" r:id="rH${gi + 1}"/><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="${tw(Mm.para)}" w:right="${tw(Mm.dir)}" w:bottom="${tw(8)}" w:left="${tw(Mm.esq)}" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>`;
-      ns.forEach((n, i) => { const nm = bonito(n), fim = i === ns.length - 1, rp = (fonte, sz, cor, b) => `<w:rPr><w:rFonts w:ascii="${fonte}" w:hAnsi="${fonte}" w:cs="${fonte}"/>${b ? '<w:b/>' : ''}<w:color w:val="${cor}"/><w:sz w:val="${Math.round(sz * 2)}"/></w:rPr>`;
+      ns.forEach((n, i) => { const info = parte(n), nm = bonito(info.nome), fim = i === ns.length - 1, rp = (fonte, sz, cor, b) => `<w:rPr><w:rFonts w:ascii="${fonte}" w:hAnsi="${fonte}" w:cs="${fonte}"/>${b ? '<w:b/>' : ''}<w:color w:val="${cor}"/><w:sz w:val="${Math.round(sz * 2)}"/></w:rPr>`;
         corpo += `<w:p><w:pPr>${i ? '<w:pageBreakBefore/>' : ''}<w:spacing w:before="0" w:after="0" w:line="${tw(Mm.lParaN)}" w:lineRule="exact"/><w:jc w:val="center"/></w:pPr><w:r>${rp('Arial', 14, '1E4FB8', 1)}<w:t>Certificamos que</w:t></w:r></w:p>`;
         const nl = 1, lh = 14, fz = Math.min(tamNomeMm(nm), 10.6), pad = 0;
         corpo += `<w:p><w:pPr><w:spacing w:before="${tw(pad)}" w:after="${tw(pad)}" w:line="${tw(lh)}" w:lineRule="exact"/><w:jc w:val="center"/></w:pPr><w:r>${rp('Arial Black', fz * 2.835 * .9, '0B2A6B', 1)}<w:t xml:space="preserve">${X(nm)}</w:t></w:r></w:p>`;
-        corpo += `<w:p><w:pPr><w:spacing w:before="${tw(Mm.antesMsg)}" w:after="0" w:line="${tw(Mm.lMsg)}" w:lineRule="exact"/><w:ind w:left="${tw(Mm.msgRec)}" w:right="${tw(Mm.msgRec)}"/><w:jc w:val="center"/>${fim && gi < grupos.length - 1 ? sect : ''}</w:pPr><w:r>${rp('Arial', 12.5, '1D2B4F', 0)}<w:t xml:space="preserve">${X(msg(t))}</w:t></w:r></w:p>`;
+        corpo += `<w:p><w:pPr><w:spacing w:before="${tw(Mm.antesMsg)}" w:after="0" w:line="${tw(Mm.lMsg)}" w:lineRule="exact"/><w:ind w:left="${tw(Mm.msgRec)}" w:right="${tw(Mm.msgRec)}"/><w:jc w:val="center"/>${fim && gi < grupos.length - 1 ? sect : ''}</w:pPr><w:r>${rp('Arial', 12.5, '1D2B4F', 0)}<w:t xml:space="preserve">${X(msg(t, info))}</w:t></w:r></w:p>`;
         if (fim && gi === grupos.length - 1) corpo += sect; });
     }
     baixar(await docx(corpo, [], cabs), `Certificados-${st.bim}-Bimestre-${st.ano}.docx`);
@@ -186,23 +192,23 @@
   /* ---------- puxar do diário e do AEE ---------- */
   async function puxarNota10() {
     const D = window.seiDados; if (!D) return; const [al, bol] = await Promise.all([D.listar('alunos'), D.listar('boletins')]); const av = st.bim.replace('º', 'ª') + ' Avaliação';
-    const l = al.filter(a => { const ns = ((((bol.find(b => b.id === a.id) || {}).anos || {})[st.ano]) || {}).notas || {}; return Object.values(ns).some(d => +d[av] === 10); }).map(a => a.nome).sort();
+    const l = al.filter(a => { const ns = ((((bol.find(b => b.id === a.id) || {}).anos || {})[st.ano]) || {}).notas || {}; return Object.values(ns).some(d => +d[av] === 10); }).sort((a, b) => a.nome.localeCompare(b.nome)).map(a => a.nome + (a.turma ? ' — ' + a.turma : ''));
     if (!l.length) return alert(`Nenhum aluno com nota 10 na ${av} de ${st.ano} no diário deste aparelho. Digite os nomes.`); st.nota10 = l.join('\n'); guardar(); desenhar(); alert(l.length + ' aluno(s) com nota 10 na ' + av + '.');
   }
   function puxarListao() {
-    let l = []; try { const x = JSON.parse(localStorage.getItem('sei-listao') || 'null'); l = ((x && x.turmas) || []).flatMap(t => (t.nomes || '').split(/\r?\n/).map(n => n.replace(/^\s*\d+[\s.)-]*/, '').replace(/\s*\*+\s*$/, '').trim()).filter(Boolean)); } catch (e) {}
+    let l = []; try { const x = JSON.parse(localStorage.getItem('sei-listao') || 'null'); l = ((x && x.turmas) || []).flatMap(t => (t.nomes || '').split(/\r?\n/).map(n => n.replace(/^\s*\d+[\s.)-]*/, '').replace(/\s*\*+\s*$/, '').trim()).filter(Boolean).map(n => n + (t.turma ? ' — ' + t.turma : ''))); } catch (e) {}
     if (!l.length) return alert('O listão dos aprovados deste aparelho está vazio. Monte o listão primeiro ou digite os nomes.'); st.aprovado = l.join('\n'); guardar(); desenhar(); alert(l.length + ' aluno(s) aprovados trazidos do listão.');
   }
   async function puxarAee() {
-    const D = window.seiDados, l = new Set(); if (D) (await D.listar('alunos')).filter(a => a.aee && (a.situacao || 'Ativo') === 'Ativo').forEach(a => l.add(a.nome));
-    await new Promise(ok => { try { const r = indexedDB.open('sei-aee'); r.onsuccess = () => { const db = r.result; if (!db.objectStoreNames.contains('alunos')) return ok(); const q = db.transaction('alunos').objectStore('alunos').getAll(); q.onsuccess = () => { (q.result || []).forEach(a => a.nome && l.add(a.nome)); ok(); }; q.onerror = ok; }; r.onerror = ok; } catch (e) { ok(); } });
-    if (!l.size) return alert('Nenhum aluno do AEE cadastrado neste aparelho. Digite os nomes.'); st.destaque = [...l].sort().join('\n'); guardar(); desenhar(); alert(l.size + ' aluno(s) do AEE.');
+    const D = window.seiDados, l = new Map(), k = n => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); if (D) (await D.listar('alunos')).filter(a => a.aee && (a.situacao || 'Ativo') === 'Ativo').forEach(a => l.set(k(a.nome), a.nome + (a.turma ? ' — ' + a.turma : '')));
+    await new Promise(ok => { try { const r = indexedDB.open('sei-aee'); r.onsuccess = () => { const db = r.result; if (!db.objectStoreNames.contains('alunos')) return ok(); const q = db.transaction('alunos').objectStore('alunos').getAll(); q.onsuccess = () => { (q.result || []).forEach(a => { if (!a.nome) return; const s2 = a.serie || '', c = a.classe || ''; const v = a.nome + (s2 || c ? ' — ' + [s2, c ? 'turma ' + c : ''].filter(Boolean).join(', ') : ''); if (!l.has(k(a.nome)) || c) l.set(k(a.nome), v); }); ok(); }; q.onerror = ok; }; r.onerror = ok; } catch (e) { ok(); } });
+    if (!l.size) return alert('Nenhum aluno do AEE cadastrado neste aparelho. Digite os nomes.'); st.destaque = [...l.values()].sort((a, b) => a.localeCompare(b)).join('\n'); guardar(); desenhar(); alert(l.size + ' aluno(s) do AEE.');
   }
 
   /* ---------- tela ---------- */
   let prevVez = 0;
   async function previa() {
-    const vez = ++prevVez, box = $('#ct-prev'); if (!box) return; const n1 = nomes('nota10'), n2 = nomes('destaque');
+    const vez = ++prevVez, box = $('#ct-prev'); if (!box) return; /* ano e turma vêm de cada linha */ const n1 = nomes('nota10'), n2 = nomes('destaque');
     const n3 = nomes('aprovado'), itens = [['nota10', n1[0] || 'Nome do Aluno'], ...(n2.length ? [['destaque', n2[0]]] : []), ...(n3.length ? [['aprovado', n3[0]]] : [])], cvs = [], meds = [];
     for (const [t, n] of itens) cvs.push(await render(certificado(t, n), 60));
     for (const t of TIPOS_L) meds.push(await render(medalha(t), 110, true));
@@ -216,10 +222,11 @@
       <label>Mensagem do Aluno Nota 10 <small>({BIMESTRE} e {ANO} são trocados sozinhos)</small><textarea name="txt_nota10" style="min-height:70px">${esc(st.txt_nota10)}</textarea></label>
       <label>Mensagem do Aluno Destaque (AEE)<textarea name="txt_destaque" style="min-height:70px">${esc(st.txt_destaque)}</textarea></label><label>Mensagem do Aluno Aprovado<textarea name="txt_aprovado" style="min-height:70px">${esc(st.txt_aprovado)}</textarea></label><div class="es-acoes" style="margin:0"><button type="button" class="b" id="ct-padrao">↺ Mensagens padrão</button></div></form>
       <div class="es-g2" style="margin-top:14px">
-        <div class="lt-turma" style="--c:#ff2bd6"><div class="es-linha"><b style="flex:1;font-size:17px">⭐ Aluno Nota 10</b><span class="chip">${n1.length}</span><button class="b" id="ct-p10">↧ Puxar do diário</button></div><textarea data-l="nota10" placeholder="Um nome por linha">${esc(st.nota10)}</textarea></div>
-        <div class="lt-turma" style="--c:#00b8d9"><div class="es-linha"><b style="flex:1;font-size:17px">💙 Aluno Destaque (AEE)</b><span class="chip">${n2.length}</span><button class="b" id="ct-paee">↧ Puxar do AEE</button></div><textarea data-l="destaque" placeholder="Um nome por linha">${esc(st.destaque)}</textarea></div>
-        <div class="lt-turma" style="--c:#ff9a1f"><div class="es-linha"><b style="flex:1;font-size:17px">🎓 Aluno Aprovado</b><span class="chip">${n3.length}</span><button class="b" id="ct-plist">↧ Puxar do listão</button></div><textarea data-l="aprovado" placeholder="Um nome por linha">${esc(st.aprovado)}</textarea></div></div>
+        <div class="lt-turma" style="--c:#ff2bd6"><div class="es-linha"><b style="flex:1;font-size:17px">⭐ Aluno Nota 10</b><span class="chip">${n1.length}</span><button class="b" id="ct-p10">↧ Puxar do diário</button></div><textarea data-l="nota10" placeholder="Um aluno por linha. Ex.: Ana Souza — 6º ano, turma A">${esc(st.nota10)}</textarea></div>
+        <div class="lt-turma" style="--c:#00b8d9"><div class="es-linha"><b style="flex:1;font-size:17px">💙 Aluno Destaque (AEE)</b><span class="chip">${n2.length}</span><button class="b" id="ct-paee">↧ Puxar do AEE</button></div><textarea data-l="destaque" placeholder="Um aluno por linha. Ex.: Ana Souza — 6º ano, turma A">${esc(st.destaque)}</textarea></div>
+        <div class="lt-turma" style="--c:#ff9a1f"><div class="es-linha"><b style="flex:1;font-size:17px">🎓 Aluno Aprovado</b><span class="chip">${n3.length}</span><button class="b" id="ct-plist">↧ Puxar do listão</button></div><textarea data-l="aprovado" placeholder="Um aluno por linha. Ex.: Ana Souza — 6º ano, turma A">${esc(st.aprovado)}</textarea></div></div>
       <div class="es-acoes" style="margin-top:14px"><button class="b main" id="ct-cpdf">📄 Certificados (PDF)</button><button class="b" id="ct-cdoc">⬇ Certificados (Word)</button><button class="b main" id="ct-mpdf">🏅 Medalhas (PDF)</button><button class="b" id="ct-mdoc">⬇ Medalhas (Word)</button></div>
+      <p class="es-dica">💡 Ao <b>puxar</b>, cada aluno vem com o <b>ano e a turma</b>, e eles entram sozinhos no texto do certificado. Para digitar, use: <b>Nome — 6º ano, turma A</b> (o que faltar fica em branco para escrever à mão).</p>
       <p class="es-dica">${tot ? `Vai gerar <b>${tot} certificado(s)</b> e <b>${tot} medalha(s)</b> em ${Math.ceil(tot / (g.col * g.lin))} folha(s). Imprima em tamanho real (100%).` : 'Coloque os nomes para gerar.'}</p>
       <h2 style="margin-top:10px">👀 Prévia</h2><div class="ct-prev" id="ct-prev"><p class="es-dica">⏳ Desenhando…</p></div></section>`;
     let t = null; const f = $('#ct-f'); f.oninput = f.onchange = e => { const d = new FormData(f); Object.assign(st, { bim: d.get('bim'), ano: d.get('ano').trim(), tamMed: +d.get('tamMed'), txt_nota10: d.get('txt_nota10'), txt_destaque: d.get('txt_destaque'), txt_aprovado: d.get('txt_aprovado') }); guardar(); if (e.type === 'change' && e.target.tagName === 'SELECT') return desenhar(); clearTimeout(t); t = setTimeout(previa, 700); };
