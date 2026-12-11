@@ -15,6 +15,10 @@
   const CHAVE = 'sei-certificados2';
   let st = { bim: '3º', ano: String(new Date().getFullYear()), nota10: '', destaque: '', aprovado: '', txt_nota10: TIPOS.nota10.texto, txt_destaque: TIPOS.destaque.texto, txt_aprovado: TIPOS.aprovado.texto, tamMed: 33 };
   try { const v = JSON.parse(localStorage.getItem(CHAVE) || '{}'); if (!v.msgV3) { delete v.txt_nota10; delete v.txt_destaque; delete v.txt_aprovado; v.msgV3 = 1; } Object.assign(st, v); } catch (e) {}
+  const hojeISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  if (!st.dataManual || !st.data) st.data = hojeISO();
+  const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const dataTxt = () => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(st.data || ''); return m ? `${+m[3]} de ${MESES[+m[2] - 1]} de ${m[1]}` : `____ de ______________ de ${esc(st.ano)}`; };
   const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(st)); } catch (e) {} };
   const nomes = tipo => (st[tipo] || '').split(/\r?\n/).map(s => s.replace(/^\s*\d+[\s.)-]*/, '').trim()).filter(Boolean);
   // no certificado o nome sai com iniciais maiúsculas
@@ -98,7 +102,7 @@
       <div class="cn-txt"><div class="cn-para"${some}>Certificamos que</div>
         <div class="cn-nome"><span style="font-size:${tamNomeMm(nm)}mm${semTexto ? ';visibility:hidden' : ''}">${esc(nm)}</span></div>
         <p class="cn-msg"${some}>${esc(msg(tipo, info))}</p>
-        <div class="cn-data">São Miguel do Guamá – PA, ____ de ______________ de ${esc(st.ano)}.</div>
+        <div class="cn-data">São Miguel do Guamá – PA, ${dataTxt()}.</div>
         <div class="cn-ass"><div><i></i>Direção</div><div><i></i>Coordenação Pedagógica</div></div></div>
       <img class="cn-masc" src="assets/docs/mascote-sei.png?v=14" alt="">
       <div class="cn-frase">INCENTIVO É SÓ PARA <b>QUEM ACREDITA.</b></div>
@@ -219,6 +223,7 @@
     $('#ct').innerHTML = `<section class="es-sec"><h2>🏅 Certificados e medalhas</h2><p class="es-dica">Arte nova da escola, no estilo dos nossos posts. Escolha o bimestre (o certificado de aprovado é do ano letivo), coloque os nomes e baixe os <b>certificados</b> (um por folha A4 deitada) e as <b>medalhas</b>, em PDF ou Word.</p>
       <form class="es-form" id="ct-f"><div class="es-g3"><label>Bimestre<select name="bim">${['1º', '2º', '3º', '4º'].map(b => `<option ${b === st.bim ? 'selected' : ''}>${b}</option>`).join('')}</select></label><label>Ano<input name="ano" inputmode="numeric" value="${esc(st.ano)}"></label>
       <label>Tamanho da medalha<select name="tamMed">${[[33, '3,3 cm'], [40, '4 cm'], [50, '5 cm']].map(([v, t]) => [v, `${t} (${grade(v).col * grade(v).lin} por folha)`]).map(([v, t]) => `<option value="${v}" ${+st.tamMed === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
+      <div class="es-linha" style="align-items:flex-end;gap:8px;flex-wrap:wrap"><label style="flex:1;min-width:180px">Data do certificado<input type="date" name="data" value="${esc(st.data || '')}"></label><button type="button" class="b" id="ct-hoje">📅 Hoje</button></div>
       <label>Mensagem do Aluno Nota 10 <small>({BIMESTRE} e {ANO} são trocados sozinhos)</small><textarea name="txt_nota10" style="min-height:70px">${esc(st.txt_nota10)}</textarea></label>
       <label>Mensagem do Aluno Destaque (AEE)<textarea name="txt_destaque" style="min-height:70px">${esc(st.txt_destaque)}</textarea></label><label>Mensagem do Aluno Aprovado<textarea name="txt_aprovado" style="min-height:70px">${esc(st.txt_aprovado)}</textarea></label><div class="es-acoes" style="margin:0"><button type="button" class="b" id="ct-padrao">↺ Mensagens padrão</button></div></form>
       <div class="es-g2" style="margin-top:14px">
@@ -226,16 +231,17 @@
         <div class="lt-turma" style="--c:#00b8d9"><div class="es-linha"><b style="flex:1;font-size:17px">💙 Aluno Destaque (AEE)</b><span class="chip">${n2.length}</span><button class="b" id="ct-paee">↧ Puxar do AEE</button></div><textarea data-l="destaque" placeholder="Um aluno por linha. Ex.: Ana Souza — 6º ano, turma A">${esc(st.destaque)}</textarea></div>
         <div class="lt-turma" style="--c:#ff9a1f"><div class="es-linha"><b style="flex:1;font-size:17px">🎓 Aluno Aprovado</b><span class="chip">${n3.length}</span><button class="b" id="ct-plist">↧ Puxar do listão</button></div><textarea data-l="aprovado" placeholder="Um aluno por linha. Ex.: Ana Souza — 6º ano, turma A">${esc(st.aprovado)}</textarea></div></div>
       <div class="es-acoes" style="margin-top:14px"><button class="b main" id="ct-cpdf">📄 Certificados (PDF)</button><button class="b" id="ct-cdoc">⬇ Certificados (Word)</button><button class="b main" id="ct-mpdf">🏅 Medalhas (PDF)</button><button class="b" id="ct-mdoc">⬇ Medalhas (Word)</button></div>
-      <p class="es-dica">💡 Ao <b>puxar</b>, cada aluno vem com o <b>ano e a turma</b>, e eles entram sozinhos no texto do certificado. Para digitar, use: <b>Nome — 6º ano, turma A</b> (o que faltar fica em branco para escrever à mão).</p>
+      <p class="es-dica">💡 Ao <b>puxar</b>, cada aluno vem com o <b>ano e a turma</b>, e eles entram sozinhos no texto do certificado. Para digitar, use: <b>Nome — 6º ano, turma A</b> (o que faltar fica em branco para escrever à mão). A <b>data do certificado</b> já vem com a data de hoje; troque se precisar, ou apague para escrever à mão.</p>
       <p class="es-dica">${tot ? `Vai gerar <b>${tot} certificado(s)</b> e <b>${tot} medalha(s)</b> em ${Math.ceil(tot / (g.col * g.lin))} folha(s). Imprima em tamanho real (100%).` : 'Coloque os nomes para gerar.'}</p>
       <h2 style="margin-top:10px">👀 Prévia</h2><div class="ct-prev" id="ct-prev"><p class="es-dica">⏳ Desenhando…</p></div></section>`;
-    let t = null; const f = $('#ct-f'); f.oninput = f.onchange = e => { const d = new FormData(f); Object.assign(st, { bim: d.get('bim'), ano: d.get('ano').trim(), tamMed: +d.get('tamMed'), txt_nota10: d.get('txt_nota10'), txt_destaque: d.get('txt_destaque'), txt_aprovado: d.get('txt_aprovado') }); guardar(); if (e.type === 'change' && e.target.tagName === 'SELECT') return desenhar(); clearTimeout(t); t = setTimeout(previa, 700); };
+    let t = null; const f = $('#ct-f'); f.oninput = f.onchange = e => { const d = new FormData(f); Object.assign(st, { bim: d.get('bim'), ano: d.get('ano').trim(), tamMed: +d.get('tamMed'), data: d.get('data') || '', dataManual: (d.get('data') || '') !== hojeISO(), txt_nota10: d.get('txt_nota10'), txt_destaque: d.get('txt_destaque'), txt_aprovado: d.get('txt_aprovado') }); guardar(); if (e.type === 'change' && e.target.tagName === 'SELECT') return desenhar(); clearTimeout(t); t = setTimeout(previa, 700); };
     document.querySelectorAll('[data-l]').forEach(x => { x.oninput = () => { st[x.dataset.l] = x.value; guardar(); }; x.onchange = desenhar; });
     previa();
   }
   document.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b || !b.id.startsWith('ct-')) return;
     if (b.id === 'ct-padrao') { st.txt_nota10 = TIPOS.nota10.texto; st.txt_destaque = TIPOS.destaque.texto; st.txt_aprovado = TIPOS.aprovado.texto; guardar(); return desenhar(); }
+    if (b.id === 'ct-hoje') { st.data = hojeISO(); st.dataManual = false; guardar(); return desenhar(); }
     if (b.id === 'ct-p10') return puxarNota10();
     if (b.id === 'ct-paee') return puxarAee();
     if (b.id === 'ct-plist') return puxarListao();
