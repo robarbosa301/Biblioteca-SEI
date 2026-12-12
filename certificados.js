@@ -94,6 +94,20 @@
   // folha do certificado (A4 deitada, em mm). semTexto: só a arte, para o fundo do Word
   function certificado(tipo, nome, semTexto) {
     const info = parte(nome), T = TIPOS[tipo], el = document.createElement('div'), nm = bonito(info.nome), some = semTexto ? ' style="visibility:hidden"' : ''; el.className = 'ct-art cn';
+    // Nota 10: continua o modelo publicado até a arte nova ser aprovada
+    if (tipo === 'nota10') { el.innerHTML = `<img class="cn-fundo" src="assets/certificados/fundo-nota10.jpg?v=3" alt=""><div class="cn-veu"></div><div class="cn-moldura"></div>
+      <div class="cn-papel-logo"></div><img class="cn-logo" src="assets/docs/logo-sei.png" alt="">
+      <div class="cn-tit">CERTIFICADO</div><div class="cn-sub">DE RECONHECIMENTO · ${esc(st.bim)} BIMESTRE · ${esc(st.ano)}</div>
+      <img class="cn-titulo t-nota10" src="assets/certificados/titulo-nota10-atual.webp?v=2" alt="">
+      <div class="cn-card"></div>
+      <div class="cn-txt"><div class="cn-para"${some}>Certificamos que</div>
+        <div class="cn-nome"><span style="font-size:${tamNomeMm(nm)}mm${semTexto ? ';visibility:hidden' : ''}">${esc(nm)}</span></div>
+        <p class="cn-msg"${some}>${esc(msg(tipo, info))}</p>
+        <div class="cn-data">São Miguel do Guamá – PA, ${dataTxt()}.</div>
+        <div class="cn-ass"><div><i></i>Direção</div><div><i></i>Coordenação Pedagógica</div></div></div>
+      <img class="cn-masc" src="assets/docs/mascote-sei.png?v=14" alt="">
+      <div class="cn-frase">INCENTIVO É SÓ PARA <b>QUEM ACREDITA.</b></div>
+      <div class="cn-legal">Credenciado pelo Certificado nº 059, de 17/04/2006 · Autorizado pela Resolução nº 614, de 14/11/2024 – CEE/PA · Código INEP 15590798</div>`; return el; }
     el.classList.add('cn3', 'cn6', 'k-' + tipo);
     el.innerHTML = `<img class="c3-fundo" src="assets/certificados/${tipo === 'nota10' ? 'fundo-gerado-sem-trofeu.jpg?v=1' : 'fundo-gerado.jpg?v=2'}" alt=""><div class="cn-moldura"></div>
       <div class="cn-papel-logo"></div><img class="cn-logo" src="assets/docs/logo-sei.png" alt="">
@@ -183,6 +197,7 @@
   // posições (mm) do texto no certificado — as mesmas do CSS (.ca-para, .ca-nome, .ca-msg)
   // mede no próprio desenho onde ficam as linhas do texto (mm), para o Word cair no mesmo lugar
   function medir(t, nome) {
+    if (t === 'nota10') return { para: Mm.para, lPara: Mm.lParaN, lNome: Mm.lNome, antesMsg: Mm.antesMsg, lMsg: Mm.lMsg, fMsg: 12.5, fPara: 14, lado: Mm.esq };
     const el = certificado(t, nome, true), fora = document.createElement('div'); Object.assign(fora.style, { position: 'absolute', left: '-4000px', top: '0' }); fora.append(el); document.body.append(fora);
     const k = 297 / el.getBoundingClientRect().width, b = el.getBoundingClientRect(), q = c => el.querySelector(c).getBoundingClientRect(), cs = c => getComputedStyle(el.querySelector(c));
     const pa = q('.cn-para'), no = q('.cn-nome'), me = q('.cn-msg'), tx = q('.c2-txt');
