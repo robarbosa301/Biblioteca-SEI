@@ -365,7 +365,7 @@
   const opts = (rot, lista, v) => `<p class="ae-op"><b>${rot}:</b> ${lista.map(x => `${v === x ? '☒' : '☐'} ${esc(x)}`).join('&nbsp;&nbsp;&nbsp; ')}</p>`;
   const rotV = (r, v, n) => v ? `<p class="ae-q"><b>${r}:</b> ${br(v)}</p>` : `<p class="ae-q"><b>${r}:</b></p>${linhasV(n || 1)}`;
   const blocoL = (t, v, n) => v ? bloco(t, v) : `<div class="doc-b ae-bl"><h4>${t}</h4></div>${linhasV(n || 3)}`;
-  const fecho = (x, nomes) => `<p class="doc-fim ae-data">São Miguel do Guamá — PA, ${dataExt(x.data)}.</p>${assin(nomes)}`;
+  const fecho = (x, nomes, margemData = false) => `<p class="doc-fim ae-data"${margemData ? ' style="padding-right:4mm"' : ''}>São Miguel do Guamá — PA, ${dataExt(x.data)}.</p>${assin(nomes)}`;
   function docEoca(a, x) {
     const r = x.resp || [];
     return cab('ENTREVISTA OPERATIVA CENTRADA NA APRENDIZAGEM') + `<table class="doc-id">${linha('Nome', esc(a.nome))}${linha('Idade', esc(idade(a.nascimento)))}${linha('Escola', esc(x.escola || 'Sistema de Ensino Incentivo'))}${linha('Ano', esc(serieA(a)))}${linha('Data da entrevista', fmt(x.data))}</table>`
@@ -417,7 +417,7 @@
       + secA('6. ENCAMINHAMENTOS E RECOMENDAÇÕES') + '<p class="ae-r">Considerando as observações realizadas durante o acompanhamento no AEE, recomenda-se para o próximo ano letivo:</p>' + ckTab(RFA_ENC.map(t => t + ';'), (x.enc || []).map(t => t + ';'), 1)
       + rotV('Recomendações específicas', x.recomendacoes, 2)
       + secA('CONSIDERAÇÕES FINAIS') + resp(x.consideracoes, 6)
-      + fecho(x, [`<b>${esc(x.profissional || '')}</b><br>${esc(x.cargo || 'Professor(a) do AEE')}`, `<b>${esc(x.diretora || '')}</b><br>${esc(x.cargoDir || 'Direção')}`]);
+      + fecho(x, [`<b>${esc(x.profissional || '')}</b><br>${esc(x.cargo || 'Professor(a) do AEE')}`, `<b>${esc(x.diretora || '')}</b><br>${esc(x.cargoDir || 'Direção')}`], true);
   }
   const DOC_FN = { eoca: docEoca, pdi: docPdi, rda: docRda, rea: docRea, rfa: docRfa };
   const docDe = async (tipo, id) => id ? (await todos('docs')).find(o => o.id === id) : Object.assign(novoDoc(tipo), { data: '' });
@@ -473,7 +473,7 @@
   }
   async function baixarAee(fmt, tipo, id) {
     const xs = tipo === 'atend' ? (await todos('atend')).find(x => x.id === id) : tipo === 'pei' ? (await todos('pei')).find(x => x.id === id) : DOC_FN[tipo] ? await docDe(tipo, id) : null;
-    await prepFolha(tipo, xs); const h = await montarDoc(tipo, id); const nome = ({ perfil: 'Ficha do aluno', atend: 'Ficha de atendimento', pei: 'PEI', parecer: 'Parecer neuropsicopedagógico', 'atend-todos': 'Atendimentos', eoca: 'EOCA', pdi: 'PDI', rda: 'RDA', rea: 'REA' })[tipo] + ' - ' + atual.nome;
+    await prepFolha(tipo, xs); const h = await montarDoc(tipo, id); const nome = ({ perfil: 'Ficha do aluno', atend: 'Ficha de atendimento', pei: 'PEI', parecer: 'Parecer neuropsicopedagógico', 'atend-todos': 'Atendimentos', eoca: 'EOCA', pdi: 'PDI', rda: 'RDA', rea: 'REA', rfa: 'Relatório Final do AEE' })[tipo] + ' - ' + atual.nome;
     return fmt === 'pdf' ? seiBaixar.pdf(h, nome, FOLHA) : seiBaixar.word(h, nome, '', FOLHA);
   }
   async function imprimir(tipo, id) {
