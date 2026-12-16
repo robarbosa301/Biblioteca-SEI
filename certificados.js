@@ -29,8 +29,9 @@
     return { nome: nome.trim(), serie: (m[1] || '').replace(/,\s*$/, '').trim(), turma: (m[2] || '').trim() }; };
   const serieTxt = s => s.replace(/\s*\(Médio\)/i, ' do Ensino Médio').replace(/\s*\(Convênio\)/i, ' (Convênio)');
   const msg = (tipo, info) => { let t = (st['txt_' + tipo] || TIPOS[tipo].texto).replace(/\{BIMESTRE\}/g, st.bim).replace(/\{ANO\}/g, st.ano);
-    if (info && info.serie) t = t.replace(/_+\s*ano\b/, /ano|série|pré|maternal/i.test(info.serie) ? serieTxt(info.serie) : info.serie + ' ano');
-    if (info && info.turma) t = t.replace(/turma\s*_+/, 'turma ' + info.turma); return t; };
+    if (info && info.serie) { const sv = /ano|série|pré|maternal/i.test(info.serie) ? serieTxt(info.serie) : info.serie + ' ano';
+      t = /_+\s*ano\b/.test(t) ? t.replace(/_+\s*ano\b/, sv) : t.replace(/(do\(a\)\s*)_*\s*ano\b/i, (m, a) => a + sv); }
+    if (info && info.turma) t = /turma\s*_+/.test(t) ? t.replace(/turma\s*_+/, 'turma ' + info.turma) : t.replace(/\bturma(?=\s*[,.])/i, 'turma ' + info.turma); return t; };
   const carregar = (g, src) => window[g] ? Promise.resolve() : new Promise((ok, er) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = er; document.head.append(s); });
 
   /* ---------- artes ---------- */
