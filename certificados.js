@@ -133,7 +133,7 @@
   const lista = () => TIPOS_L.flatMap(t => nomes(t).map(n => [t, n]));
   async function certificadosPdf(aviso) {
     const l = lista(); if (!l.length) return alert('Coloque pelo menos um nome.'); const doc = await novoPdf('l');
-    for (const [i, [t, n]] of l.entries()) { aviso(`⏳ ${i + 1} de ${l.length}…`); const cv = await render(certificado(t, n), 170); if (i) doc.addPage('a4', 'l'); doc.addImage(cv.toDataURL('image/jpeg', .95), 'JPEG', 0, 0, 297, 210, undefined, 'FAST'); }
+    for (const [i, [t, n]] of l.entries()) { aviso(`⏳ ${i + 1} de ${l.length}…`); const cv = await render(certificado(t, n), 300); if (i) doc.addPage('a4', 'l'); doc.addImage(cv.toDataURL('image/jpeg', .95), 'JPEG', 0, 0, 297, 210, undefined, 'FAST'); }
     (window.seiBaixar ? seiBaixar.entregar(doc.output('blob'), `Certificados-${st.bim}-Bimestre-${st.ano}.pdf`, 'PDF') : doc.save(`Certificados-${st.bim}-Bimestre-${st.ano}.pdf`));
   }
   // grade das medalhas na folha A4 em pé, conforme o tamanho escolhido
@@ -169,7 +169,7 @@
     const grupos = TIPOS_L.map(t => [t, nomes(t)]).filter(g => g[1].length); if (!grupos.length) return alert('Coloque pelo menos um nome.');
     const cabs = []; let corpo = '';
     for (const [gi, [t, ns]] of grupos.entries()) {
-      aviso('⏳ Desenhando a arte…'); const P = medir(t, ns[0]); const cv = await render(certificado(t, ns[0], true), 250);
+      aviso('⏳ Desenhando a arte…'); const P = medir(t, ns[0]); const cv = await render(certificado(t, ns[0], true), 300);
       cabs.push({ rid: 'rF' + gi, arq: `fundo-${t}.jpeg`, dados: await (await fetch(cv.toDataURL('image/jpeg', .95))).arrayBuffer(), xml: desenho('rF' + gi, 900 + gi, 297 * 36000, 210 * 36000, true) });
       const sect = `<w:sectPr><w:headerReference w:type="default" r:id="rH${gi + 1}"/><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="${tw(P.para)}" w:right="${tw(P.lado)}" w:bottom="${tw(8)}" w:left="${tw(P.lado)}" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>`;
       ns.forEach((n, i) => { const info = parte(n), nm = bonito(info.nome), fim = i === ns.length - 1, rp = (fonte, sz, cor, b) => `<w:rPr><w:rFonts w:ascii="${fonte}" w:hAnsi="${fonte}" w:cs="${fonte}"/>${b ? '<w:b/>' : ''}<w:color w:val="${cor}"/><w:sz w:val="${Math.round(sz * 2)}"/></w:rPr>`;
