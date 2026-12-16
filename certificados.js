@@ -121,7 +121,7 @@
   async function render(el, dpi, transparente) {
     if (!umPng) { await prepararUm(); const im = el.querySelector('.ca-um img'); if (im) im.src = umPng; }
     const fora = document.createElement('div'); Object.assign(fora.style, { position: 'absolute', left: '0', top: '0', zIndex: '-5', pointerEvents: 'none' }); fora.append(el); document.body.append(fora);
-    await Promise.all([...el.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))); if (document.fonts) { await document.fonts.load('10px SeiRubik'); await document.fonts.load('10px SeiPoppins'); }
+    await Promise.all([...el.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))); if (document.fonts) { await document.fonts.load('10px SeiRubik'); await document.fonts.load('10px SeiPoppins'); await document.fonts.load('10px SeiInter'); await document.fonts.load('10px SeiBarlow'); }
     await carregar('html2canvas', 'assets/vendor/html2canvas-1.4.1.min.js');
     const r = el.getBoundingClientRect(); const cv = await html2canvas(el, { ignoreElements: n => n.parentElement === document.body && !n.contains(el), scale: dpi / 96, useCORS: true, backgroundColor: transparente ? null : '#ffffff', logging: false, x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height, windowWidth: Math.max(document.documentElement.clientWidth, Math.ceil(r.width)), windowHeight: Math.max(innerHeight, Math.ceil(r.height)), scrollX: 0, scrollY: 0 });
     fora.remove(); return cv;
@@ -132,7 +132,7 @@
   const lista = () => TIPOS_L.flatMap(t => nomes(t).map(n => [t, n]));
   async function certificadosPdf(aviso) {
     const l = lista(); if (!l.length) return alert('Coloque pelo menos um nome.'); const doc = await novoPdf('l');
-    for (const [i, [t, n]] of l.entries()) { aviso(`⏳ ${i + 1} de ${l.length}…`); const cv = await render(certificado(t, n), 170); if (i) doc.addPage('a4', 'l'); doc.addImage(cv.toDataURL('image/jpeg', .9), 'JPEG', 0, 0, 297, 210, undefined, 'FAST'); }
+    for (const [i, [t, n]] of l.entries()) { aviso(`⏳ ${i + 1} de ${l.length}…`); const cv = await render(certificado(t, n), 170); if (i) doc.addPage('a4', 'l'); doc.addImage(cv.toDataURL('image/jpeg', .95), 'JPEG', 0, 0, 297, 210, undefined, 'FAST'); }
     (window.seiBaixar ? seiBaixar.entregar(doc.output('blob'), `Certificados-${st.bim}-Bimestre-${st.ano}.pdf`, 'PDF') : doc.save(`Certificados-${st.bim}-Bimestre-${st.ano}.pdf`));
   }
   // grade das medalhas na folha A4 em pé, conforme o tamanho escolhido
@@ -168,8 +168,8 @@
     const grupos = TIPOS_L.map(t => [t, nomes(t)]).filter(g => g[1].length); if (!grupos.length) return alert('Coloque pelo menos um nome.');
     const cabs = []; let corpo = '';
     for (const [gi, [t, ns]] of grupos.entries()) {
-      aviso('⏳ Desenhando a arte…'); const P = medir(t, ns[0]); const cv = await render(certificado(t, ns[0], true), 170);
-      cabs.push({ rid: 'rF' + gi, arq: `fundo-${t}.jpeg`, dados: await (await fetch(cv.toDataURL('image/jpeg', .9))).arrayBuffer(), xml: desenho('rF' + gi, 900 + gi, 297 * 36000, 210 * 36000, true) });
+      aviso('⏳ Desenhando a arte…'); const P = medir(t, ns[0]); const cv = await render(certificado(t, ns[0], true), 250);
+      cabs.push({ rid: 'rF' + gi, arq: `fundo-${t}.jpeg`, dados: await (await fetch(cv.toDataURL('image/jpeg', .95))).arrayBuffer(), xml: desenho('rF' + gi, 900 + gi, 297 * 36000, 210 * 36000, true) });
       const sect = `<w:sectPr><w:headerReference w:type="default" r:id="rH${gi + 1}"/><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="${tw(P.para)}" w:right="${tw(P.lado)}" w:bottom="${tw(8)}" w:left="${tw(P.lado)}" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>`;
       ns.forEach((n, i) => { const info = parte(n), nm = bonito(info.nome), fim = i === ns.length - 1, rp = (fonte, sz, cor, b) => `<w:rPr><w:rFonts w:ascii="${fonte}" w:hAnsi="${fonte}" w:cs="${fonte}"/>${b ? '<w:b/>' : ''}<w:color w:val="${cor}"/><w:sz w:val="${Math.round(sz * 2)}"/></w:rPr>`;
         corpo += `<w:p><w:pPr>${i ? '<w:pageBreakBefore/>' : ''}<w:spacing w:before="0" w:after="0" w:line="${tw(P.lPara)}" w:lineRule="exact"/><w:jc w:val="center"/></w:pPr><w:r>${rp('Arial', P.fPara, '1E4FB8', 1)}<w:t>Certificamos que</w:t></w:r></w:p>`;
