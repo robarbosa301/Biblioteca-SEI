@@ -325,3 +325,8 @@ body.at-home.home-ensino .ensino-voltar{display:inline-flex;position:absolute;z-
  body.at-home:not(.home-ensino) .portal-home .home-extra{order:2;width:100%;padding:6px 0 4px}
  body.at-home:not(.home-ensino) .portal-home .home-extra .extra-card{width:calc((100% - 54px)/4)}
 }
+
+/* ===== Telas largas (≥1400px): usa mais a largura, menos faixa vazia nas laterais ===== */
+@media screen and (min-width:1400px){
+ .portal-home,body>header,.wrap{max-width:min(1680px,94vw)}
+}
