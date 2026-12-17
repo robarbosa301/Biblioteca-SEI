@@ -110,7 +110,7 @@
       <img class="c3-titulo t-${tipo}" src="assets/certificados/titulo-${tipo === 'nota10' ? 'nota10-novo' : tipo}.webp?v=27" alt="">
       <img class="c6-masc" src="assets/certificados/mascote-sentado.webp?v=2" alt="">
       <div class="c2-card"></div>
-      <div class="c2-txt"><div class="c5-cert">CERTIFICADO</div><div class="c5-sub">DE RECONHECIMENTO · ${T.anual ? 'ANO LETIVO ' : esc(st.bim) + ' BIMESTRE · '}${esc(st.ano)}</div><div class="cn-para"${some}>Certificamos que</div>
+      <div class="c2-txt"><div class="c5-cert">CERTIFICADO</div>${T.anual ? '' : `<div class="c5-sub">DE RECONHECIMENTO · ${esc(st.bim)} BIMESTRE · ${esc(st.ano)}</div>`}<div class="cn-para"${some}>Certificamos que</div>
         <div class="cn-nome"><span style="font-size:${Math.min(9.5, tamNomeMm(nm))}mm${semTexto ? ';visibility:hidden' : ''}">${esc(nm)}</span></div>
         <p class="cn-msg"${some}>${esc(msg(tipo, info))}</p>
         <div class="cn-data">São Miguel do Guamá – PA, ${dataTxt()}.</div>
