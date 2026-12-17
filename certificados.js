@@ -257,7 +257,7 @@
   let prevVez = 0;
   async function previa() {
     const vez = ++prevVez, box = $('#ct-prev'); if (!box) return; /* ano e turma vêm de cada linha */ const n1 = nomes('nota10'), n2 = nomes('destaque');
-    const n3 = nomes('aprovado'), itens = [['nota10', n1[0] || 'Nome do Aluno'], ...(n2.length ? [['destaque', n2[0]]] : []), ...(n3.length ? [['aprovado', n3[0]]] : [])], cvs = [], meds = [];
+    const n3 = nomes('aprovado'), ab = TIPOS[st.aba] ? st.aba : 'aprovado', itens = [[ab, nomes(ab)[0] || 'Ana Exemplo — 9º ano'], ...TIPOS_L.filter(t => t !== ab && nomes(t).length).map(t => [t, nomes(t)[0]])], cvs = [], meds = [];
     for (const [t, n] of itens) cvs.push(await render(certificado(t, n), 60));
     for (const t of TIPOS_L) meds.push(await render(medalha(t), 110, true));
     if (vez !== prevVez) return; box.innerHTML = ''; cvs.forEach(c => { c.className = 'ct-cv'; box.append(c); }); const m = document.createElement('div'); m.className = 'ct-meds'; meds.forEach(c => { c.style.width = '120px'; c.style.height = 'auto'; m.append(c); }); box.append(m);
