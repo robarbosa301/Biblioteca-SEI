@@ -9,12 +9,12 @@
     destaque: { rotulo: 'ALUNO DESTAQUE', emoji: '🧩', pecas: true, grande: 'DESTAQUE', cor: '#5dff4a', cor2: '#00c853', texto2: '#06183f', claro: 'rgba(93,255,74,.32)', painel: 'linear-gradient(180deg,#d6ffb8 0,#6dff52 45%,#00c853 100%)', brilho: '#5dff4a', balao: 'Cada jeito de aprender é especial! 🧩',
       texto: 'do(a) ______ ano, turma ______, foi reconhecido(a) como ALUNO(A) DESTAQUE do {BIMESTRE} bimestre de {ANO}, pela disciplina, pelo esforço, pela evolução e pela inspiração que demonstrou. Parabéns!' },
     aprovado: { rotulo: 'ALUNO APROVADO', emoji: '🎓', grande: 'APROVADO', cor: '#ff9a1f', cor2: '#ff6a00', texto2: '#0b1a4a', claro: 'rgba(255,154,31,.32)', painel: 'linear-gradient(180deg,#ffe0b0 0,#ffb347 45%,#ff7a00 100%)', brilho: '#ff9a1f', balao: 'Partiu próxima série! 🚀', anual: true,
-      texto: 'do(a) ______ ano, turma ______, foi APROVADO(A) no ano letivo de {ANO}, com esforço, dedicação e muitas conquistas. A Família SEI tem orgulho de você. Parabéns!' }
+      texto: 'do(a) ______ ano, turma ______, filho(a) de {PAI} e {MAE}, nascido(a) em {NASC}, natural de {NATURAL}, foi APROVADO(A) no ano letivo de {ANO}, em virtude de sua aprovação em todos os componentes curriculares. Parabéns!' }
   };
   const TIPOS_L = ['nota10', 'destaque', 'aprovado'];
   const CHAVE = 'sei-certificados2';
-  let st = { bim: '3º', ano: String(new Date().getFullYear()), nota10: '', destaque: '', aprovado: '', txt_nota10: TIPOS.nota10.texto, txt_destaque: TIPOS.destaque.texto, txt_aprovado: TIPOS.aprovado.texto, tamMed: 33 };
-  try { const v = JSON.parse(localStorage.getItem(CHAVE) || '{}'); if (!v.msgV3) { delete v.txt_nota10; delete v.txt_destaque; delete v.txt_aprovado; v.msgV3 = 1; } Object.assign(st, v); } catch (e) {}
+  let st = { bim: '3º', ano: String(new Date().getFullYear()), nota10: '', destaque: '', aprovado: '', txt_nota10: TIPOS.nota10.texto, txt_destaque: TIPOS.destaque.texto, txt_aprovado: TIPOS.aprovado.texto, tamMed: 33, fichas: {}, turmaAp: '' };
+  try { const v = JSON.parse(localStorage.getItem(CHAVE) || '{}'); if (!v.msgV3) { delete v.txt_nota10; delete v.txt_destaque; delete v.txt_aprovado; v.msgV3 = 1; } if (!v.msgV4) { delete v.txt_aprovado; v.msgV4 = 1; } Object.assign(st, v); st.fichas = st.fichas || {}; } catch (e) {}
   const hojeISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   if (!st.dataManual || !st.data) st.data = hojeISO();
   const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -27,10 +27,18 @@
   // cada linha: "Nome — 6º ano, turma A" (ano e turma são opcionais)
   const parte = l => { const [nome, ...r] = String(l).split(/\s+[—–-]\s+/); const resto = r.join(' - ').trim(), m = resto.match(/^(.*?)(?:,?\s*turma\s+(.+))?$/i) || [];
     return { nome: nome.trim(), serie: (m[1] || '').replace(/,\s*$/, '').trim(), turma: (m[2] || '').trim() }; };
+  const normN = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const dataLonga = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${+m[3]} de ${MESES[+m[2] - 1]} de ${m[1]}` : iso; };
+  const TURMAS = ['Maternal', 'Pré I', 'Pré II', '1º ano', '2º ano', '3º ano', '4º ano', '5º ano', '6º ano', '7º ano', '8º ano', '9º ano', '1ª série (Médio)', '2ª série (Médio)', '3ª série (Convênio)'];
+  const nomeTitulo = n => bonito(String(n || '').trim());
+  const fichaDe = a => { const rs = (a.responsaveis || []).filter(r => r.nome), ac = re => (rs.find(r => re.test(r.parentesco || '')) || {}).nome || '';
+    return { pai: nomeTitulo(ac(/\bpai\b/i)), mae: nomeTitulo(ac(/m[ãa]e/i)), nasc: a.nasc || '', natural: (a.natural || '').trim() }; };
   const serieTxt = s => s.replace(/\s*\(Médio\)/i, ' do Ensino Médio').replace(/\s*\(Convênio\)/i, ' (Convênio)');
   const msg = (tipo, info) => { let t = (st['txt_' + tipo] || TIPOS[tipo].texto).replace(/\{BIMESTRE\}/g, st.bim).replace(/\{ANO\}/g, st.ano);
     if (info && info.serie) { const sv = /ano|série|pré|maternal/i.test(info.serie) ? serieTxt(info.serie) : info.serie + ' ano';
       t = /_+\s*ano\b/.test(t) ? t.replace(/_+\s*ano\b/, sv) : t.replace(/(do\(a\)\s*)_*\s*ano\b/i, (m, a) => a + sv); }
+    const fi = (info && (st.fichas[normN(info.nome)] || (x => x ? fichaDe(x) : null)((alunosCache || []).find(x => normN(x.nome) === normN(info.nome))))) || {}, br = '______________';
+    t = t.replace(/\{PAI\}/g, fi.pai || br).replace(/\{M[AÃ]E\}/g, fi.mae || br).replace(/\{NASC\}/g, fi.nasc ? dataLonga(fi.nasc) : br).replace(/\{NATURAL\}/g, fi.natural || br);
     if (info && info.turma) t = /turma\s*_+/.test(t) ? t.replace(/turma\s*_+/, 'turma ' + info.turma) : t.replace(/\bturma(?=\s*[,.])/i, 'turma ' + info.turma); return t; };
   const carregar = (g, src) => window[g] ? Promise.resolve() : new Promise((ok, er) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = er; document.head.append(s); });
 
@@ -217,6 +225,25 @@
     if (!l.size) return alert('Nenhum aluno do AEE cadastrado neste aparelho. Digite os nomes.'); st.destaque = [...l.values()].sort((a, b) => a.localeCompare(b)).join('\n'); guardar(); desenhar(); alert(l.size + ' aluno(s) do AEE.');
   }
 
+  /* ---------- escolher alunos pela turma (com pai, mãe, nascimento e naturalidade da ficha) ---------- */
+  let alunosCache = null;
+  async function listarTurma() {
+    const box = $('#ct-als'), t = st.turmaAp; if (!box) return; if (!t) { box.innerHTML = ''; return; }
+    const D = window.seiDados; if (!alunosCache) { try { alunosCache = D ? await D.listar('alunos') : []; } catch (e) { alunosCache = []; } }
+    const l = alunosCache.filter(a => a.turma === t && !['Transferido', 'Desistente'].includes(a.situacao)).sort((a, b) => a.nome.localeCompare(b.nome));
+    if (!l.length) { box.innerHTML = '<p class="es-dica">Nenhum aluno desta turma no cadastro deste aparelho.</p>'; return; }
+    const ja = new Set(nomes('aprovado').map(n => normN(parte(n).nome)));
+    box.innerHTML = `<div class="ct-als-l">${l.map(a => { const f = fichaDe(a), falta = ['pai', 'mae', 'nasc', 'natural'].filter(k => !f[k]).map(k => ({ pai: 'pai', mae: 'mãe', nasc: 'nascimento', natural: 'naturalidade' }[k]));
+      return `<label class="ct-al"><input type="checkbox" value="${esc(a.id)}" ${ja.has(normN(a.nome)) ? 'checked' : ''}><span><b>${esc(a.nome)}</b>${falta.length ? `<small>sem ${falta.join(', ')} na ficha</small>` : '<small>ficha completa</small>'}</span></label>`; }).join('')}</div>
+      <div class="es-linha" style="gap:6px;flex-wrap:wrap"><button type="button" class="b" id="ct-todos">☑ Marcar todos</button><button type="button" class="b main" id="ct-usar">✔ Usar os marcados</button></div>`;
+    $('#ct-todos').onclick = () => { const cs = [...box.querySelectorAll('input')], tudo = cs.every(c => c.checked); cs.forEach(c => { c.checked = !tudo; }); };
+    $('#ct-usar').onclick = () => { const ids = new Set([...box.querySelectorAll('input:checked')].map(c => c.value)); if (!ids.size) return alert('Marque pelo menos um aluno.');
+      const sel = l.filter(a => ids.has(a.id)), daTurma = new Set(l.map(a => normN(a.nome)));
+      const outros = nomes('aprovado').filter(n => !daTurma.has(normN(parte(n).nome)));
+      sel.forEach(a => { st.fichas[normN(a.nome)] = fichaDe(a); });
+      st.aprovado = outros.concat(sel.map(a => a.nome + ' — ' + t)).join('\n'); guardar(); desenhar(); };
+  }
+
   /* ---------- tela ---------- */
   let prevVez = 0;
   async function previa() {
@@ -237,13 +264,15 @@
       <div class="es-g2" style="margin-top:14px">
         <div class="lt-turma" style="--c:#ff2bd6"><div class="es-linha"><b style="flex:1;font-size:17px">⭐ Aluno Nota 10</b><span class="chip">${n1.length}</span><button class="b" id="ct-p10">↧ Puxar do diário</button></div><textarea data-l="nota10" placeholder="Um aluno por linha. Ex.: Ana Souza — 6º ano, turma A">${esc(st.nota10)}</textarea></div>
         <div class="lt-turma" style="--c:#00b8d9"><div class="es-linha"><b style="flex:1;font-size:17px">💙 Aluno Destaque (AEE)</b><span class="chip">${n2.length}</span><button class="b" id="ct-paee">↧ Puxar do AEE</button></div><textarea data-l="destaque" placeholder="Um aluno por linha. Ex.: Ana Souza — 6º ano, turma A">${esc(st.destaque)}</textarea></div>
-        <div class="lt-turma" style="--c:#ff9a1f"><div class="es-linha"><b style="flex:1;font-size:17px">🎓 Aluno Aprovado</b><span class="chip">${n3.length}</span><button class="b" id="ct-plist">↧ Puxar do listão</button></div><textarea data-l="aprovado" placeholder="Um aluno por linha. Ex.: Ana Souza — 6º ano, turma A">${esc(st.aprovado)}</textarea></div></div>
+        <div class="lt-turma" style="--c:#ff9a1f"><div class="es-linha"><b style="flex:1;font-size:17px">🎓 Aluno Aprovado</b><span class="chip">${n3.length}</span><button class="b" id="ct-plist">↧ Puxar do listão</button></div>
+          <div class="ct-esc"><label>Escolher pela turma<select id="ct-tur"><option value="">— turma —</option>${TURMAS.map(t => `<option ${t === st.turmaAp ? 'selected' : ''}>${t}</option>`).join('')}</select></label><div id="ct-als"></div></div><textarea data-l="aprovado" placeholder="Um aluno por linha. Ex.: Ana Souza — 6º ano, turma A">${esc(st.aprovado)}</textarea></div></div>
       <div class="es-acoes" style="margin-top:14px"><button class="b main" id="ct-cpdf">📄 Certificados (PDF)</button><button class="b" id="ct-cdoc">⬇ Certificados (Word)</button><button class="b main" id="ct-mpdf">🏅 Medalhas (PDF)</button><button class="b" id="ct-mdoc">⬇ Medalhas (Word)</button></div>
       <p class="es-dica">💡 Ao <b>puxar</b>, cada aluno vem com o <b>ano e a turma</b>, e eles entram sozinhos no texto do certificado. Para digitar, use: <b>Nome — 6º ano, turma A</b> (o que faltar fica em branco para escrever à mão). A <b>data do certificado</b> já vem com a data de hoje; troque se precisar, ou apague para escrever à mão.</p>
       <p class="es-dica">${tot ? `Vai gerar <b>${tot} certificado(s)</b> e <b>${tot} medalha(s)</b> em ${Math.ceil(tot / (g.col * g.lin))} folha(s). Imprima em tamanho real (100%).` : 'Coloque os nomes para gerar.'}</p>
       <h2 style="margin-top:10px">👀 Prévia</h2><div class="ct-prev" id="ct-prev"><p class="es-dica">⏳ Desenhando…</p></div></section>`;
     let t = null; const f = $('#ct-f'); f.oninput = f.onchange = e => { const d = new FormData(f); Object.assign(st, { bim: d.get('bim'), ano: d.get('ano').trim(), tamMed: +d.get('tamMed'), data: d.get('data') || '', dataManual: (d.get('data') || '') !== hojeISO(), txt_nota10: d.get('txt_nota10'), txt_destaque: d.get('txt_destaque'), txt_aprovado: d.get('txt_aprovado') }); guardar(); if (e.type === 'change' && e.target.tagName === 'SELECT') return desenhar(); clearTimeout(t); t = setTimeout(previa, 700); };
     document.querySelectorAll('[data-l]').forEach(x => { x.oninput = () => { st[x.dataset.l] = x.value; guardar(); }; x.onchange = desenhar; });
+    $('#ct-tur').onchange = e => { st.turmaAp = e.target.value; guardar(); listarTurma(); }; listarTurma();
     previa();
   }
   document.addEventListener('click', async e => {
@@ -257,4 +286,5 @@
     const t0 = b.textContent; b.disabled = true; b.textContent = '⏳ Gerando…'; try { await fn(m => { b.textContent = m; }); } catch (er) { alert('Não consegui gerar: ' + (er && er.message || er)); } b.disabled = false; b.textContent = t0;
   });
   desenhar();
+  (async () => { try { if (window.seiDados) { alunosCache = await window.seiDados.listar('alunos'); previa(); } } catch (e) {} })();
 })();
