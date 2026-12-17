@@ -20,7 +20,7 @@
     return p.concat(FIM_AP).join(', '); };
   TIPOS.aprovado.texto = montaAp({ serie: 1, turma: 1, pai: 1, mae: 1, nasc: 1, natural: 1 });
   const CHAVE = 'sei-certificados2';
-  let st = { bim: '3º', ano: String(new Date().getFullYear()), nota10: '', destaque: '', aprovado: '', txt_nota10: TIPOS.nota10.texto, txt_destaque: TIPOS.destaque.texto, txt_aprovado: TIPOS.aprovado.texto, tamMed: 33, fichas: {}, turmaAp: '', chipsAp: { serie: 1, turma: 1, pai: 1, mae: 1, nasc: 1, natural: 1 } };
+  let st = { bim: '3º', ano: String(new Date().getFullYear()), nota10: '', destaque: '', aprovado: '', txt_nota10: TIPOS.nota10.texto, txt_destaque: TIPOS.destaque.texto, txt_aprovado: TIPOS.aprovado.texto, tamMed: 33, fichas: {}, aba: 'aprovado', chipsAp: { serie: 1, turma: 1, pai: 1, mae: 1, nasc: 1, natural: 1 } };
   try { const v = JSON.parse(localStorage.getItem(CHAVE) || '{}'); if (!v.msgV3) { delete v.txt_nota10; delete v.txt_destaque; delete v.txt_aprovado; v.msgV3 = 1; } if (!v.msgV5) { delete v.txt_aprovado; delete v.chipsAp; v.msgV4 = v.msgV5 = 1; } Object.assign(st, v); st.fichas = st.fichas || {}; } catch (e) {}
   const hojeISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   if (!st.dataManual || !st.data) st.data = hojeISO();
@@ -237,20 +237,20 @@
   /* ---------- escolher alunos pela turma (com pai, mãe, nascimento e naturalidade da ficha) ---------- */
   let alunosCache = null;
   async function listarTurma() {
-    const box = $('#ct-als'), t = st.turmaAp; if (!box) return; if (!t) { box.innerHTML = ''; return; }
+    const box = $('#ct-als'), ab = st.aba, t = st['tur_' + ab]; if (!box) return; if (!t) { box.innerHTML = ''; return; }
     const D = window.seiDados; if (!alunosCache) { try { alunosCache = D ? await D.listar('alunos') : []; } catch (e) { alunosCache = []; } }
     const l = alunosCache.filter(a => a.turma === t && !['Transferido', 'Desistente'].includes(a.situacao)).sort((a, b) => a.nome.localeCompare(b.nome));
     if (!l.length) { box.innerHTML = '<p class="es-dica">Nenhum aluno desta turma no cadastro deste aparelho.</p>'; return; }
-    const ja = new Set(nomes('aprovado').map(n => normN(parte(n).nome)));
+    const ja = new Set(nomes(ab).map(n => normN(parte(n).nome)));
     box.innerHTML = `<div class="ct-als-l">${l.map(a => { const f = fichaDe(a), falta = ['pai', 'mae', 'nasc', 'natural'].filter(k => !f[k]).map(k => ({ pai: 'pai', mae: 'mãe', nasc: 'nascimento', natural: 'naturalidade' }[k]));
-      return `<label class="ct-al"><input type="checkbox" value="${esc(a.id)}" ${ja.has(normN(a.nome)) ? 'checked' : ''}><span><b>${esc(a.nome)}</b>${falta.length ? `<small>sem ${falta.join(', ')} na ficha</small>` : '<small>ficha completa</small>'}</span></label>`; }).join('')}</div>
-      <div class="es-linha" style="gap:6px;flex-wrap:wrap"><button type="button" class="b" id="ct-todos">☑ Marcar todos</button><button type="button" class="b main" id="ct-usar">✔ Usar os marcados</button></div>`;
+      return `<label class="ct-al"><input type="checkbox" value="${esc(a.id)}" ${ja.has(normN(a.nome)) ? 'checked' : ''}><span><b>${esc(a.nome)}</b>${ab !== 'aprovado' ? '' : falta.length ? `<small>falta na ficha: ${falta.join(', ')}</small>` : '<small>ficha completa</small>'}</span></label>`; }).join('')}</div>
+      <div class="es-linha" style="gap:6px;flex-wrap:wrap"><button type="button" class="b" id="ct-todos">☑ Marcar todos</button><button type="button" class="b main" id="ct-usar">✔ Colocar os marcados na lista</button></div>`;
     $('#ct-todos').onclick = () => { const cs = [...box.querySelectorAll('input')], tudo = cs.every(c => c.checked); cs.forEach(c => { c.checked = !tudo; }); };
     $('#ct-usar').onclick = () => { const ids = new Set([...box.querySelectorAll('input:checked')].map(c => c.value)); if (!ids.size) return alert('Marque pelo menos um aluno.');
       const sel = l.filter(a => ids.has(a.id)), daTurma = new Set(l.map(a => normN(a.nome)));
-      const outros = nomes('aprovado').filter(n => !daTurma.has(normN(parte(n).nome)));
+      const outros = nomes(ab).filter(n => !daTurma.has(normN(parte(n).nome)));
       sel.forEach(a => { st.fichas[normN(a.nome)] = fichaDe(a); });
-      st.aprovado = outros.concat(sel.map(a => a.nome + ' — ' + t)).join('\n'); guardar(); desenhar(); };
+      st[ab] = outros.concat(sel.map(a => a.nome + ' — ' + t)).join('\n'); guardar(); desenhar(); };
   }
 
   /* ---------- tela ---------- */
@@ -262,33 +262,46 @@
     for (const t of TIPOS_L) meds.push(await render(medalha(t), 110, true));
     if (vez !== prevVez) return; box.innerHTML = ''; cvs.forEach(c => { c.className = 'ct-cv'; box.append(c); }); const m = document.createElement('div'); m.className = 'ct-meds'; meds.forEach(c => { c.style.width = '120px'; c.style.height = 'auto'; m.append(c); }); box.append(m);
   }
+  const ROT = { nota10: '⭐ Aluno Nota 10', destaque: '💙 Aluno Destaque (AEE)', aprovado: '🎓 Aluno Aprovado' };
+  const PUXA = { nota10: ['ct-p10', '↧ Trazer do diário (quem tirou 10)'], destaque: ['ct-paee', '↧ Trazer os alunos do AEE'], aprovado: ['ct-plist', '↧ Trazer do listão dos aprovados'] };
   function desenhar() {
-    const n1 = nomes('nota10'), n2 = nomes('destaque'), n3 = nomes('aprovado'), tot = n1.length + n2.length + n3.length, g = grade();
-    $('#ct').innerHTML = `<section class="es-sec"><h2>🏅 Certificados e medalhas</h2><p class="es-dica">Arte nova da escola, no estilo dos nossos posts. Escolha o bimestre (o certificado de aprovado é do ano letivo), coloque os nomes e baixe os <b>certificados</b> (um por folha A4 deitada) e as <b>medalhas</b>, em PDF ou Word.</p>
-      <form class="es-form" id="ct-f"><div class="es-g3"><label>Bimestre<select name="bim">${['1º', '2º', '3º', '4º'].map(b => `<option ${b === st.bim ? 'selected' : ''}>${b}</option>`).join('')}</select></label><label>Ano<input name="ano" inputmode="numeric" value="${esc(st.ano)}"></label>
-      <label>Tamanho da medalha<select name="tamMed">${[[33, '3,3 cm'], [40, '4 cm'], [50, '5 cm']].map(([v, t]) => [v, `${t} (${grade(v).col * grade(v).lin} por folha)`]).map(([v, t]) => `<option value="${v}" ${+st.tamMed === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
-      <div class="es-linha" style="align-items:flex-end;gap:8px;flex-wrap:wrap"><label style="flex:1;min-width:180px">Data do certificado<input type="date" name="data" value="${esc(st.data || '')}"></label><button type="button" class="b" id="ct-hoje">📅 Hoje</button></div>
-      <label>Mensagem do Aluno Nota 10 <small>({BIMESTRE} e {ANO} são trocados sozinhos)</small><textarea name="txt_nota10" style="min-height:70px">${esc(st.txt_nota10)}</textarea></label>
-      <label>Mensagem do Aluno Destaque (AEE)<textarea name="txt_destaque" style="min-height:70px">${esc(st.txt_destaque)}</textarea></label><label>Mensagem do Aluno Aprovado<textarea name="txt_aprovado" style="min-height:70px">${esc(st.txt_aprovado)}</textarea></label>
-      <div class="ct-chips"><small>Clique para colocar ou tirar do texto (o nome do aluno e o ano entram sempre):</small><div>${CHIPS.map(([k, r]) => `<button type="button" class="ct-chip${st.chipsAp[k] ? ' on' : ''}" data-chip="${k}">${st.chipsAp[k] ? '✓' : '+'} ${r}</button>`).join('')}</div></div><div class="es-acoes" style="margin:0"><button type="button" class="b" id="ct-padrao">↺ Mensagens padrão</button></div></form>
-      <div class="es-g2" style="margin-top:14px">
-        <div class="lt-turma" style="--c:#ff2bd6"><div class="es-linha"><b style="flex:1;font-size:17px">⭐ Aluno Nota 10</b><span class="chip">${n1.length}</span><button class="b" id="ct-p10">↧ Puxar do diário</button></div><textarea data-l="nota10" placeholder="Um aluno por linha. Ex.: Ana Souza — 6º ano, turma A">${esc(st.nota10)}</textarea></div>
-        <div class="lt-turma" style="--c:#00b8d9"><div class="es-linha"><b style="flex:1;font-size:17px">💙 Aluno Destaque (AEE)</b><span class="chip">${n2.length}</span><button class="b" id="ct-paee">↧ Puxar do AEE</button></div><textarea data-l="destaque" placeholder="Um aluno por linha. Ex.: Ana Souza — 6º ano, turma A">${esc(st.destaque)}</textarea></div>
-        <div class="lt-turma" style="--c:#ff9a1f"><div class="es-linha"><b style="flex:1;font-size:17px">🎓 Aluno Aprovado</b><span class="chip">${n3.length}</span><button class="b" id="ct-plist">↧ Puxar do listão</button></div>
-          <div class="ct-esc"><label>Escolher pela turma<select id="ct-tur"><option value="">— turma —</option>${TURMAS.map(t => `<option ${t === st.turmaAp ? 'selected' : ''}>${t}</option>`).join('')}</select></label><div id="ct-als"></div></div><textarea data-l="aprovado" placeholder="Um aluno por linha. Ex.: Ana Souza — 6º ano, turma A">${esc(st.aprovado)}</textarea></div></div>
-      <div class="es-acoes" style="margin-top:14px"><button class="b main" id="ct-cpdf">📄 Certificados (PDF)</button><button class="b" id="ct-cdoc">⬇ Certificados (Word)</button><button class="b main" id="ct-mpdf">🏅 Medalhas (PDF)</button><button class="b" id="ct-mdoc">⬇ Medalhas (Word)</button></div>
-      <p class="es-dica">💡 Ao <b>puxar</b>, cada aluno vem com o <b>ano e a turma</b>, e eles entram sozinhos no texto do certificado. Para digitar, use: <b>Nome — 6º ano, turma A</b> (o que faltar fica em branco para escrever à mão). A <b>data do certificado</b> já vem com a data de hoje; troque se precisar, ou apague para escrever à mão.</p>
-      <p class="es-dica">${tot ? `Vai gerar <b>${tot} certificado(s)</b> e <b>${tot} medalha(s)</b> em ${Math.ceil(tot / (g.col * g.lin))} folha(s). Imprima em tamanho real (100%).` : 'Coloque os nomes para gerar.'}</p>
-      <h2 style="margin-top:10px">👀 Prévia</h2><div class="ct-prev" id="ct-prev"><p class="es-dica">⏳ Desenhando…</p></div></section>`;
-    let t = null; const f = $('#ct-f'); f.oninput = f.onchange = e => { const d = new FormData(f); Object.assign(st, { bim: d.get('bim'), ano: d.get('ano').trim(), tamMed: +d.get('tamMed'), data: d.get('data') || '', dataManual: (d.get('data') || '') !== hojeISO(), txt_nota10: d.get('txt_nota10'), txt_destaque: d.get('txt_destaque'), txt_aprovado: d.get('txt_aprovado') }); guardar(); if (e.type === 'change' && e.target.tagName === 'SELECT') return desenhar(); clearTimeout(t); t = setTimeout(previa, 700); };
+    if (!TIPOS[st.aba]) st.aba = 'aprovado'; const ab = st.aba, T = TIPOS[ab], ns = nomes(ab), g = grade();
+    const cont = TIPOS_L.map(t => [t, nomes(t).length]), tot = cont.reduce((a, x) => a + x[1], 0);
+    const ex = ns[0] || 'Ana Exemplo — 9º ano', exInfo = parte(ex);
+    const frase = `Certificamos que <b>${esc(bonito(exInfo.nome))}</b> ${esc(msg(ab, exInfo))}`;
+    $('#ct').innerHTML = `<section class="es-sec"><h2>🏅 Certificados e medalhas</h2>
+      <nav class="ct-abas">${TIPOS_L.map(t => `<button type="button" class="ct-aba${t === ab ? ' on' : ''}" data-aba="${t}">${ROT[t]}<span>${nomes(t).length}</span></button>`).join('')}</nav>
+      <form class="es-form ct-passos" id="ct-f" onsubmit="return false">
+        <div class="ct-passo"><h3><i>1</i> Quando</h3><div class="es-g3">${T.anual ? '' : `<label>Bimestre<select name="bim">${['1º', '2º', '3º', '4º'].map(x => `<option ${x === st.bim ? 'selected' : ''}>${x}</option>`).join('')}</select></label>`}
+          <label>Ano letivo<input name="ano" inputmode="numeric" value="${esc(st.ano)}"></label>
+          <label>Data do certificado<span class="ct-dt"><input type="date" name="data" value="${esc(st.data || '')}"><button type="button" class="b" id="ct-hoje">Hoje</button></span></label></div></div>
+        <div class="ct-passo"><h3><i>2</i> Alunos <small>${ns.length ? ns.length + ' escolhido(s)' : 'nenhum ainda'}</small></h3>
+          <div class="ct-esc"><label>Escolher pela turma<select id="ct-tur"><option value="">— escolha a turma —</option>${TURMAS.map(t => `<option ${t === st['tur_' + ab] ? 'selected' : ''}>${t}</option>`).join('')}</select></label><div id="ct-als"></div></div>
+          <div class="es-linha" style="gap:6px;flex-wrap:wrap"><button type="button" class="b" id="${PUXA[ab][0]}">${PUXA[ab][1]}</button></div>
+          <label>Lista que vai para os certificados <small>(um por linha; dá para digitar: Nome — 6º ano, turma A)</small><textarea data-l="${ab}" rows="5" placeholder="Escolha a turma acima ou digite os nomes">${esc(st[ab])}</textarea></label></div>
+        <div class="ct-passo"><h3><i>3</i> Texto do certificado</h3>
+          ${ab === 'aprovado' ? `<p class="ct-leg">Toque para colocar ou tirar uma informação do texto:</p><div class="ct-chips">${CHIPS.map(([k, r]) => `<button type="button" class="ct-chip${st.chipsAp[k] ? ' on' : ''}" data-chip="${k}">${st.chipsAp[k] ? '✓' : '+'} ${r}</button>`).join('')}</div>` : ''}
+          <p class="ct-leg">Como fica${ns.length ? ` (${esc(bonito(exInfo.nome))})` : ' (exemplo)'}:</p><blockquote class="ct-frase">${frase}</blockquote>
+          <details class="ct-mao"><summary>✏️ Escrever o texto à mão</summary><textarea name="txt_${ab}" rows="4">${esc(st['txt_' + ab])}</textarea>
+            <small>Os códigos entre chaves são trocados sozinhos: {ANO}${T.anual ? '' : ', {BIMESTRE}'}, {SERIE}, {TURMA}, {PAI}, {MAE}, {NASC}, {NATURAL}.</small><button type="button" class="b" id="ct-padrao">↺ Voltar ao texto padrão</button></details></div>
+        <div class="ct-passo"><h3><i>4</i> Baixar</h3>
+          <p class="ct-leg">${tot ? `Vai sair: <b>${cont.filter(x => x[1]).map(([t, n]) => `${ROT[t].replace(/^\S+ /, '')}: ${n}`).join(' · ')}</b>. Um certificado por folha A4 deitada; os três tipos saem juntos no mesmo arquivo.` : 'Escolha os alunos para gerar.'}</p>
+          <div class="es-acoes" style="margin:0"><button class="b main" id="ct-cpdf">📄 Certificados em PDF</button><button class="b" id="ct-cdoc">⬇ Certificados em Word</button></div>
+          <div class="es-linha ct-med"><label>Medalhas<select name="tamMed">${[[33, '3,3 cm'], [40, '4 cm'], [50, '5 cm']].map(([v, t]) => `<option value="${v}" ${+st.tamMed === v ? 'selected' : ''}>${t} (${grade(v).col * grade(v).lin} por folha)</option>`).join('')}</select></label><button class="b" id="ct-mpdf">🏅 Medalhas em PDF</button><button class="b" id="ct-mdoc">⬇ Medalhas em Word</button></div></div>
+      </form>
+      <h2 style="margin-top:14px">👀 Prévia</h2><div class="ct-prev" id="ct-prev"><p class="es-dica">⏳ Desenhando…</p></div></section>`;
+    let t = null; const f = $('#ct-f'); f.oninput = f.onchange = e => { const el = e.target; if (!el.name) return; const v = el.value;
+      if (el.name === 'data') { st.data = v || ''; st.dataManual = (v || '') !== hojeISO(); } else if (el.name === 'tamMed') st.tamMed = +v; else if (el.name === 'ano') st.ano = v.trim(); else st[el.name] = v;
+      guardar(); if (e.type === 'change' && el.tagName !== 'TEXTAREA') return desenhar(); if (el.tagName === 'TEXTAREA' && e.type === 'change') return desenhar(); clearTimeout(t); t = setTimeout(previa, 700); };
     document.querySelectorAll('[data-l]').forEach(x => { x.oninput = () => { st[x.dataset.l] = x.value; guardar(); }; x.onchange = desenhar; });
-    $('#ct-tur').onchange = e => { st.turmaAp = e.target.value; guardar(); listarTurma(); }; listarTurma();
+    $('#ct-tur').onchange = e => { st['tur_' + ab] = e.target.value; guardar(); listarTurma(); }; listarTurma();
     previa();
   }
   document.addEventListener('click', async e => {
+    const ta = e.target.closest('[data-aba]'); if (ta) { st.aba = ta.dataset.aba; guardar(); return desenhar(); }
     const ch = e.target.closest('[data-chip]'); if (ch) { const k = ch.dataset.chip; st.chipsAp[k] = st.chipsAp[k] ? 0 : 1; st.txt_aprovado = montaAp(st.chipsAp); guardar(); return desenhar(); }
     const b = e.target.closest('button'); if (!b || !b.id.startsWith('ct-')) return;
-    if (b.id === 'ct-padrao') { st.chipsAp = { serie: 1, turma: 1, pai: 1, mae: 1, nasc: 1, natural: 1 }; st.txt_nota10 = TIPOS.nota10.texto; st.txt_destaque = TIPOS.destaque.texto; st.txt_aprovado = TIPOS.aprovado.texto; guardar(); return desenhar(); }
+    if (b.id === 'ct-padrao') { if (st.aba === 'aprovado') st.chipsAp = { serie: 1, turma: 1, pai: 1, mae: 1, nasc: 1, natural: 1 }; st['txt_' + st.aba] = TIPOS[st.aba].texto; guardar(); return desenhar(); }
     if (b.id === 'ct-hoje') { st.data = hojeISO(); st.dataManual = false; guardar(); return desenhar(); }
     if (b.id === 'ct-p10') return puxarNota10();
     if (b.id === 'ct-paee') return puxarAee();
