@@ -12,9 +12,16 @@
       texto: 'do(a) ______ ano, turma ______, filho(a) de {PAI} e {MAE}, nascido(a) em {NASC}, natural de {NATURAL}, foi APROVADO(A) no ano letivo de {ANO}, em virtude de sua aprovação em todos os componentes curriculares. Parabéns!' }
   };
   const TIPOS_L = ['nota10', 'destaque', 'aprovado'];
+  // texto do Aprovado montado por cliques: cada informação entra ou sai do texto
+  const CHIPS = [['serie', 'Série / ano'], ['turma', 'Turma'], ['pai', 'Nome do pai'], ['mae', 'Nome da mãe'], ['nasc', 'Nascimento'], ['natural', 'Naturalidade']];
+  const FIM_AP = 'foi APROVADO(A) no ano letivo de {ANO}, em virtude de sua aprovação em todos os componentes curriculares. Parabéns!';
+  const montaAp = c => { const p = []; if (c.serie) p.push('do(a) {SERIE}'); if (c.turma) p.push('turma {TURMA}');
+    if (c.pai || c.mae) p.push('filho(a) de ' + [c.pai && '{PAI}', c.mae && '{MAE}'].filter(Boolean).join(' e ')); if (c.nasc) p.push('nascido(a) em {NASC}'); if (c.natural) p.push('natural de {NATURAL}');
+    return p.concat(FIM_AP).join(', '); };
+  TIPOS.aprovado.texto = montaAp({ serie: 1, turma: 1, pai: 1, mae: 1, nasc: 1, natural: 1 });
   const CHAVE = 'sei-certificados2';
-  let st = { bim: '3º', ano: String(new Date().getFullYear()), nota10: '', destaque: '', aprovado: '', txt_nota10: TIPOS.nota10.texto, txt_destaque: TIPOS.destaque.texto, txt_aprovado: TIPOS.aprovado.texto, tamMed: 33, fichas: {}, turmaAp: '' };
-  try { const v = JSON.parse(localStorage.getItem(CHAVE) || '{}'); if (!v.msgV3) { delete v.txt_nota10; delete v.txt_destaque; delete v.txt_aprovado; v.msgV3 = 1; } if (!v.msgV4) { delete v.txt_aprovado; v.msgV4 = 1; } Object.assign(st, v); st.fichas = st.fichas || {}; } catch (e) {}
+  let st = { bim: '3º', ano: String(new Date().getFullYear()), nota10: '', destaque: '', aprovado: '', txt_nota10: TIPOS.nota10.texto, txt_destaque: TIPOS.destaque.texto, txt_aprovado: TIPOS.aprovado.texto, tamMed: 33, fichas: {}, turmaAp: '', chipsAp: { serie: 1, turma: 1, pai: 1, mae: 1, nasc: 1, natural: 1 } };
+  try { const v = JSON.parse(localStorage.getItem(CHAVE) || '{}'); if (!v.msgV3) { delete v.txt_nota10; delete v.txt_destaque; delete v.txt_aprovado; v.msgV3 = 1; } if (!v.msgV5) { delete v.txt_aprovado; delete v.chipsAp; v.msgV4 = v.msgV5 = 1; } Object.assign(st, v); st.fichas = st.fichas || {}; } catch (e) {}
   const hojeISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   if (!st.dataManual || !st.data) st.data = hojeISO();
   const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -37,6 +44,8 @@
   const msg = (tipo, info) => { let t = (st['txt_' + tipo] || TIPOS[tipo].texto).replace(/\{BIMESTRE\}/g, st.bim).replace(/\{ANO\}/g, st.ano);
     if (info && info.serie) { const sv = /ano|série|pré|maternal/i.test(info.serie) ? serieTxt(info.serie) : info.serie + ' ano';
       t = /_+\s*ano\b/.test(t) ? t.replace(/_+\s*ano\b/, sv) : t.replace(/(do\(a\)\s*)_*\s*ano\b/i, (m, a) => a + sv); }
+    if (/\{SERIE\}|\{TURMA\}/.test(t)) { const sv = info && info.serie ? (/ano|série|pré|maternal/i.test(info.serie) ? serieTxt(info.serie) : info.serie + ' ano') : '______ ano';
+      t = t.replace(/\{SERIE\}/g, sv).replace(/\{TURMA\}/g, (info && info.turma) || '______'); }
     const fi = (info && (st.fichas[normN(info.nome)] || (x => x ? fichaDe(x) : null)((alunosCache || []).find(x => normN(x.nome) === normN(info.nome))))) || {}, br = '______________';
     t = t.replace(/\{PAI\}/g, fi.pai || br).replace(/\{M[AÃ]E\}/g, fi.mae || br).replace(/\{NASC\}/g, fi.nasc ? dataLonga(fi.nasc) : br).replace(/\{NATURAL\}/g, fi.natural || br);
     if (info && info.turma) t = /turma\s*_+/.test(t) ? t.replace(/turma\s*_+/, 'turma ' + info.turma) : t.replace(/\bturma(?=\s*[,.])/i, 'turma ' + info.turma); return t; };
@@ -260,7 +269,8 @@
       <label>Tamanho da medalha<select name="tamMed">${[[33, '3,3 cm'], [40, '4 cm'], [50, '5 cm']].map(([v, t]) => [v, `${t} (${grade(v).col * grade(v).lin} por folha)`]).map(([v, t]) => `<option value="${v}" ${+st.tamMed === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
       <div class="es-linha" style="align-items:flex-end;gap:8px;flex-wrap:wrap"><label style="flex:1;min-width:180px">Data do certificado<input type="date" name="data" value="${esc(st.data || '')}"></label><button type="button" class="b" id="ct-hoje">📅 Hoje</button></div>
       <label>Mensagem do Aluno Nota 10 <small>({BIMESTRE} e {ANO} são trocados sozinhos)</small><textarea name="txt_nota10" style="min-height:70px">${esc(st.txt_nota10)}</textarea></label>
-      <label>Mensagem do Aluno Destaque (AEE)<textarea name="txt_destaque" style="min-height:70px">${esc(st.txt_destaque)}</textarea></label><label>Mensagem do Aluno Aprovado<textarea name="txt_aprovado" style="min-height:70px">${esc(st.txt_aprovado)}</textarea></label><div class="es-acoes" style="margin:0"><button type="button" class="b" id="ct-padrao">↺ Mensagens padrão</button></div></form>
+      <label>Mensagem do Aluno Destaque (AEE)<textarea name="txt_destaque" style="min-height:70px">${esc(st.txt_destaque)}</textarea></label><label>Mensagem do Aluno Aprovado<textarea name="txt_aprovado" style="min-height:70px">${esc(st.txt_aprovado)}</textarea></label>
+      <div class="ct-chips"><small>Clique para colocar ou tirar do texto (o nome do aluno e o ano entram sempre):</small><div>${CHIPS.map(([k, r]) => `<button type="button" class="ct-chip${st.chipsAp[k] ? ' on' : ''}" data-chip="${k}">${st.chipsAp[k] ? '✓' : '+'} ${r}</button>`).join('')}</div></div><div class="es-acoes" style="margin:0"><button type="button" class="b" id="ct-padrao">↺ Mensagens padrão</button></div></form>
       <div class="es-g2" style="margin-top:14px">
         <div class="lt-turma" style="--c:#ff2bd6"><div class="es-linha"><b style="flex:1;font-size:17px">⭐ Aluno Nota 10</b><span class="chip">${n1.length}</span><button class="b" id="ct-p10">↧ Puxar do diário</button></div><textarea data-l="nota10" placeholder="Um aluno por linha. Ex.: Ana Souza — 6º ano, turma A">${esc(st.nota10)}</textarea></div>
         <div class="lt-turma" style="--c:#00b8d9"><div class="es-linha"><b style="flex:1;font-size:17px">💙 Aluno Destaque (AEE)</b><span class="chip">${n2.length}</span><button class="b" id="ct-paee">↧ Puxar do AEE</button></div><textarea data-l="destaque" placeholder="Um aluno por linha. Ex.: Ana Souza — 6º ano, turma A">${esc(st.destaque)}</textarea></div>
@@ -276,8 +286,9 @@
     previa();
   }
   document.addEventListener('click', async e => {
+    const ch = e.target.closest('[data-chip]'); if (ch) { const k = ch.dataset.chip; st.chipsAp[k] = st.chipsAp[k] ? 0 : 1; st.txt_aprovado = montaAp(st.chipsAp); guardar(); return desenhar(); }
     const b = e.target.closest('button'); if (!b || !b.id.startsWith('ct-')) return;
-    if (b.id === 'ct-padrao') { st.txt_nota10 = TIPOS.nota10.texto; st.txt_destaque = TIPOS.destaque.texto; st.txt_aprovado = TIPOS.aprovado.texto; guardar(); return desenhar(); }
+    if (b.id === 'ct-padrao') { st.chipsAp = { serie: 1, turma: 1, pai: 1, mae: 1, nasc: 1, natural: 1 }; st.txt_nota10 = TIPOS.nota10.texto; st.txt_destaque = TIPOS.destaque.texto; st.txt_aprovado = TIPOS.aprovado.texto; guardar(); return desenhar(); }
     if (b.id === 'ct-hoje') { st.data = hojeISO(); st.dataManual = false; guardar(); return desenhar(); }
     if (b.id === 'ct-p10') return puxarNota10();
     if (b.id === 'ct-paee') return puxarAee();
