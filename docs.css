@@ -1152,3 +1152,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .dm-t td.dm-ck{width:7mm;font-size:13pt;line-height:1;color:#0b2a6b;text-align:center}
 .dm-obs{margin:3mm 0 2mm;padding:2.5mm 3mm;border-left:1.2mm solid #ffb300;background:#fff7e0;font-size:10.5pt;color:#1d2b4f}
 .dm-ctt{margin:1mm 0;font-size:10pt;color:#33415f;text-align:center}
+
+.fa-f{margin:14px 0 4px;color:#0b2a6b;font-size:.95rem}
+.fa-t{border-collapse:collapse;table-layout:fixed;margin:0}
+.fa-t td{padding:0}
+.fa-t td.fa-c{border:1px solid #9fb0cf;padding:.6mm 2mm;font-size:9.5pt;vertical-align:top;line-height:1.2}
+.fa-t td.fa-c small{font-size:6.5pt;color:#4b5b7c;text-transform:uppercase;letter-spacing:.02em}
+.fa-t td.fa-h{padding:.9mm 2mm;font-size:9.5pt}
+.fa-sp{height:2mm}
+.fa-dec{font-size:9pt;margin:2.5mm 0 0}
