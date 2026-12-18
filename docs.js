@@ -1368,22 +1368,29 @@ Ressalva
         <p class="doc-data" style="margin:3mm 0 1mm">${CIDADE.split(' —')[0]} — PA, ${extenso(d.data)}.</p>${d.aluno ? `<div class="doc-ass"><div><span></span>${esc(d.secret || 'Secretário(a)')}<br><small>Conferido por</small></div><div><span></span>Responsável<br><small>Entregou</small></div></div>` : ''}`; }
   };
 
-  /* ---------- ficha do aluno (ficha de matrícula) ---------- */
-  const FA_CAMPOS = ['ano', 'mat', 'turma', 'turno', 'nome', 'nasc', 'sexo', 'natural', 'uf', 'cpfA', 'rgA', 'cert', 'rua', 'num', 'bairro', 'cidade', 'cep', 'origem', 'serieO', 'pai', 'telPai', 'mae', 'telMae', 'resp', 'parent', 'cpfR', 'rgR', 'telR', 'email', 'prof', 'saude', 'aee', 'buscar', 'obs', 'data', 'secret'];
+  /* ---------- ficha do aluno (ficha de matrícula, modelo da secretaria) ---------- */
+  const FA_MOV = 4;
+  const FA_CAMPOS = ['ano', 'mat', 'turma', 'turno', 'idA', 'nis', 'nome', 'pai', 'telPai', 'mae', 'telMae', 'nasc', 'cor', 'nacion', 'natural', 'uf',
+    'rcTermo', 'rcFolha', 'rcLivro', 'rcExp', 'rcCart', 'rcCid', 'rcUf', 'rg', 'rgOrg', 'rgUf', 'rgExp', 'cpf',
+    'rua', 'num', 'compl', 'bairro', 'cidade', 'ufE', 'cep', 'telRes', 'cel', 'email',
+    'transp', 'poder', 'zona', 'nee', 'neeTipo', 'proced', 'sitAnt', 'censo'].concat([...Array(FA_MOV)].flatMap((_, i) => ['mA' + i, 'mS' + i, 'mT' + i, 'mN' + i, 'mU' + i, 'mO' + i])).concat(['obs', 'data']);
+  const faSeg = t => /Médio|Convênio/.test(t || '') ? 'ENSINO MÉDIO' : /º ano/.test(t || '') ? 'ENSINO FUNDAMENTAL' : t ? 'EDUCAÇÃO INFANTIL' : '';
   TIPOS.fichaaluno = {
-    nome: 'Ficha do aluno', icone: '🗂️', desc: 'Ficha de matrícula com dados do aluno, filiação, responsável e saúde', setores: ['secretaria'],
-    titulo: d => `Ficha do aluno${d.nome ? ' — ' + d.nome : ''}`,
-    novo: () => ({ data: hoje(), ano: String(new Date().getFullYear() + (new Date().getMonth() >= 9 ? 1 : 0)), cidade: 'São Miguel do Guamá', uf: 'PA', aee: 'Não' }),
-    form: d => `<div class="rc-cad"><b>🎒 Preencher pela ficha do aluno</b><small>Escolha a turma e o aluno: nome, nascimento, naturalidade, pai, mãe, responsável e escola de origem entram sozinhos. Dá para mudar qualquer campo depois.</small><div class="g2">${lab('Turma', `<select id="faT"><option value="">— turma —</option>${TURMAS.map(t => `<option ${d.turma === t ? 'selected' : ''}>${t}</option>`).join('')}</select>`)}${lab('Aluno(a)', '<select id="faA" disabled><option value="">— escolha a turma —</option></select>')}</div><p class="rc-cad-av" id="faAv" hidden></p></div>
-      <h4 class="fa-f">Matrícula</h4><div class="g3">${lab('Ano letivo', inp('ano', d.ano))}${lab('Nº da matrícula', inp('mat', d.mat))}${lab('Turma', sel('turma', d.turma || '', [''].concat(TURMAS)))}${lab('Turno', sel('turno', d.turno || '', ['', 'Manhã', 'Tarde', 'Integral']))}</div>
-      <h4 class="fa-f">Aluno(a)</h4><div class="g3">${lab('Nome completo', inp('nome', d.nome))}${lab('Nascimento', inp('nasc', d.nasc, '', 'date'))}${lab('Sexo', sel('sexo', d.sexo || '', ['', 'Feminino', 'Masculino']))}${lab('Naturalidade (cidade)', inp('natural', d.natural))}${lab('UF', inp('uf', d.uf))}${lab('CPF', inp('cpfA', d.cpfA))}${lab('RG', inp('rgA', d.rgA))}${lab('Certidão de nascimento (nº / matrícula)', inp('cert', d.cert))}</div>
-      <h4 class="fa-f">Endereço</h4><div class="g3">${lab('Rua / travessa', inp('rua', d.rua))}${lab('Nº', inp('num', d.num))}${lab('Bairro', inp('bairro', d.bairro))}${lab('Cidade', inp('cidade', d.cidade))}${lab('CEP', inp('cep', d.cep))}</div>
-      <h4 class="fa-f">Escola de origem</h4><div class="g2">${lab('Escola anterior', inp('origem', d.origem, 'Deixe em branco se for a primeira escola'))}${lab('Série / ano cursado', inp('serieO', d.serieO))}</div>
-      <h4 class="fa-f">Filiação</h4><div class="g2">${lab('Pai', inp('pai', d.pai))}${lab('Telefone do pai', inp('telPai', d.telPai))}${lab('Mãe', inp('mae', d.mae))}${lab('Telefone da mãe', inp('telMae', d.telMae))}</div>
-      <h4 class="fa-f">Responsável</h4><div class="g3">${lab('Nome', inp('resp', d.resp))}${lab('Parentesco', inp('parent', d.parent))}${lab('Profissão', inp('prof', d.prof))}${lab('CPF', inp('cpfR', d.cpfR))}${lab('RG', inp('rgR', d.rgR))}${lab('Telefone / WhatsApp', inp('telR', d.telR))}${lab('E-mail', inp('email', d.email))}</div>
-      <h4 class="fa-f">Saúde e cuidados</h4><div class="g2">${lab('Alergias, medicamentos ou cuidados', txt('saude', d.saude, 'Deixe em branco se não houver', 2))}${lab('Atendimento especializado (AEE)', sel('aee', d.aee || 'Não', ['Não', 'Sim']))}</div>
-      ${lab('Pessoas autorizadas a buscar o(a) aluno(a)', txt('buscar', d.buscar, 'Nome e parentesco, um por linha', 2), 1)}${lab('Observações', txt('obs', d.obs, '', 2), 1)}
-      <div class="g2">${lab('Data', inp('data', d.data, '', 'date'))}${lab('Secretário(a)', inp('secret', d.secret))}</div>`,
+    nome: 'Ficha do aluno', icone: '🗂️', desc: 'Ficha de matrícula: aluno, registro civil, endereço, dados do Censo e movimento escolar', setores: ['secretaria'],
+    titulo: d => `Ficha de matrícula${d.nome ? ' — ' + d.nome : ''}`,
+    novo: () => { const ano = String(new Date().getFullYear() + (new Date().getMonth() >= 9 ? 1 : 0)); return { data: hoje(), ano, nacion: 'Brasileira', cidade: 'São Miguel do Guamá', ufE: 'PA', uf: 'PA', poder: 'Prefeitura', zona: 'Urbana', transp: 'Não', nee: 'Não', mA0: ano, mU0: 'Sistema de Ensino Incentivo' }; },
+    form: d => { const g = (l, id, w) => lab(l, inp(id, d[id])), s2 = (l, id, ops) => lab(l, sel(id, d[id] || '', ops));
+      return `<div class="rc-cad"><b>🎒 Preencher pela ficha do aluno</b><small>Escolha a turma e o aluno: nome, nascimento, naturalidade, pai, mãe, telefones e escola anterior entram sozinhos. Dá para mudar qualquer campo depois.</small><div class="g2">${lab('Turma', `<select id="faT"><option value="">— turma —</option>${TURMAS.map(t => `<option ${d.turma === t ? 'selected' : ''}>${t}</option>`).join('')}</select>`)}${lab('Aluno(a)', '<select id="faA" disabled><option value="">— escolha a turma —</option></select>')}</div><p class="rc-cad-av" id="faAv" hidden></p></div>
+      <h4 class="fa-f">Matrícula</h4><div class="g3">${g('Ano letivo', 'ano')}${g('Nº da matrícula', 'mat')}${lab('Turma', sel('turma', d.turma || '', [''].concat(TURMAS)))}${s2('Turno', 'turno', ['', 'Manhã', 'Tarde', 'Integral'])}</div>
+      <h4 class="fa-f">Aluno(a)</h4><div class="g3">${g('ID (Censo / INEP)', 'idA')}${g('NIS', 'nis')}${g('Nome completo', 'nome')}${g('Pai', 'pai')}${g('Fone do pai', 'telPai')}${g('Mãe', 'mae')}${g('Fone da mãe', 'telMae')}${lab('Data de nascimento', inp('nasc', d.nasc, '', 'date'))}${s2('Cor / raça', 'cor', ['', 'Branca', 'Preta', 'Parda', 'Amarela', 'Indígena', 'Não declarada'])}${g('Nacionalidade', 'nacion')}${g('Cidade onde nasceu', 'natural')}${g('UF', 'uf')}</div>
+      <h4 class="fa-f">Registro civil (certidão de nascimento)</h4><div class="g3">${g('Termo / matrícula', 'rcTermo')}${g('Folha', 'rcFolha')}${g('Livro', 'rcLivro')}${lab('Data de expedição', inp('rcExp', d.rcExp, '', 'date'))}${g('Cartório', 'rcCart')}${g('Cidade do cartório', 'rcCid')}${g('UF', 'rcUf')}</div>
+      <h4 class="fa-f">Documentos</h4><div class="g3">${g('Identidade (RG)', 'rg')}${g('Órgão emissor', 'rgOrg')}${g('UF', 'rgUf')}${lab('Expedição', inp('rgExp', d.rgExp, '', 'date'))}${g('CPF', 'cpf')}</div>
+      <h4 class="fa-f">Endereço</h4><div class="g3">${g('Local (rua / travessa)', 'rua')}${g('Nº', 'num')}${g('Complemento', 'compl')}${g('Bairro', 'bairro')}${g('Município', 'cidade')}${g('UF', 'ufE')}${g('CEP', 'cep')}${g('Fone residencial', 'telRes')}${g('Celular', 'cel')}${g('E-mail', 'email')}</div>
+      <h4 class="fa-f">Dados variáveis (Censo)</h4><div class="g3">${s2('Usa transporte escolar?', 'transp', ['Não', 'Sim'])}${s2('Poder público responsável', 'poder', ['', 'Prefeitura', 'Estado'])}${s2('Zona de residência', 'zona', ['Urbana', 'Rural'])}${s2('Necessidades educacionais especiais?', 'nee', ['Não', 'Sim'])}${g('Tipo de necessidade', 'neeTipo')}</div>
+      <h4 class="fa-f">Informações do ano anterior</h4><div class="g3">${g('Procedência (escola anterior)', 'proced')}${s2('Situação no ano anterior', 'sitAnt', ['', 'Aprovado', 'Reprovado', 'Desistente'])}${s2('Após a data de referência do Censo', 'censo', ['', 'Transferido', 'Desistente', 'Falecido'])}</div>
+      <h4 class="fa-f">Movimento escolar</h4><p class="dica">Uma linha por ano. A primeira já vem com o ano letivo e a escola.</p>
+      ${[...Array(FA_MOV)].map((_, i) => `<div class="g3 fa-mov">${lab(i ? '' : 'Ano', inp('mA' + i, d['mA' + i]))}${lab(i ? '' : 'Série', inp('mS' + i, d['mS' + i]))}${lab(i ? '' : 'Turma', inp('mT' + i, d['mT' + i]))}${lab(i ? '' : 'Turno', inp('mN' + i, d['mN' + i]))}${lab(i ? '' : 'Unidade escolar', inp('mU' + i, d['mU' + i]))}${lab(i ? '' : 'Observação', inp('mO' + i, d['mO' + i]))}</div>`).join('')}
+      ${lab('Observações', txt('obs', d.obs, '', 3), 1)}${lab('Data', inp('data', d.data, '', 'date'))}`; },
     campos: FA_CAMPOS,
     depois: async () => { if (!$('#faT')) return;
       let alunos = []; try { alunos = window.seiDados ? await window.seiDados.listar('alunos') : []; } catch (e) {}
@@ -1392,45 +1399,57 @@ Ressalva
       const muda = (id, val) => { const el = $('#' + id); if (!el || val == null || val === '') return; el.value = val; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
       const ench = () => { const l = alunos.filter(a => a.turma === fT.value).sort((a, b) => a.nome.localeCompare(b.nome)); fA.disabled = !fT.value;
         fA.innerHTML = !fT.value ? '<option value="">— escolha a turma —</option>' : l.length ? '<option value="">— aluno(a) —</option>' + l.map(a => `<option value="${a.id}" ${norm(a.nome) === norm(v('nome')) ? 'selected' : ''}>${esc(a.nome)}</option>`).join('') : '<option value="">Nenhum aluno nesta turma</option>'; };
-      fT.onchange = () => { ench(); muda('turma', fT.value); };
+      fT.onchange = () => { ench(); muda('turma', fT.value); muda('mS0', fT.value); };
       fA.onchange = () => { const a = alunos.find(x => x.id === fA.value); if (!a) return; const rs = (a.responsaveis || []).filter(r => r.nome);
         const por = re => rs.find(r => re.test(norm(r.parentesco)));
         const pai = por(/^pai|padrasto/), mae = por(/^mae|madrasta/), r0 = rs[0] || {};
-        muda('nome', a.nome); muda('turma', a.turma); muda('nasc', a.nasc); muda('natural', a.natural); muda('mat', a.matricula);
+        muda('nome', a.nome); muda('turma', a.turma); muda('mS0', a.turma); muda('nasc', a.nasc); muda('natural', a.natural); muda('mat', a.matricula);
         if (pai) { muda('pai', pai.nome); muda('telPai', pai.whatsapp); } if (mae) { muda('mae', mae.nome); muda('telMae', mae.whatsapp); }
-        muda('resp', r0.nome); muda('parent', r0.parentesco); muda('telR', r0.whatsapp); muda('email', r0.email); muda('aee', a.aee ? 'Sim' : 'Não');
-        const o = a.origem || {}; muda('origem', [o.escola, o.cidade].filter(Boolean).join(' — ')); muda('serieO', [o.serie, o.ano].filter(Boolean).join(' / ')); };
+        muda('cel', r0.whatsapp); muda('email', r0.email); muda('nee', a.aee ? 'Sim' : 'Não');
+        const o = a.origem || {}; muda('proced', [o.escola, o.cidade].filter(Boolean).join(' — '));
+        if (o.escola) { muda('mA1', o.ano); muda('mS1', o.serie); muda('mU1', o.escola); } };
       if (!alunos.length) { av.hidden = false; av.innerHTML = 'ℹ️ Nenhum aluno no cadastro deste aparelho. Cadastre em <b>🎒 Matrícula do aluno</b> ou preencha à mão abaixo.'; }
       ench(); },
     doc: d => { const dt = x => x ? fmt(x) : '';
-      const c = (l, val, w) => `<td width="${w}%" class="fa-c" style="border:1px solid #9fb0cf;padding:0.6mm 2mm;vertical-align:top;line-height:1.15"><small style="font-size:6.5pt;color:#4b5b7c">${l.toUpperCase()}</small><br><b style="font-size:9.5pt">${esc(val || '') || '&nbsp;'}</b></td>`;
+      const B = 'border:1px solid #9fb0cf;padding:0.5mm 1.6mm;vertical-align:middle;line-height:1.15';
+      const c = (l, val, w) => `<td width="${w}%" class="fa-c" style="${B}"><small style="font-size:6.5pt;color:#4b5b7c">${l.toUpperCase()}:</small> <b style="font-size:9pt">${esc(val || '')}</b></td>`;
+      const ck = (ops, val) => ops.map(o => `${o === val ? '☒' : '☐'} ${o}`).join('&nbsp;&nbsp;&nbsp;');
+      const cx = (l, ops, val, w) => `<td width="${w}%" class="fa-c" style="${B}"><small style="font-size:6.5pt;color:#4b5b7c">${l.toUpperCase()}:</small> <span style="font-size:8.5pt">${ck(ops, val)}</span></td>`;
       const lin = (...cs) => `<table class="fa-t" width="100%" cellspacing="0" cellpadding="0"><tr>${cs.join('')}</tr></table>`;
-      const sec = t => `<div class="fa-sp" style="height:2mm;font-size:2pt;line-height:2pt">&nbsp;</div><table class="fa-t" width="100%" cellspacing="0" cellpadding="0"><tr><td class="fa-h" style="background:#0b2a6b;color:#ffffff;font-weight:bold;font-size:9.5pt;padding:0.9mm 2mm">${t}</td></tr></table>`;
-      return `${cab('FICHA DO ALUNO')}
-        ${lin(c('Ano letivo', d.ano, 25), c('Nº da matrícula', d.mat, 25), c('Turma', d.turma, 25), c('Turno', d.turno, 25))}
+      const sec = t => `<div class="fa-sp" style="height:1.5mm;font-size:2pt;line-height:2pt">&nbsp;</div><table class="fa-t" width="100%" cellspacing="0" cellpadding="0"><tr><td class="fa-h" style="background:#0b2a6b;color:#ffffff;font-weight:bold;font-size:9pt;padding:0.7mm 2mm">${t}</td></tr></table>`;
+      const H = 'border:1px solid #9fb0cf;background:#e8f0ff;color:#0b2a6b;font-weight:bold;font-size:7.5pt;padding:0.6mm 1.6mm';
+      const M = 'border:1px solid #9fb0cf;font-size:8.5pt;padding:0.5mm 1.6mm;height:4.6mm';
+      const mov = `<table class="fa-t fa-m" width="100%" cellspacing="0" cellpadding="0"><tr>${[['ANO', 9], ['SÉRIE', 15], ['TURMA', 11], ['TURNO', 11], ['UNIDADE ESCOLAR', 34], ['OBSERVAÇÃO', 20]].map(([t, w]) => `<td width="${w}%" style="${H}">${t}</td>`).join('')}</tr>${[...Array(FA_MOV)].map((_, i) => `<tr>${['mA', 'mS', 'mT', 'mN', 'mU', 'mO'].map(k => `<td style="${M}">${esc(d[k + i] || '') || '&nbsp;'}</td>`).join('')}</tr>`).join('')}</table>`;
+      const obsL = (d.obs || '').split('\n'); const obs = `<table class="fa-t fa-m" width="100%" cellspacing="0" cellpadding="0">${[0, 1].map(i => `<tr><td width="100%" style="${M}">${esc(obsL[i] || '') || '&nbsp;'}</td></tr>`).join('')}</table>`;
+      return `${cab('FICHA DE MATRÍCULA')}
+        ${lin(c('Ano letivo', d.ano, 18), c('Nº matrícula', d.mat, 22), c('Segmento', faSeg(d.turma), 26), c('Turma', (d.turma || '').replace(/ \(.*\)/, ''), 18), c('Turno', d.turno, 16))}
         ${sec('🎒 Aluno(a)')}
-        <table class="fa-t" width="100%" cellspacing="0" cellpadding="0"><tr><td width="83%" style="vertical-align:top">
-        ${lin(c('Nome completo', (d.nome || '').toUpperCase(), 100))}
-        ${lin(c('Nascimento', dt(d.nasc), 26), c('Sexo', d.sexo, 22), c('Naturalidade', d.natural, 38), c('UF', d.uf, 14))}
-        ${lin(c('CPF', d.cpfA, 50), c('RG', d.rgA, 50))}
-        </td><td width="17%" align="center" style="vertical-align:top;border:1px solid #9fb0cf;font-size:8pt;color:#6b7280;text-align:center;vertical-align:middle">Foto 3x4</td></tr></table>
-        ${lin(c('Certidão de nascimento', d.cert, 50), c('Escola anterior', d.origem, 32), c('Série / ano', d.serieO, 18))}
+        <table class="fa-t" width="100%" cellspacing="0" cellpadding="0"><tr><td width="84%" style="vertical-align:top">
+        ${lin(c('ID', d.idA, 50), c('NIS', d.nis, 50))}
+        ${lin(c('Nome', (d.nome || '').toUpperCase(), 100))}
+        ${lin(c('Pai', d.pai, 68), c('Fone', d.telPai, 32))}
+        ${lin(c('Mãe', d.mae, 68), c('Fone', d.telMae, 32))}
+        ${lin(c('Data de nascimento', dt(d.nasc), 50), c('Cor / raça', d.cor, 50))}
+        </td><td width="16%" align="center" style="vertical-align:middle;border:1px solid #9fb0cf;font-size:8pt;color:#6b7280;text-align:center">FOTO 3x4</td></tr></table>
+        ${lin(c('Nacionalidade', d.nacion, 34), c('Cidade', d.natural, 52), c('UF', d.uf, 14))}
+        ${sec('📜 Registro civil')}
+        ${lin(c('Termo', d.rcTermo, 30), c('Folha', d.rcFolha, 16), c('Livro', d.rcLivro, 16), c('Data de expedição', dt(d.rcExp), 38))}
+        ${lin(c('Cartório', d.rcCart, 50), c('Cidade', d.rcCid, 36), c('UF', d.rcUf, 14))}
+        ${lin(c('Identidade', d.rg, 24), c('Órgão emissor', d.rgOrg, 18), c('UF', d.rgUf, 9), c('Expedição', dt(d.rgExp), 21), c('CPF', d.cpf, 28))}
         ${sec('🏠 Endereço')}
-        ${lin(c('Rua / travessa', d.rua, 62), c('Nº', d.num, 12), c('CEP', d.cep, 26))}
-        ${lin(c('Bairro', d.bairro, 50), c('Cidade', d.cidade, 50))}
-        ${sec('👪 Filiação')}
-        ${lin(c('Pai', d.pai, 70), c('Telefone', d.telPai, 30))}
-        ${lin(c('Mãe', d.mae, 70), c('Telefone', d.telMae, 30))}
-        ${sec('👤 Responsável')}
-        ${lin(c('Nome', d.resp, 52), c('Parentesco', d.parent, 22), c('Profissão', d.prof, 26))}
-        ${lin(c('CPF', d.cpfR, 25), c('RG', d.rgR, 25), c('Telefone / WhatsApp', d.telR, 25), c('E-mail', d.email, 25))}
-        ${sec('❤️ Saúde e cuidados')}
-        ${lin(c('Alergias, medicamentos ou cuidados', d.saude, 75), c('AEE', d.aee, 25))}
-        ${lin(c('Autorizados a buscar o(a) aluno(a)', (d.buscar || '').split('\n').map(x => x.trim()).filter(Boolean).join('; '), 100))}
-        ${d.obs ? lin(c('Observações', d.obs, 100)) : ''}
-        <p class="fa-dec">Declaro que as informações acima são verdadeiras e me comprometo a avisar a escola sobre qualquer mudança.</p>
-        <p class="doc-data" style="margin:2mm 0 1mm">${CIDADE.split(' —')[0]} — PA, ${extenso(d.data)}.</p>
-        <div class="doc-ass"><div><span></span>${d.resp ? esc(d.resp) + '<br><small>Responsável</small>' : 'Responsável'}</div><div><span></span>${d.secret ? esc(d.secret) + '<br><small>Secretaria</small>' : 'Secretário(a)'}</div></div>`; }
+        ${lin(c('Local', d.rua, 84), c('Nº', d.num, 16))}
+        ${lin(c('Complemento', d.compl, 50), c('Bairro', d.bairro, 50))}
+        ${lin(c('Município', d.cidade, 50), c('UF', d.ufE, 14), c('CEP', d.cep, 36))}
+        ${lin(c('Fone residencial', d.telRes, 30), c('Celular', d.cel, 30), c('E-mail', d.email, 40))}
+        ${sec('🚌 Dados variáveis')}
+        ${lin(cx('Usa transporte escolar', ['Sim', 'Não'], d.transp, 42), c('Poder público responsável pelo transporte', d.transp === 'Sim' ? d.poder : '', 58))}
+        ${lin(cx('Zona', ['Urbana', 'Rural'], d.zona, 30), cx('Nec. especiais', ['Sim', 'Não'], d.nee, 30), c('Tipo de necessidade', d.nee === 'Sim' ? d.neeTipo : '', 40))}
+        ${sec('📋 Informações do ano anterior')}
+        ${lin(c('Procedência', d.proced, 46), cx('Situação', ['Aprovado', 'Reprovado', 'Desistente'], d.sitAnt, 54))}
+        ${lin(cx('Após a data de referência do Censo', ['Transferido', 'Desistente', 'Falecido'], d.censo, 100))}
+        ${sec('🏫 Movimento escolar')}${mov}
+        ${sec('📝 Observações')}${obs}
+        <table class="fa-t fa-ass" width="100%" cellspacing="0" cellpadding="0" style="margin-top:6mm"><tr><td width="55%" style="vertical-align:bottom;font-size:9.5pt">${CIDADE.split(' —')[0]} — PA, ${d.data ? extenso(d.data) : '____/____/______'}.</td><td width="5%">&nbsp;</td><td width="40%" align="center" style="font-size:9pt;text-align:center">________________________________<br>Responsável</td></tr></table>`; }
   };
 
   /* ---------- declarações e ressalva (modelos da secretaria da escola) ---------- */

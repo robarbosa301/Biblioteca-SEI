@@ -1160,4 +1160,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .fa-t td.fa-c small{font-size:6.5pt;color:#4b5b7c;text-transform:uppercase;letter-spacing:.02em}
 .fa-t td.fa-h{padding:.9mm 2mm;font-size:9.5pt}
 .fa-sp{height:2mm}
-.fa-dec{font-size:9pt;margin:2.5mm 0 0}
+.fa-mov{grid-template-columns:.7fr 1fr .8fr .8fr 2fr 1.4fr;gap:6px}.fa-mov label{margin:0}
+@media(max-width:700px){.fa-mov{grid-template-columns:1fr 1fr 1fr}}
