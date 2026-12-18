@@ -1339,6 +1339,41 @@ Prática e tira-dúvidas`;
         <p class="doc-data" style="margin:3mm 0 1mm">${CIDADE.split(' —')[0]} — PA, ${extenso(d.data)}.</p><div class="doc-ass hist-ass"><div><span></span>${esc(d.secret || 'Secretário(a)')}<br><small>Secretaria</small></div><div><span></span>${esc(d.diretor || 'Diretor(a)')}<br><small>Direção</small></div></div>`; }
   };
 
+  const DM_ALUNO = `Certidão de nascimento (cópia)
+RG e CPF do(a) aluno(a), se tiver (cópia)
+Cartão de vacinação atualizado (cópia)
+Cartão do SUS (cópia)
+2 fotos 3x4 recentes
+Laudo ou relatório médico, se o(a) aluno(a) tiver alguma necessidade específica`;
+  const DM_RESP = `RG e CPF do(a) responsável financeiro (cópia)
+Comprovante de residência atualizado, dos últimos 3 meses (cópia)
+Telefone / WhatsApp e e-mail para contato`;
+  const DM_TRANSF = `Histórico escolar ou declaração de transferência (original)
+Boletim do ano em curso, se a transferência for durante o ano letivo
+Declaração de quitação da escola anterior (escola particular)`;
+  const DM_ESCOLA = `Preencher a ficha de matrícula
+Assinar o contrato de prestação de serviços educacionais
+Pagar a taxa de matrícula`;
+  TIPOS.docmatricula = {
+    nome: 'Documentos para matrícula', icone: '📋', desc: 'Lista do que a família traz na matrícula, com quadradinhos para conferir', setores: ['secretaria'],
+    titulo: d => `Documentos para matrícula ${d.ano || ''}${d.aluno ? ' — ' + d.aluno : ''}`,
+    novo: () => ({ data: hoje(), ano: String(new Date().getFullYear() + (new Date().getMonth() >= 9 ? 1 : 0)), lAluno: DM_ALUNO, lResp: DM_RESP, lTransf: DM_TRANSF, lEscola: DM_ESCOLA, obs: 'Traga os documentos originais junto com as cópias, para conferência. A matrícula só é confirmada com a documentação completa.' }),
+    form: d => `<div class="g3">${lab('Ano letivo', inp('ano', d.ano))}${lab('Aluno(a) (opcional, para conferir a pasta)', inp('aluno', d.aluno, 'Deixe em branco para a lista geral'))}${lab('Turma (opcional)', sel('turma', d.turma || '', [''].concat(TURMAS)))}</div>
+      <p class="dica">Um documento por linha. Apague o que não pedir e acrescente o que precisar.</p>
+      <div class="g2">${lab('Do(a) aluno(a)', txt('lAluno', d.lAluno, '', 7))}${lab('Do(a) responsável', txt('lResp', d.lResp, '', 7))}</div>
+      <div class="g2">${lab('Aluno(a) que vem de outra escola', txt('lTransf', d.lTransf, '', 4))}${lab('Na escola, no dia da matrícula', txt('lEscola', d.lEscola, '', 4))}</div>
+      ${lab('Observações', txt('obs', d.obs, '', 3), 1)}<div class="g2">${lab('Data', inp('data', d.data, '', 'date'))}${lab('Secretário(a)', inp('secret', d.secret))}</div>`,
+    campos: ['ano', 'aluno', 'turma', 'lAluno', 'lResp', 'lTransf', 'lEscola', 'obs', 'data', 'secret'],
+    doc: d => { const sec = (t, ic, l) => { const it = (l || '').split('\n').map(x => x.trim()).filter(Boolean); return it.length ? `<div class="dm-sec"><table class="dm-t" width="100%" cellspacing="0" cellpadding="0"><tr><td class="dm-h" colspan="2" style="background:#0b2a6b;color:#ffffff;font-weight:bold">${ic} ${t}</td></tr>${it.map(x => `<tr><td class="dm-ck" width="6%" align="center">☐</td><td width="94%">${esc(x)}</td></tr>`).join('')}</table></div>` : ''; };
+      return `${cab('DOCUMENTOS PARA MATRÍCULA')}
+        <h2 class="cv-tit" style="margin:0 0 2mm">Matrícula ${esc(d.ano || '')}</h2>
+        ${d.aluno || d.turma ? `<div class="doc-b"><div class="cfs">${campo('Aluno(a)', (d.aluno || '').toUpperCase(), 3)}${campo('Turma', d.turma, 1)}</div></div>` : ''}
+        <p class="dm-int">Para fazer a matrícula, traga os documentos abaixo à secretaria da escola:</p>
+        ${sec('Do(a) aluno(a)', '🎒', d.lAluno)}${sec('Do(a) responsável', '👤', d.lResp)}${sec('Aluno(a) que vem de outra escola', '🏫', d.lTransf)}${sec('Na escola, no dia da matrícula', '✍️', d.lEscola)}
+        ${d.obs ? `<p class="dm-obs"><b>Importante:</b> ${esc(d.obs)}</p>` : ''}
+        <p class="doc-data" style="margin:3mm 0 1mm">${CIDADE.split(' —')[0]} — PA, ${extenso(d.data)}.</p>${d.aluno ? `<div class="doc-ass"><div><span></span>${esc(d.secret || 'Secretário(a)')}<br><small>Conferido por</small></div><div><span></span>Responsável<br><small>Entregou</small></div></div>` : ''}`; }
+  };
+
   /* ---------- declarações e ressalva (modelos da secretaria da escola) ---------- */
   const INEP = '15590798';
   const inep = () => `<p class="doc-inep">${FOLHA ? '' : `COD. INEP: ${INEP} · `}Autorização: Resolução nº 614, de 14 de novembro de 2024 — CEE</p>`;

@@ -1144,3 +1144,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (max-width:600px){.tiles-doc .tile-doc small{max-width:64%!important}.tile-doc .dm1{right:34%!important;bottom:4%!important;width:15cqw!important}.tile-doc .dm2{right:50%!important;bottom:6%!important;top:auto!important;width:12cqw!important;transform:rotate(-8deg)}.tile-doc .dd2{left:26%!important;bottom:24%!important}.tile-doc .dd1{left:6%!important}}
 @media (max-width:600px){.tile-doc .dd2,.tile-doc .deco::before,.tile-doc .deco::after{display:none!important}}
 @media (min-width:601px){.tile-doc .deco .onda{height:50%!important}.tile-doc .dd1{bottom:10%!important;width:13cqw!important;height:13cqw!important}.tile-doc .dd2{bottom:14%!important;left:28%!important;width:11cqw!important;height:11cqw!important}.tile-doc .dm2{top:auto!important;bottom:8%!important;right:52%!important}.tile-doc .dm1{right:36%!important}.tile-doc .deco::before{bottom:30%}}
+/* Documentos para matrícula */
+.dm-int{font-size:11pt;margin:0 0 2.5mm;color:#1d2b4f}
+.dm-sec{margin:0 0 2.5mm;break-inside:avoid;page-break-inside:avoid}
+.dm-t td.dm-h{padding:1.2mm 3mm;background:#0b2a6b;color:#fff;font:700 11pt Arial,sans-serif;border:0}
+.dm-t{width:100%;border-collapse:collapse}.dm-t td{padding:.9mm 2mm;border-bottom:.3mm solid #d5def0;font-size:11pt;color:#1d2b4f;vertical-align:top}
+.dm-t td.dm-ck{width:7mm;font-size:13pt;line-height:1;color:#0b2a6b;text-align:center}
+.dm-obs{margin:3mm 0 2mm;padding:2.5mm 3mm;border-left:1.2mm solid #ffb300;background:#fff7e0;font-size:10.5pt;color:#1d2b4f}
+.dm-ctt{margin:1mm 0;font-size:10pt;color:#33415f;text-align:center}
