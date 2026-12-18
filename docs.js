@@ -1452,6 +1452,35 @@ Ressalva
         <table class="fa-t fa-ass" width="100%" cellspacing="0" cellpadding="0" style="margin-top:6mm"><tr><td width="55%" style="vertical-align:bottom;font-size:9.5pt">${CIDADE.split(' —')[0]} — PA, ${d.data ? extenso(d.data) : '____/____/______'}.</td><td width="5%">&nbsp;</td><td width="40%" align="center" style="font-size:9pt;text-align:center">________________________________<br>Responsável</td></tr></table>`; }
   };
 
+  /* ---------- ficha de matrícula do pré-vestibular (meia folha) ---------- */
+  TIPOS.fichapv = {
+    nome: 'Ficha do Pré-Vestibular', icone: '🎓', desc: 'Ficha de matrícula do Pré-Vestibular, com o quadro da secretaria. Duas por folha', setores: ['secretaria'],
+    titulo: d => `Ficha Pré-Vestibular ${d.ano || ''}${d.aluno ? ' — ' + d.aluno : ''}`,
+    novo: () => ({ ano: String(new Date().getFullYear() + (new Date().getMonth() >= 9 ? 1 : 0)), uf: 'PA', copias: '2' }),
+    form: d => { const g = (l, id) => lab(l, inp(id, d[id]));
+      return `<div class="g3">${g('Ano', 'ano')}${g('Aluno(a)', 'aluno')}${lab('Nascido(a) em', inp('nasc', d.nasc, '', 'date'))}${g('Na cidade de', 'natural')}${g('Estado', 'uf')}${g('Endereço', 'end')}${g('Bairro', 'bairro')}${g('CEP', 'cep')}${g('Fone(s)', 'fones')}${g('RG nº', 'rg')}${g('Órgão emissor', 'rgOrg')}${g('CPF', 'cpf')}${g('Filho(a) de (pai)', 'pai')}${g('e (mãe)', 'mae')}</div>
+      <h4 class="fa-f">Para uso da secretaria</h4><div class="g3">${g('Matrícula', 'mat')}${g('Valor da parcela (R$)', 'parcela')}${g('Autorizado por', 'autor')}${lab('Pago em', inp('pago', d.pago, '', 'date'))}${lab('Fichas por folha', sel('copias', d.copias || '2', ['1', '2']))}</div>
+      <p class="dica">Deixe os campos em branco para imprimir fichas para a família preencher à mão.</p>`; },
+    campos: ['ano', 'aluno', 'nasc', 'natural', 'uf', 'end', 'bairro', 'cep', 'fones', 'rg', 'rgOrg', 'cpf', 'pai', 'mae', 'mat', 'parcela', 'autor', 'pago', 'copias'],
+    doc: d => { const B = 'border:1px solid #9fb0cf;padding:0.4mm 1.8mm;vertical-align:middle;line-height:1.2';
+      const c = (l, val, w) => `<td width="${w}%" class="fa-c" style="${B}"><small style="font-size:7pt;color:#4b5b7c">${l.toUpperCase()}</small><br><b style="font-size:10pt">${esc(val || '') || '&nbsp;'}</b></td>`;
+      const lin = (...cs) => `<table class="fa-t" width="100%" cellspacing="0" cellpadding="0"><tr>${cs.join('')}</tr></table>`;
+      const L = 'font-size:9pt;padding:0.8mm 0', U = (val, n) => val ? `<b style="font-size:9.5pt">${esc(val)}</b>` : '_'.repeat(n);
+      const via = () => `<div class="doc-aviso">${cab('FICHA DE MATRÍCULA PRÉ-VESTIBULAR ' + (d.ano || ''))}
+        ${lin(c('Aluno(a)', (d.aluno || '').toUpperCase(), 100))}
+        ${lin(c('Nascido(a) em', d.nasc ? fmt(d.nasc) : '', 28), c('Na cidade de', d.natural, 52), c('Estado', d.uf, 20))}
+        ${lin(c('Endereço', d.end, 100))}
+        ${lin(c('Bairro', d.bairro, 40), c('CEP', d.cep, 24), c('Fone(s)', d.fones, 36))}
+        ${lin(c('RG nº', d.rg, 34), c('Órgão emissor', d.rgOrg, 30), c('CPF', d.cpf, 36))}
+        ${lin(c('Filho(a) de', d.pai, 50), c('e', d.mae, 50))}
+        <div class="fa-sp" style="height:1.5mm;font-size:2pt;line-height:2pt">&nbsp;</div>
+        <table class="fa-t" width="100%" cellspacing="0" cellpadding="0"><tr>
+          <td width="50%" style="border:1.5px solid #0b2a6b;padding:1.5mm 2.5mm;vertical-align:top"><p style="margin:0 0 1.5mm;font-size:9.5pt;color:#0b2a6b"><b>PARA USO DA SECRETARIA</b></p><p style="${L};margin:0">Matrícula: ${U(d.mat, 22)}</p><p style="${L};margin:0">Valor da parcela: R$ ${U(d.parcela, 18)}</p><p style="font-size:8.5pt;margin:3mm 0 0;text-align:center">${d.autor ? `<b>${esc(d.autor)}</b><br>` : '___________________________________<br>'}Autorizado por</p></td>
+          <td width="50%" style="border:1.5px dashed #0b2a6b;padding:1.5mm 2.5mm;vertical-align:top"><p style="margin:0 0 1.5mm;font-size:9.5pt;color:#0b2a6b;text-align:center"><b>FICHA DE MATRÍCULA PRÉ-VESTIBULAR ${esc(d.ano || '')}</b></p><p style="${L};margin:0">Aluno(a): ${U(d.aluno, 26)}</p><p style="${L};margin:0">Matrícula: ${U(d.mat, 26)}</p><p style="font-size:8.5pt;margin:3mm 0 0;text-align:center">${d.pago ? `<b>${fmt(d.pago)}</b><br>` : '___________________________________<br>'}Pago em</p></td>
+        </tr></table></div>`;
+      return d.copias === '2' ? `<div class="doc-2">${via()}<hr class="doc-corte">${via()}</div>` : via(); }
+  };
+
   /* ---------- declarações e ressalva (modelos da secretaria da escola) ---------- */
   const INEP = '15590798';
   const inep = () => `<p class="doc-inep">${FOLHA ? '' : `COD. INEP: ${INEP} · `}Autorização: Resolução nº 614, de 14 de novembro de 2024 — CEE</p>`;
