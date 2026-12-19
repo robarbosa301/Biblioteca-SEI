@@ -227,13 +227,13 @@
           if (c.classList.contains('fds')) r.cor = '999999'; if (tr.classList.contains('av-boxq')) { fill = 'EEF4FD'; r.cor = '0B2A6B'; r.b = 1; r.sz = 9; } if (tr.classList.contains('av-boxl')) fill = 'FFFFFF'; if (c.classList.contains('eq-pwt')) { fill = 'F3F6FC'; r.cor = '0B1F5C'; } if (c.classList.contains('fm-inf')) fill = 'F3F7FE';
           const span = +c.getAttribute('colspan') || 1; const w = c.getAttribute('width');
           const jc = c.getAttribute('align') || (th && cfg.th ? (cfg.jc || 'left') : cfg.jc) || null;
-          let inner = blocos(c, r, { jc }); if (!inner) inner = '<w:p/>'; if (t.classList.contains('fa-t')) inner = inner.replace(/w:after="80"/g, 'w:after="0"'); if (junto) inner = inner.replace(/<w:pPr>(?!<w:keepNext\/>)/g, '<w:pPr><w:keepNext/>').replace(/<w:p\/>/g, '<w:p><w:pPr><w:keepNext/></w:pPr></w:p>');
+          let inner = blocos(c, r, { jc }); if (!inner) inner = '<w:p/>'; if (t.classList.contains('fa-t') || t.classList.contains('dm-c')) inner = inner.replace(/w:after="80"/g, 'w:after="0"'); if (junto) inner = inner.replace(/<w:pPr>(?!<w:keepNext\/>)/g, '<w:pPr><w:keepNext/>').replace(/<w:p\/>/g, '<w:p><w:pPr><w:keepNext/></w:pPr></w:p>');
           const tw = cols ? cols.slice(ci, ci + span).reduce((a, b) => a + b, 0) : 0; ci += span;
           x += `<w:tc><w:tcPr>${tw ? `<w:tcW w:w="${tw}" w:type="dxa"/>` : w ? `<w:tcW w:w="${parseInt(w) * 50}" w:type="pct"/>` : ''}${span > 1 ? `<w:gridSpan w:val="${span}"/>` : ''}${fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>` : ''}<w:vAlign w:val="${c.getAttribute('valign') === 'bottom' ? 'bottom' : c.getAttribute('valign') === 'top' ? 'top' : 'center'}"/></w:tcPr>${inner}</w:tc>`;
         }
         x += '</w:tr>';
       }
-      if (t.classList.contains('fa-t')) return x + '</w:tbl><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>';
+      if (t.classList.contains('fa-t') || t.classList.contains('dm-c')) return x + '</w:tbl><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>';
       return x + '</w:tbl><w:p><w:pPr><w:spacing w:before="0" w:after="60" w:line="240" w:lineRule="auto"/><w:rPr><w:sz w:val="8"/></w:rPr></w:pPr></w:p>';
     }
     const corpo = blocos(d, { sz: 10.5 });

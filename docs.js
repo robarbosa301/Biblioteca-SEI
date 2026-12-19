@@ -1359,22 +1359,22 @@ Ressalva
       ${lab('Observações', txt('obs', d.obs, '', 3), 1)}<div class="g2">${lab('Data', inp('data', d.data, '', 'date'))}${lab('Secretário(a)', inp('secret', d.secret))}</div><div class="g2">${lab('Listas por folha', sel('copias', d.copias || '3', ['1', '2', '3']))}</div><p class="dica">Com 2 ou 3 por folha, a mesma lista sai repetida na folha, com a linha para cortar.</p>`,
     campos: ['ano', 'aluno', 'turma', 'lAluno', 'lResp', 'lMat', 'lEscola', 'obs', 'data', 'secret', 'copias'],
     doc: d => { const sec = (t, ic, l) => { const it = (l || '').split('\n').map(x => x.trim()).filter(Boolean); return it.length ? `<div class="dm-sec"><table class="dm-t" width="100%" cellspacing="0" cellpadding="0"><tr><td class="dm-h" colspan="2" style="background:#0b2a6b;color:#ffffff;font-weight:bold">${ic} ${t}</td></tr>${it.map(x => `<tr><td class="dm-ck" width="6%" align="center">☐</td><td width="94%">${esc(x)}</td></tr>`).join('')}</table></div>` : ''; };
-      const p3 = d.copias === '3', F = n => (p3 ? n - 1.5 : n) + 'pt', M = n => (p3 ? n * 0.45 : n) + 'mm';
+      const p3 = d.copias === '3', F = n => (p3 ? n - 1.5 : n - 0.5) + 'pt', M = n => (p3 ? n * 0.12 : n * 0.45) + 'mm';
       const its = l => (l || '').split('\n').map(x => x.trim()).filter(Boolean);
       const H = 'background:#0b2a6b;color:#ffffff;font-weight:bold;font-size:' + F(10.5) + ';padding:' + M(1.2) + ' 2mm';
-      const K = 'font-size:' + F(13) + ';color:#0b2a6b;text-align:center;padding:' + M(1) + ' 0;border-bottom:1px solid #d5def0', I = 'font-size:' + F(11) + ';padding:' + M(1.3) + ' 1.5mm;border-bottom:1px solid #d5def0';
+      const K = 'font-size:' + (p3 ? '9.5pt' : F(13)) + ';color:#0b2a6b;text-align:center;padding:' + M(1) + ' 0;border-bottom:1px solid #d5def0', I = 'font-size:' + F(11) + ';padding:' + M(1.3) + ' 1.5mm;border-bottom:1px solid #d5def0';
       const cel = x => x ? `<td width="5%" align="center" style="${K}">☐</td><td width="45%" style="${I}">${esc(x)}</td>` : `<td width="5%" style="${K}">&nbsp;</td><td width="45%" style="${I}">&nbsp;</td>`;
-      const sec2 = (t, ic, l) => { const it = its(l); if (!it.length) return ''; let r = ''; for (let i = 0; i < it.length; i += 2) r += `<tr>${cel(it[i])}${cel(it[i + 1])}</tr>`;
-        return `<table class="dm-t dm-c" width="100%" cellspacing="0" cellpadding="0"><tr><td colspan="4" style="${H}">${ic} ${t}</td></tr>${r}</table><div style="height:${M(2.5)};font-size:2pt;line-height:2pt">&nbsp;</div>`; };
-      const par2 = (t1, i1, l1, t2, i2, l2) => { const a = its(l1), b = its(l2); if (!a.length || !b.length) return sec2(t1, i1, l1) + sec2(t2, i2, l2); let r = ''; for (let i = 0; i < Math.max(a.length, b.length); i++) r += `<tr>${cel(a[i])}${cel(b[i])}</tr>`;
-        return `<table class="dm-t dm-c" width="100%" cellspacing="0" cellpadding="0"><tr><td colspan="2" width="50%" style="${H}">${i1} ${t1}</td><td colspan="2" width="50%" style="${H};border-left:2px solid #ffffff">${i2} ${t2}</td></tr>${r}</table><div style="height:${M(2.5)};font-size:2pt;line-height:2pt">&nbsp;</div>`; };
+      const row1 = x => `<tr><td width="6%" align="center" style="${K}">☐</td><td width="94%" style="${I}">${esc(x)}</td></tr>`;
+      const sec2 = (t, ic, l) => { const it = its(l); if (!it.length) return '';
+        return `<table class="dm-t dm-c" width="100%" cellspacing="0" cellpadding="0"><tr><td colspan="2" style="${H}">${ic} ${t}</td></tr>${it.map(row1).join('')}</table><div style="height:${M(2)};font-size:2pt;line-height:2pt">&nbsp;</div>`; };
+      const tudo = () => { const it = [].concat(its(d.lAluno), its(d.lResp), its(d.lMat), its(d.lEscola));
+        return `<table class="dm-t dm-c" width="100%" cellspacing="0" cellpadding="0"><tr><td colspan="2" style="${H}">📋 Traga à secretaria da escola</td></tr>${it.map(row1).join('')}</table>`; };
       const meia = () => `<div class="doc-aviso">${cab('DOCUMENTOS PARA MATRÍCULA ' + (d.ano || ''))}
-        <p style="font-size:${F(10.5)};margin:${M(1)} 0 ${M(2.5)}">Aluno(a): ${d.aluno ? `<b>${esc(d.aluno.toUpperCase())}</b>` : '_______________________________________________'}&nbsp;&nbsp;&nbsp;Turma: ${d.turma ? `<b>${esc(d.turma)}</b>` : '______________'}</p>
-        ${p3 ? '' : '<p style="font-size:10.5pt;margin:0 0 2mm;color:#1d2b4f">Para fazer a matrícula, traga à secretaria da escola:</p>'}
-        ${sec2('Documentos do(a) aluno(a)', '🎒', d.lAluno)}${par2('Documentos do(a) responsável', '👤', d.lResp, 'Material', '📦', d.lMat)}${sec2('Outros', '✍️', d.lEscola)}
+        <p style="font-size:${F(10.5)};margin:${p3 ? '0 0 1mm' : M(1) + ' 0 ' + M(2.5)}">Aluno(a): ${d.aluno ? `<b>${esc(d.aluno.toUpperCase())}</b>` : '_______________________________________________'}&nbsp;&nbsp;&nbsp;Turma: ${d.turma ? `<b>${esc(d.turma)}</b>` : '______________'}</p>
+        ${p3 ? tudo() : sec2('Documentos do(a) aluno(a)', '🎒', d.lAluno) + sec2('Documentos do(a) responsável', '👤', d.lResp) + sec2('Material', '📦', d.lMat) + sec2('Outros', '✍️', d.lEscola)}
         ${p3 ? `<p class="dm-obs" style="font-size:8.5pt;margin:1mm 0 0;padding:0.8mm 2.5mm;border-left:1.2mm solid #ffb300;background:#fff7e0"><b>Importante:</b> tudo pode ser cópia, menos o histórico escolar (original).</p>` : d.obs ? `<p class="dm-obs" style="font-size:${F(10)};margin:${M(1.5)} 0;padding:${M(2)} 3mm;border-left:1.2mm solid #ffb300;background:#fff7e0"><b>Importante:</b> ${esc(d.obs)}</p>` : ''}
         ${p3 ? '' : `<p style="font-size:${F(10)};margin:${M(2)} 0 0;text-align:right">${CIDADE.split(' —')[0]} — PA, ${extenso(d.data)}.</p>`}</div>`;
-      if (d.copias === '2') return `<div class="doc-2">${meia()}<hr class="doc-corte">${meia()}</div>`;
+      if (d.copias === '2') return `<div class="doc-2 dm-2">${meia()}<hr class="doc-corte">${meia()}</div>`;
       if (p3) return `<div class="doc-2 doc-3">${meia()}<hr class="doc-corte">${meia()}<hr class="doc-corte">${meia()}</div>`;
       return `${cab('DOCUMENTOS PARA MATRÍCULA')}
         <h2 class="cv-tit" style="margin:0 0 2mm">Matrícula ${esc(d.ano || '')}</h2>
