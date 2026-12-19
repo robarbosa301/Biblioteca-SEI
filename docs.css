@@ -1162,3 +1162,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .fa-sp{height:2mm}
 .fa-mov{grid-template-columns:.7fr 1fr .8fr .8fr 2fr 1.4fr;gap:6px}.fa-mov label{margin:0}
 @media(max-width:700px){.fa-mov{grid-template-columns:1fr 1fr 1fr}}
+
+.doc-3 .doc-aviso{height:86mm;overflow:hidden}body.folha #imprimir .doc-3 .doc-aviso,.sei-pdf .doc-3 .doc-aviso{height:79mm}.doc-3 .doc-corte{margin:2mm 0}
