@@ -1351,14 +1351,29 @@ Ressalva
   TIPOS.docmatricula = {
     nome: 'Documentos para matrícula', icone: '📋', desc: 'Lista do que a família traz na matrícula, com quadradinhos para conferir', setores: ['secretaria'],
     titulo: d => `Documentos para matrícula ${d.ano || ''}${d.aluno ? ' — ' + d.aluno : ''}`,
-    novo: () => ({ data: hoje(), ano: String(new Date().getFullYear() + (new Date().getMonth() >= 9 ? 1 : 0)), lAluno: DM_ALUNO, lResp: DM_RESP, lMat: DM_MAT, lEscola: '', obs: DM_OBS }),
+    novo: () => ({ data: hoje(), ano: String(new Date().getFullYear() + (new Date().getMonth() >= 9 ? 1 : 0)), lAluno: DM_ALUNO, lResp: DM_RESP, lMat: DM_MAT, lEscola: '', obs: DM_OBS, copias: '2' }),
     form: d => `<div class="g3">${lab('Ano letivo', inp('ano', d.ano))}${lab('Aluno(a) (opcional, para conferir a pasta)', inp('aluno', d.aluno, 'Deixe em branco para a lista geral'))}${lab('Turma (opcional)', sel('turma', d.turma || '', [''].concat(TURMAS)))}</div>
       <p class="dica">Um documento por linha. Apague o que não pedir e acrescente o que precisar.</p>
       <div class="g2">${lab('Documentos do(a) aluno(a)', txt('lAluno', d.lAluno, '', 7))}${lab('Documentos do(a) responsável', txt('lResp', d.lResp, '', 7))}</div>
       <div class="g2">${lab('Material para entregar', txt('lMat', d.lMat, '', 3))}${lab('Outros (opcional)', txt('lEscola', d.lEscola, 'Ex.: preencher a ficha do aluno', 3))}</div>
-      ${lab('Observações', txt('obs', d.obs, '', 3), 1)}<div class="g2">${lab('Data', inp('data', d.data, '', 'date'))}${lab('Secretário(a)', inp('secret', d.secret))}</div>`,
-    campos: ['ano', 'aluno', 'turma', 'lAluno', 'lResp', 'lMat', 'lEscola', 'obs', 'data', 'secret'],
+      ${lab('Observações', txt('obs', d.obs, '', 3), 1)}<div class="g2">${lab('Data', inp('data', d.data, '', 'date'))}${lab('Secretário(a)', inp('secret', d.secret))}</div><div class="g2">${lab('Listas por folha', sel('copias', d.copias || '2', ['1', '2']))}</div><p class="dica">Com 2 por folha, sai a mesma lista duas vezes na folha, com a linha para cortar.</p>`,
+    campos: ['ano', 'aluno', 'turma', 'lAluno', 'lResp', 'lMat', 'lEscola', 'obs', 'data', 'secret', 'copias'],
     doc: d => { const sec = (t, ic, l) => { const it = (l || '').split('\n').map(x => x.trim()).filter(Boolean); return it.length ? `<div class="dm-sec"><table class="dm-t" width="100%" cellspacing="0" cellpadding="0"><tr><td class="dm-h" colspan="2" style="background:#0b2a6b;color:#ffffff;font-weight:bold">${ic} ${t}</td></tr>${it.map(x => `<tr><td class="dm-ck" width="6%" align="center">☐</td><td width="94%">${esc(x)}</td></tr>`).join('')}</table></div>` : ''; };
+      const its = l => (l || '').split('\n').map(x => x.trim()).filter(Boolean);
+      const H = 'background:#0b2a6b;color:#ffffff;font-weight:bold;font-size:10.5pt;padding:1.2mm 2mm';
+      const K = 'font-size:13pt;color:#0b2a6b;text-align:center;padding:1mm 0;border-bottom:1px solid #d5def0', I = 'font-size:11pt;padding:1.3mm 1.5mm;border-bottom:1px solid #d5def0';
+      const cel = x => x ? `<td width="5%" align="center" style="${K}">☐</td><td width="45%" style="${I}">${esc(x)}</td>` : `<td width="5%" style="${K}">&nbsp;</td><td width="45%" style="${I}">&nbsp;</td>`;
+      const sec2 = (t, ic, l) => { const it = its(l); if (!it.length) return ''; let r = ''; for (let i = 0; i < it.length; i += 2) r += `<tr>${cel(it[i])}${cel(it[i + 1])}</tr>`;
+        return `<table class="dm-t dm-c" width="100%" cellspacing="0" cellpadding="0"><tr><td colspan="4" style="${H}">${ic} ${t}</td></tr>${r}</table><div style="height:2.5mm;font-size:2pt;line-height:2pt">&nbsp;</div>`; };
+      const par2 = (t1, i1, l1, t2, i2, l2) => { const a = its(l1), b = its(l2); if (!a.length || !b.length) return sec2(t1, i1, l1) + sec2(t2, i2, l2); let r = ''; for (let i = 0; i < Math.max(a.length, b.length); i++) r += `<tr>${cel(a[i])}${cel(b[i])}</tr>`;
+        return `<table class="dm-t dm-c" width="100%" cellspacing="0" cellpadding="0"><tr><td colspan="2" width="50%" style="${H}">${i1} ${t1}</td><td colspan="2" width="50%" style="${H};border-left:2px solid #ffffff">${i2} ${t2}</td></tr>${r}</table><div style="height:2.5mm;font-size:2pt;line-height:2pt">&nbsp;</div>`; };
+      const meia = () => `<div class="doc-aviso">${cab('DOCUMENTOS PARA MATRÍCULA ' + (d.ano || ''))}
+        <p style="font-size:10.5pt;margin:1mm 0 2.5mm">Aluno(a): ${d.aluno ? `<b>${esc(d.aluno.toUpperCase())}</b>` : '_______________________________________________'}&nbsp;&nbsp;&nbsp;Turma: ${d.turma ? `<b>${esc(d.turma)}</b>` : '______________'}</p>
+        <p style="font-size:10.5pt;margin:0 0 2mm;color:#1d2b4f">Para fazer a matrícula, traga à secretaria da escola:</p>
+        ${sec2('Documentos do(a) aluno(a)', '🎒', d.lAluno)}${par2('Documentos do(a) responsável', '👤', d.lResp, 'Material', '📦', d.lMat)}${sec2('Outros', '✍️', d.lEscola)}
+        ${d.obs ? `<p class="dm-obs" style="font-size:10pt;margin:1.5mm 0;padding:2mm 3mm;border-left:1.2mm solid #ffb300;background:#fff7e0"><b>Importante:</b> ${esc(d.obs)}</p>` : ''}
+        <p style="font-size:10pt;margin:2mm 0 0;text-align:right">${CIDADE.split(' —')[0]} — PA, ${extenso(d.data)}.</p></div>`;
+      if (d.copias === '2') return `<div class="doc-2">${meia()}<hr class="doc-corte">${meia()}</div>`;
       return `${cab('DOCUMENTOS PARA MATRÍCULA')}
         <h2 class="cv-tit" style="margin:0 0 2mm">Matrícula ${esc(d.ano || '')}</h2>
         ${d.aluno || d.turma ? `<div class="doc-b"><div class="cfs">${campo('Aluno(a)', (d.aluno || '').toUpperCase(), 3)}${campo('Turma', d.turma, 1)}</div></div>` : ''}
