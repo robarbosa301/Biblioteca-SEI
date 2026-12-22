@@ -552,10 +552,13 @@
   // cabeçalho institucional (o mesmo da Secretaria e da Coordenação); o parecer mantém a capa própria
   let FOLHA = null, nCabA = 0;
   const cab = titulo => !FOLHA ? cab0(titulo) : (nCabA++ ? `<img class="folha-banda" src="${FOLHA.banda}" alt="">` : `<img class="folha-cab" src="${FOLHA.cab}" alt="">`);
-  const NOME_DOC = { perfil: 'Ficha do Aluno', atend: 'Ficha de Atendimento', 'atend-todos': 'Ficha de Atendimento', pei: 'Plano Educacional Individualizado', eoca: 'Entrevista Operativa (EOCA)', pdi: 'Plano de Desenvolvimento Individual', rda: 'Relatório de Desenvolvimento', rea: 'Relatório de Evolução', rfa: 'Relatório Final do AEE', anam: 'Anamnese', paee: 'PAEE', monit: 'Plano de Monitoramento' };
+  const NOME_DOC = { perfil: 'Ficha do Aluno', atend: 'Ficha de Atendimento', 'atend-todos': 'Ficha de Atendimento', pei: 'Plano Educacional Individualizado', eoca: 'Entrevista Operativa (EOCA)', pdi: 'Plano de Desenvolvimento Individual', rda: 'Relatório de Desenvolvimento', rea: 'Relatório de Evolução', rfa: 'Relatório Final do AEE', pacao: 'Plano de Ação do AEE', anam: 'Anamnese', paee: 'PAEE', monit: 'Plano de Monitoramento' };
   async function prepFolha(tipo, x) {
     await carregaMods();
     FOLHA = null; nCabA = 0; document.body.classList.remove('folha');
+    if (tipo === 'pacao' && window.seiFolha) { const t = 'Plano de Ação do AEE', P = x || {};
+      FOLHA = await window.seiFolha.compor({ estilo: 'formal', titulo: t, curto: t, placa: { grande: 'AEE', linhas: ['ATENDIMENTO', 'EDUCACIONAL'] }, campos: [['Documento', t], ['Escola', 'Sistema de Ensino Incentivo'], ['Ano letivo', P.ano || ''], ['Período', P.periodo || '']], selo: ['COD. INEP', '15590798'], rodape: ['AEE', 'Atendimento Educacional Especializado'], num: 'SEI' });
+      nCabA = 0; document.body.classList.add('folha'); document.body.style.setProperty('--fundo-doc', `url(${FOLHA.fundo})`); return; }
     if (!window.seiFolha || !NOME_DOC[tipo] || !atual) return;
     const tit = NOME_DOC[tipo], dt = x && x.data ? fmt(x.data) : DOC_FN[tipo] ? '' : x && x.ano ? (x.periodo || '') + ' ' + x.ano : fmt(new Date().toISOString().slice(0, 10));
     const o = { estilo: 'formal', titulo: tit, curto: tit, placa: { grande: 'AEE', linhas: ['ATENDIMENTO', 'EDUCACIONAL'] }, campos: [['Documento', tit], ['Aluno(a)', atual.nome || ''], ['Data', dt], ['Turma', [atual.serie, atual.classe].filter(Boolean).join(' ')]], selo: ['COD. INEP', '15590798'], rodape: ['AEE', 'Atendimento Educacional Especializado'], num: 'SEI' };
@@ -603,7 +606,7 @@
     const xs = tipo === 'atend' ? (await todos('atend')).find(x => x.id === id) : tipo === 'pei' ? (await todos('pei')).find(x => x.id === id) : DOC_FN[tipo] ? await docDe(tipo, id) : null;
     await prepFolha(tipo, xs); return baixarHtml(fmt, tipo, await montarDoc(tipo, id));
   }
-  const nomeDoc = tipo => (({ perfil: 'Ficha do aluno', atend: 'Ficha de atendimento', pei: 'PEI', parecer: 'Parecer neuropsicopedagógico', 'atend-todos': 'Atendimentos', eoca: 'EOCA', pdi: 'PDI', rda: 'RDA', rea: 'REA', rfa: 'Relatório Final do AEE', anam: 'Anamnese', paee: 'PAEE', monit: 'Plano de Monitoramento' })[tipo] || NOME_DOC[tipo] || 'Documento') + (atual && atual.nome ? ' - ' + atual.nome : '');
+  const nomeDoc = tipo => (({ perfil: 'Ficha do aluno', atend: 'Ficha de atendimento', pei: 'PEI', parecer: 'Parecer neuropsicopedagógico', 'atend-todos': 'Atendimentos', eoca: 'EOCA', pdi: 'PDI', rda: 'RDA', rea: 'REA', rfa: 'Relatório Final do AEE', pacao: 'Plano de Ação do AEE', anam: 'Anamnese', paee: 'PAEE', monit: 'Plano de Monitoramento' })[tipo] || NOME_DOC[tipo] || 'Documento') + (atual && atual.nome ? ' - ' + atual.nome : '');
   function baixarHtml(fmt, tipo, h) {
     const nome = nomeDoc(tipo);
     return fmt === 'pdf' ? seiBaixar.pdf(h, nome, FOLHA) : seiBaixar.word(h, nome, '', FOLHA);
@@ -616,16 +619,73 @@
     window.print();
   }
 
+  /* ---------- Plano de Ação do AEE (documento da escola, não de um aluno) ---------- */
+  const PA_ID = 'plano-acao-aee', QUEBRA = ' style="page-break-before:always;break-before:page"';
+  const PA_EQUIPE = 'Diretor(a): \nCoordenador(a) pedagógico(a): \nCoordenador(a) pedagógico(a): \nProfessor(a) do AEE: ';
+  let PA = null, paT = null;
+  async function paModelo() {
+    const ano = String(new Date().getFullYear() + (new Date().getMonth() >= 9 ? 1 : 0));
+    const m = await fetch('assets/aee/plano-acao-modelo.json').then(r => r.json());
+    return { id: PA_ID, aluno: '__escola', tipo: 'pacao', ano, subtitulo: 'Permanência, acessibilidade e pertencimento', periodo: 'ano letivo de ' + ano,
+      desc: `Plano de ação institucional para o ano letivo de ${ano}, destinado à organização do Atendimento Educacional Especializado e à promoção de práticas inclusivas na Educação Infantil, no Ensino Fundamental (anos iniciais e finais) e no Ensino Médio.`,
+      equipe: PA_EQUIPE, secs: m.secs.map(x => ({ t: x.t, h: x.h })) };
+  }
+  const paNum = (P, i) => { let n = 0; for (let k = 0; k <= i; k++) if (!/^ANEXO/i.test(P.secs[k].t)) n++; return /^ANEXO/i.test(P.secs[i].t) ? '' : n + '. '; };
+  function docPlano(P) {
+    const eq = (P.equipe || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => { const i = l.indexOf(':'); return i > 0 ? linha(esc(l.slice(0, i)), esc(l.slice(i + 1).trim())) : linha(esc(l), ''); }).join('');
+    return cab('PLANO DE AÇÃO DO AEE') + `<div class="pa-capa"><p class="pa-c0">SISTEMA DE ENSINO INCENTIVO</p><p class="pa-c1">PLANO DE AÇÃO DO<br>ATENDIMENTO EDUCACIONAL ESPECIALIZADO</p><p class="pa-c2">AEE – ${esc(P.ano || '')}</p><p class="pa-c3">${esc(P.subtitulo || '')}</p><p class="pa-desc">${esc(P.desc || '')}</p>${eq ? `<table class="doc-id">${eq}${P.periodo ? linha('Período de execução', esc(P.periodo)) : ''}</table>` : ''}<p class="pa-cid">São Miguel do Guamá – PA<br>${esc(P.ano || '')}</p></div>`
+      + `<p class="ae-sec"${QUEBRA}>SUMÁRIO</p><table class="pa-sum" width="100%"><tbody>${P.secs.map((x, i) => `<tr><td class="sm-t" width="90%">${paNum(P, i)}${esc(x.t)}</td><td class="sm-p" width="10%"><span data-pg="p${i}">&nbsp;</span></td></tr>`).join('')}</tbody></table>`
+      + P.secs.map((x, i) => `<p class="ae-sec" data-sum="p${i}"${QUEBRA}>${paNum(P, i)}${esc(x.t).toUpperCase()}</p><div class="pa-corpo">${x.h || '&nbsp;'}</div>`).join('');
+  }
+  const paLer = () => { if (!PA || !$('#paForm')) return; Object.assign(PA, { ano: val('paAno').trim(), subtitulo: val('paSub').trim(), periodo: val('paPer').trim(), desc: val('paDesc').trim(), equipe: val('paEq') });
+    PA.secs = [...document.querySelectorAll('#paSecs .pa-sec')].map(d => ({ t: d.querySelector('.pa-tit').value.trim(), h: d.querySelector('.pa-ed').innerHTML })); };
+  const paSalva = async (msg) => { paLer(); await gravar('docs', PA); const e = $('#paEst'); if (e) e.textContent = '✔ Salvo às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); if (msg) aviso(msg); };
+  const paAuto = () => { clearTimeout(paT); const e = $('#paEst'); if (e) e.textContent = '… salvando'; paT = setTimeout(() => paSalva(), 900); };
+  const paSecHtml = (x, i) => `<div class="pa-sec"><div class="pa-sec-top"><b class="pa-n">${i + 1}.</b><input class="pa-tit" value="${esc(x.t)}" placeholder="Título da seção"><button type="button" class="b ghost" data-pa="sobe" title="Subir">↑</button><button type="button" class="b ghost" data-pa="desce" title="Descer">↓</button><button type="button" class="b ghost" data-pa="tira" title="Tirar seção">🗑</button></div>
+    <div class="pa-bar"><button type="button" class="b ghost" data-cmd="bold" title="Negrito"><b>N</b></button><button type="button" class="b ghost" data-cmd="italic" title="Itálico"><i>I</i></button><button type="button" class="b ghost" data-cmd="insertUnorderedList" title="Lista">• Lista</button><button type="button" class="b ghost" data-cmd="h4" title="Subtítulo">Subtítulo</button><button type="button" class="b ghost" data-cmd="p" title="Texto normal">Texto</button><button type="button" class="b ghost" data-cmd="linha" title="Nova linha na tabela (clique antes numa célula)">➕ Linha na tabela</button></div>
+    <div class="pa-ed doc-t" contenteditable="true">${x.h || '<p></p>'}</div></div>`;
+  const paRenum = () => document.querySelectorAll('#paSecs .pa-sec').forEach((d, i) => { d.querySelector('.pa-n').textContent = (i + 1) + '.'; });
+  async function planoAcao() {
+    atual = null; edit = null; lista();
+    PA = (await todos('docs')).find(o => o.id === PA_ID) || await paModelo();
+    $('#painel').innerHTML = `<div class="topo-al"><h2>📘 Plano de Ação do AEE <small>${esc(PA.ano || '')}</small></h2></div><section id="cont"><form id="paForm" class="ficha" onsubmit="return false">
+      <p class="dica">Documento da escola, com capa, <b>sumário automático</b> (com o número das páginas, calculado ao gerar o PDF e o Word) e todas as seções. Edite à vontade: tudo é salvo sozinho neste aparelho.</p>
+      <div class="acoes pa-topo"><button type="button" class="b main" id="paVer">👁 Ver documento</button><button type="button" class="b" id="paWord">⬇ Word</button><button type="button" class="b" id="paPdf">⬇ PDF</button><button type="button" class="b" id="paImp">🖨 Imprimir</button><span id="paEst" class="pa-est"></span></div>
+      <h4>Capa</h4><div class="g3">${campo('Ano', inp('paAno', PA.ano))}${campo('Subtítulo', inp('paSub', PA.subtitulo))}${campo('Período de execução', inp('paPer', PA.periodo))}</div>
+      ${campo('Apresentação da capa', txt('paDesc', PA.desc, '', 3), 'full')}${campo('Equipe (uma linha por pessoa: Cargo: Nome)', txt('paEq', PA.equipe, '', 5), 'full')}
+      <h4>Seções <small>(a ordem aqui é a ordem do sumário)</small></h4><div id="paSecs">${PA.secs.map(paSecHtml).join('')}</div>
+      <div class="acoes"><button type="button" class="b" id="paMais">➕ Nova seção</button><button type="button" class="b ghost" id="paModelo">↺ Recomeçar do modelo</button></div></form></section>`;
+    const f = $('#paForm'); f.addEventListener('input', paAuto);
+    f.addEventListener('mousedown', e => { if (e.target.closest('[data-cmd]')) e.preventDefault(); });
+    f.addEventListener('click', async e => {
+      const b = e.target.closest('button'); if (!b) return; const sec = b.closest('.pa-sec');
+      if (b.dataset.cmd) { const c = b.dataset.cmd;
+        if (c === 'h4' || c === 'p') document.execCommand('formatBlock', false, c);
+        else if (c === 'linha') { const sel = getSelection(), tr = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentNode).closest('.pa-ed tr'); if (!tr) return alert('Clique primeiro numa célula da tabela.'); const n = tr.cloneNode(true); n.querySelectorAll('td').forEach(td => { td.innerHTML = '&nbsp;'; }); tr.after(n); }
+        else document.execCommand(c); paAuto(); return; }
+      if (b.dataset.pa === 'sobe' && sec.previousElementSibling) sec.previousElementSibling.before(sec);
+      if (b.dataset.pa === 'desce' && sec.nextElementSibling) sec.nextElementSibling.after(sec);
+      if (b.dataset.pa === 'tira') { if (!confirm('Tirar esta seção do plano?')) return; sec.remove(); }
+      if (b.dataset.pa) { paRenum(); paAuto(); }
+    });
+    $('#paMais').onclick = () => { $('#paSecs').insertAdjacentHTML('beforeend', paSecHtml({ t: 'Nova seção', h: '<p></p>' }, $('#paSecs').children.length)); paAuto(); $('#paSecs').lastElementChild.querySelector('.pa-tit').select(); };
+    $('#paModelo').onclick = async () => { if (!confirm('Recomeçar do modelo original? Tudo o que você mudou no plano será perdido.')) return; await apagar('docs', PA_ID); planoAcao(); };
+    const pronto = async () => { await paSalva(); await prepFolha('pacao', PA); return docPlano(PA); };
+    $('#paWord').onclick = async () => baixarHtml('word', 'pacao', await pronto());
+    $('#paPdf').onclick = async () => baixarHtml('pdf', 'pacao', await pronto());
+    $('#paImp').onclick = async () => { let h = await pronto(); h = await seiBaixar.numerar(h, FOLHA); $('#imprimir').innerHTML = h; await Promise.all([...document.querySelectorAll('#imprimir img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))); window.print(); };
+    $('#paVer').onclick = async () => { await paSalva(); verPrevia('pacao'); };
+  }
   /* ---------- prévia em janela ---------- */
   const MODELO = { atend: () => ({ data: hoje(), profissional: (atual || {}).profissional }), pei: () => ({ ano: String(new Date().getFullYear()), periodo: new Date().getMonth() < 6 ? '1º semestre' : '2º semestre' }), parecer: () => ({ data: hoje(), ano: String(new Date().getFullYear()) }) };
   async function verPrevia(tipo, id) {
     let w = $('#pvJan'); if (!w) { document.body.insertAdjacentHTML('beforeend', '<div id="pvJan" class="pv-jan no-print"><div class="pv-jan-in"><div class="pv-bar"><b>👁 Prévia</b><small id="pvJanSub"></small><span class="pv-acoes"><button type="button" class="b" id="pvEd">✏️ Editar na folha</button><button type="button" class="b main" id="pvSalva" hidden>💾 Salvar mudanças</button><button type="button" class="b" id="pvOrig" hidden>↺ Voltar ao original</button><button type="button" class="b" id="pvWord">⬇ Word</button><button type="button" class="b" id="pvPdf">⬇ PDF</button></span><button type="button" class="b ghost" id="pvJanX">✕ Fechar</button></div><div class="pv-box" id="pvJanBox"><div class="pv-pag sei-pdf" id="pvJanPag"></div></div></div></div>'); w = $('#pvJan'); $('#pvJanX').onclick = () => { w.hidden = true; }; w.onclick = e => { if (e.target === w) w.hidden = true; }; }
     w.hidden = false; const pag = $('#pvJanPag'); pag.innerHTML = '<p style="padding:20mm;text-align:center;font-size:14pt">Carregando…</p>';
     const a = atual && (atual.nome || atual.id) ? atual : { nome: '', necessidades: [], aprende: [] }; const guard = atual; atual = a;
-    let x = null; if (DOC_FN[tipo]) x = await docDe(tipo, id); else if (id) x = (await todos(tipo === 'atend' ? 'atend' : tipo)).find(o => o.id === id); else if (MODELO[tipo]) x = MODELO[tipo]();
-    $('#pvJanSub').textContent = id ? '' : 'Modelo em branco';
+    let x = null; if (tipo === 'pacao') x = PA; else if (DOC_FN[tipo]) x = await docDe(tipo, id); else if (id) x = (await todos(tipo === 'atend' ? 'atend' : tipo)).find(o => o.id === id); else if (MODELO[tipo]) x = MODELO[tipo]();
+    $('#pvJanSub').textContent = id || tipo === 'pacao' ? '' : 'Modelo em branco';
     await prepFolha(tipo, x); let h = '';
-    if (tipo === 'perfil') h = docPerfil(a); if (tipo === 'atend') h = docAtend(a, x); if (tipo === 'pei') h = docPei(a, x); if (tipo === 'parecer') h = await docParecer(a, x); if (DOC_FN[tipo]) h = DOC_FN[tipo](a, x);
+    if (tipo === 'perfil') h = docPerfil(a); if (tipo === 'atend') h = docAtend(a, x); if (tipo === 'pei') h = docPei(a, x); if (tipo === 'parecer') h = await docParecer(a, x); if (DOC_FN[tipo]) h = DOC_FN[tipo](a, x); if (tipo === 'pacao') h = docPlano(x);
     if (x && x.htmlEd) h = x.htmlEd;
     if (seiBaixar.numerar) h = await seiBaixar.numerar(h, FOLHA);
     pvE = { tipo, id, x, a, folha: FOLHA }; modoEd(false); $('#pvOrig').hidden = !(x && x.htmlEd); $('#pvSalva').hidden = true;
@@ -675,6 +735,7 @@
   });
   $('#novoAluno').onclick = () => { atual = { necessidades: [], aprende: [] }; aba = 'perfil'; edit = null; lista(); $('#painel').innerHTML = `<div class="topo-al"><h2>Novo aluno</h2></div><section id="cont"></section>`; perfil(); setTimeout(() => $('#pNome').focus(), 50); };
   $('#busca').oninput = lista;
+  $('#planoAcao').onclick = () => { planoAcao(); if (innerWidth < 800) $('#painel').scrollIntoView(); };
   const baixar = (txt, nome) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = nome; document.body.append(a); a.click(); a.remove(); };
   $('#exp').onclick = async () => baixar(JSON.stringify({ tipo: 'sei-aee', versao: 1, exportado: new Date().toISOString(), alunos: await todos('alunos'), atend: await todos('atend'), pei: await todos('pei'), parecer: await todos('parecer'), docs: await todos('docs') }), `aee-sei-${hoje()}.json`);
   $('#imp').onchange = async e => {
