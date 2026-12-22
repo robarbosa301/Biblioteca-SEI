@@ -149,6 +149,7 @@ body.folha #imprimir .doc-2 .doc-aviso,.sei-pdf .doc-2 .doc-aviso{height:122mm}
 .doc-linha{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-top:1px dashed #d5def0;padding:6px 0;font-size:.9rem}.doc-linha .acoes{margin:0;gap:4px}.doc-linha .b{padding:4px 8px}
 .rea-l{display:grid;grid-template-columns:130px 1fr 1fr 1fr auto;gap:6px;margin:0 0 6px;align-items:start}
 @media (max-width:760px){.rea-l{grid-template-columns:1fr}}
+.mon-l{grid-template-columns:1fr 1fr 1fr auto}@media (max-width:760px){.mon-l{grid-template-columns:1fr}}
 .ae-sec{background:#0b2a6b;color:#fff;font:800 8.6pt Arial,sans-serif;letter-spacing:1px;padding:1.5mm 2.5mm;margin:4mm 0 2mm;border-radius:1.2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-after:avoid}
 .ae-q{font:10pt/1.4 Arial,sans-serif;color:#1d2b4f;margin:2mm 0 .5mm;break-after:avoid}.ae-q small{color:#5a6b8c}
 .ae-r{font:10pt/1.45 Arial,sans-serif;color:#1d2b4f;margin:0 0 2mm;padding-left:2mm;border-left:.8mm solid #c9d6ea}
@@ -171,3 +172,6 @@ body.folha #imprimir .doc-2 .doc-aviso,.sei-pdf .doc-2 .doc-aviso{height:122mm}
 .doc-idf{border-collapse:collapse;margin-bottom:3mm;min-width:0}.doc-idf>tbody>tr>td{border:0!important;padding:0!important;background:none!important;vertical-align:top}
 .doc-idf .doc-id{margin-bottom:0}.doc-idf td.doc-foto{width:32mm;padding-left:3mm!important;text-align:right}
 .doc-foto img{width:28mm;height:35mm;object-fit:cover;border-radius:2mm;border:.6pt solid #777}
+
+.ae-anam .ae-q{margin:1.3mm 0 .2mm}.ae-anam .ae-op{margin:.9mm 0}.ae-anam .ae-sec{margin:3mm 0 1.4mm}
+.ae-paee .ae-alto tbody td{height:9.5mm}
