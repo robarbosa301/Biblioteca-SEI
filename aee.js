@@ -119,7 +119,7 @@
     $('#novoAt').onclick = () => { edit = { tipo: 'atend', obj: { data: hoje(), profissional: atual.profissional } }; atend(); };
   }
   function formAtend(x) {
-    $('#cont').innerHTML = `<form id="fAt" class="ficha"><h3>${x.id ? 'Editar' : 'Novo'} atendimento</h3>
+    $('#cont').innerHTML = `<form id="fAt" class="ficha"><h3>${x.id ? 'Editar' : 'Novo'} atendimento</h3>${x.htmlEd ? '<p class="dica">✏️ Este documento tem mudanças feitas direto na folha. Se você salvar o formulário, elas são substituídas pelo texto do formulário.</p>' : ''}
       <div class="g3">${campo('Data', inp('aData', x.data, '', 'date'))}${campo('Início', inp('aIni', x.inicio, '', 'time'))}${campo('Fim', inp('aFim', x.fim, '', 'time'))}</div>
       <div class="g2">${campo('Tipo de atendimento', `<select id="aMod">${['Individual', 'Em grupo', 'Na sala comum', 'Com a família'].map(m => `<option ${x.modalidade === m ? 'selected' : ''}>${m}</option>`).join('')}</select>`)}${campo('Profissional', inp('aProf', x.profissional))}</div>
       ${campo('Objetivo do atendimento', inp('aObj', x.objetivo, 'Ex.: reconhecer as vogais'), 'full')}
@@ -136,6 +136,7 @@
         data: val('aData') || hoje(), inicio: val('aIni'), fim: val('aFim'), modalidade: val('aMod'), profissional: val('aProf').trim(), objetivo: val('aObj').trim(), atividades: val('aAtiv').trim(),
         recursos: marcados(f, 'rec'), recOutro: val('aRecOutro').trim(), participacao: p ? p.value : '', observacoes: val('aObs').trim(), proximos: val('aProx').trim()
       });
+      delete o.htmlEd;
       await gravar('atend', o); edit = null; aviso('Atendimento salvo.'); atend();
     };
   }
@@ -152,7 +153,7 @@
     $('#novoPei').onclick = () => { edit = { tipo: 'pei', obj: { ano: String(new Date().getFullYear()), periodo: new Date().getMonth() < 6 ? '1º semestre' : '2º semestre', necessidades: necTxt(atual), potencialidades: [atual.fortes, atual.interesses].filter(Boolean).join('\n') } }; pei(); };
   }
   function formPei(x) {
-    $('#cont').innerHTML = `<form id="fPei" class="ficha"><h3>${x.id ? 'Editar' : 'Novo'} PEI</h3>
+    $('#cont').innerHTML = `<form id="fPei" class="ficha"><h3>${x.id ? 'Editar' : 'Novo'} PEI</h3>${x.htmlEd ? '<p class="dica">✏️ Este documento tem mudanças feitas direto na folha. Se você salvar o formulário, elas são substituídas pelo texto do formulário.</p>' : ''}
       <div class="g3">${campo('Ano', inp('eAno', x.ano))}${campo('Período', `<select id="ePer">${['1º semestre', '2º semestre', 'Anual', '1º bimestre', '2º bimestre', '3º bimestre', '4º bimestre'].map(p => `<option ${x.periodo === p ? 'selected' : ''}>${p}</option>`).join('')}</select>`)}${campo('Frequência do AEE', inp('eFreq', x.frequencia, 'Ex.: 2 vezes por semana, 50 min'))}</div>
       ${campo('Necessidades educacionais', txt('eNec', x.necessidades, '', 2), 'full')}
       ${campo('Potencialidades (o que já faz bem e do que gosta)', txt('ePot', x.potencialidades, '', 3), 'full')}
@@ -174,6 +175,7 @@
         avaliacao: val('eAval').trim(), revisao: val('eRev'), profissional: val('eProf').trim()
       });
       AREAS.forEach(([k]) => { o['obj_' + k] = val('o_' + k).trim(); });
+      delete o.htmlEd;
       await gravar('pei', o); edit = null; aviso('PEI salvo.'); pei();
     };
   }
@@ -195,7 +197,7 @@
     $('#novoPar').onclick = () => { edit = { tipo: 'parecer', obj: { data: hoje(), turma: [atual.serie, atual.classe].filter(Boolean).join(' ').replace(/ \(Médio\)/, ''), turno: atual.turno, ano: String(new Date().getFullYear()) } }; parecer(); };
   }
   function formParecer(x) {
-    $('#cont').innerHTML = `<form id="fPar" class="ficha"><h3>${x.id ? 'Editar' : 'Novo'} parecer neuropsicopedagógico</h3>
+    $('#cont').innerHTML = `<form id="fPar" class="ficha"><h3>${x.id ? 'Editar' : 'Novo'} parecer neuropsicopedagógico</h3>${x.htmlEd ? '<p class="dica">✏️ Este documento tem mudanças feitas direto na folha. Se você salvar o formulário, elas são substituídas pelo texto do formulário.</p>' : ''}
       <div class="g3">${campo('Turma (capa)', inp('rTurma', x.turma, 'Ex.: 3º ano B'))}${campo('Ano escolar (capa)', inp('rAno', x.ano))}${campo('Data do parecer', inp('rData', x.data, '', 'date'))}</div>
       ${SEC_PAR.map(([k, n, ph]) => campo(n, txt('r_' + k, x[k], ph, k === 'conclusao' ? 5 : 3), 'full')).join('')}
       <div class="acoes"><button class="b main" type="submit">💾 Salvar parecer</button><button class="b ghost" type="button" id="cancPar">Cancelar</button></div></form>`;
@@ -204,6 +206,7 @@
       e.preventDefault();
       const o = Object.assign(x.id ? x : { id: novoId(), aluno: atual.id, criado: Date.now() }, { turma: val('rTurma').trim(), ano: val('rAno').trim(), data: val('rData') || hoje() });
       SEC_PAR.forEach(([k]) => { o[k] = val('r_' + k).trim(); });
+      delete o.htmlEd;
       await gravar('parecer', o); edit = null; aviso('Parecer salvo.'); parecer();
     };
   }
@@ -307,8 +310,44 @@
   const PAEE_OBJ = 'O objetivo do PAEE é garantir a inclusão e a aprendizagem dos alunos com necessidades educacionais especiais, eliminando barreiras físicas, pedagógicas e de comunicação para promover sua plena participação na escola e o desenvolvimento de suas potencialidades e autonomia.';
   const PAEE_FREQ = ['1 vez por semana', '2 vezes por semana', '3 vezes por semana', 'Outros'], PAEE_TEMPO = ['50 minutos', '2 horas', 'Outros'], PAEE_COMP = ['Individual', 'Coletivo', 'Dupla'];
   const PAEE_ASP = [['cog', 'Cognitivos / metacognitivos'], ['mot', 'Motores / psicomotores'], ['int', 'Interpessoais / afetivos'], ['com', 'Comunicacionais'], ['vida', 'Vida diária']];
-  const PAEE_TX = [['matProd', '6. Seleção de materiais a serem produzidos para o aluno'], ['matAdq', '7. Seleção de materiais e equipamentos que necessitam ser adquiridos'], ['parc', '8. Tipos de parcerias necessárias para aprimoramento do atendimento e da produção de materiais'], ['orient', '9. Profissionais da escola que receberão orientação do professor de AEE sobre serviços e recursos oferecidos ao aluno'], ['acomp', '10. Acompanhamento e avaliação dos resultados']];
-  const MON_AREAS = [['percepcao', '4. Percepção'], ['cognicao', '5. Cognição'], ['linguagem', '6. Linguagem'], ['psicomot', '7. Psicomotricidade'], ['raciocinio', '8. Raciocínio lógico'], ['socializ', '9. Socialização'], ['afetiv', '10. Afetividade'], ['memoria', '11. Memória'], ['atencao', '12. Atenção']];
+  const PAEE_TX = [['matProd', 'Seleção de materiais a serem produzidos para o aluno'], ['matAdq', 'Seleção de materiais e equipamentos que necessitam ser adquiridos'], ['parc', 'Tipos de parcerias necessárias para aprimoramento do atendimento e da produção de materiais'], ['orient', 'Profissionais da escola que receberão orientação do professor de AEE sobre serviços e recursos oferecidos ao aluno'], ['acomp', 'Acompanhamento e avaliação dos resultados']];
+  const MON_AREAS = [['percepcao', 'Percepção'], ['cognicao', 'Cognição'], ['linguagem', 'Linguagem'], ['psicomot', 'Psicomotricidade'], ['raciocinio', 'Raciocínio lógico'], ['socializ', 'Socialização'], ['afetiv', 'Afetividade'], ['memoria', 'Memória'], ['atencao', 'Atenção']];
+  /* modelo personalizado (perguntas e seções): guardado no aparelho, junto com os documentos */
+  let MODS = {};
+  const carregaMods = async () => { MODS = ((await todos('docs')).find(o => o.id === 'modelos-aee') || {}).m || {}; };
+  const anamM = () => MODS.anam || ANAM, anamItens = () => anamM().flatMap(([, l]) => l);
+  const paeeAsp = () => MODS.paeeAsp || PAEE_ASP, paeeTx = () => MODS.paeeTx || PAEE_TX, monAreas = () => MODS.monAreas || MON_AREAS;
+  const chave = (t, velhos) => { const v = velhos.find(o => o[1] === t); if (v) return v[0]; let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) | 0; return 'x' + Math.abs(h).toString(36); };
+  const anamTexto = () => anamM().map(([sec, l]) => '# ' + sec + '\n' + l.map(([t, , r, ops]) => r + (t === 'sn' ? ' (sim/não)' : t === 'snq' ? ' (sim/não + qual)' : t === 'l' ? ' (texto longo)' : t === 'ck' ? ' [' + ops.join('; ') + ']' : '')).join('\n')).join('\n\n');
+  const anamLer = txt => { const velhos = [...ANAM_ITENS, ...anamItens()].map(([t, c, r]) => [c, r]); const out = []; let sec = null;
+    for (let ln of txt.split('\n')) { ln = ln.trim(); if (!ln) continue;
+      if (ln.startsWith('#')) { sec = [ln.replace(/^#+\s*/, ''), []]; out.push(sec); continue; }
+      if (!sec) { sec = ['Perguntas', []]; out.push(sec); }
+      let m, it;
+      if ((m = ln.match(/^(.*?)\s*\[(.+)\]\s*$/))) it = ['ck', m[1], m[2].split(';').map(x => x.trim()).filter(Boolean)];
+      else if ((m = ln.match(/^(.*?)\s*\(sim\/n[ãa]o\s*\+\s*qual\)\s*$/i))) it = ['snq', m[1]];
+      else if ((m = ln.match(/^(.*?)\s*\(sim\/n[ãa]o\)\s*$/i))) it = ['sn', m[1]];
+      else if ((m = ln.match(/^(.*?)\s*\(texto longo\)\s*$/i))) it = ['l', m[1]];
+      else it = ['t', ln];
+      const c = chave(it[1], velhos); sec[1].push(it[0] === 'ck' ? [it[0], c, it[1], it[2]] : [it[0], c, it[1]]); }
+    return out.filter(([, l]) => l.length); };
+  const listaLer = (txt, velhos) => txt.split('\n').map(x => x.trim().replace(/^\d+\.\s*/, '')).filter(Boolean).map(t => [chave(t, velhos), t]);
+  async function salvaMods() { await gravar('docs', { id: 'modelos-aee', aluno: '__modelos', tipo: 'modelos', m: MODS }); }
+  function formModelo(k) {
+    const nome = DOCS_AEE[k][2];
+    const h = k === 'anam' ? `<p class="dica">Uma linha por pergunta. Linha que começa com <b>#</b> é o título de uma seção. No fim da pergunta, escreva <b>(sim/não)</b>, <b>(sim/não + qual)</b> ou <b>(texto longo)</b>; para uma lista de marcar, ponha as opções entre colchetes, separadas por ponto e vírgula: <b>[Opção 1; Opção 2]</b>. Sem nada no fim, é uma resposta curta.</p>${campo('Seções e perguntas', txt('mTxt', anamTexto(), '', 24), 'full')}`
+      : k === 'paee' ? `<p class="dica">Uma linha por item. A numeração é automática.</p>${campo('Aspectos da tabela de atividades (item 5)', txt('mAsp', paeeAsp().map(x => x[1]).join('\n'), '', 6), 'full')}${campo('Itens depois da tabela (a partir do 6)', txt('mTx', paeeTx().map(x => x[1]).join('\n'), '', 7), 'full')}`
+      : `<p class="dica">Uma linha por área. A numeração é automática (começa no 4; o parecer fica sempre por último).</p>${campo('Áreas observadas', txt('mAreas', monAreas().map(x => x[1]).join('\n'), '', 10), 'full')}`;
+    $('#cont').innerHTML = `<form id="fMod" class="ficha"><h3>⚙️ Personalizar modelo: ${nome}</h3>${h}<p class="dica">Vale para os próximos documentos e para o modelo em branco. Respostas já salvas de perguntas que continuam no modelo são mantidas.</p><div class="acoes"><button class="b main" type="submit">💾 Salvar modelo</button><button class="b" type="button" id="modPadrao">↺ Voltar ao modelo original</button><button class="b ghost" type="button" id="modCanc">Cancelar</button></div></form>`;
+    const fim = async msg => { await salvaMods(); edit = null; aviso(msg); relatorios(); };
+    $('#modCanc').onclick = () => { edit = null; relatorios(); };
+    $('#modPadrao').onclick = async () => { if (!confirm('Voltar ao modelo original? As perguntas que você mudou deixam de aparecer.')) return; if (k === 'anam') delete MODS.anam; if (k === 'paee') { delete MODS.paeeAsp; delete MODS.paeeTx; } if (k === 'monit') delete MODS.monAreas; fim('Modelo original de volta.'); };
+    $('#fMod').onsubmit = async e => { e.preventDefault();
+      if (k === 'anam') { const m = anamLer(val('mTxt')); if (!m.length) return alert('Escreva pelo menos uma pergunta.'); MODS.anam = m; }
+      if (k === 'paee') { MODS.paeeAsp = listaLer(val('mAsp'), [...PAEE_ASP, ...paeeAsp()]); MODS.paeeTx = listaLer(val('mTx'), [...PAEE_TX, ...paeeTx()]); }
+      if (k === 'monit') { const m = listaLer(val('mAreas'), [...MON_AREAS, ...monAreas()]); if (!m.length) return alert('Escreva pelo menos uma área.'); MODS.monAreas = m; }
+      fim('Modelo salvo.'); };
+  }
   const DOCS_AEE = { anam: ['🗣️', 'Anamnese', 'Anamnese', 'Entrevista com a família: gestação, parto, desenvolvimento, saúde, escola e convivência'], paee: ['🧭', 'PAEE', 'Plano de Atendimento Educacional Especializado', 'Dados da escola e do aluno, organização do atendimento e atividades por aspecto'], eoca: ['🧩', 'EOCA', 'Entrevista Operativa Centrada na Aprendizagem', 'Entrevista com o aluno, roteiro de observação e quadro de hipóteses'], pdi: ['🎯', 'PDI', 'Plano de Desenvolvimento Individual', 'Planejamento do AEE: identificação, frequência, atividades e funções'], rda: ['📘', 'RDA', 'Relatório de Desenvolvimento do Aluno', 'Relatório do período (semestre ou ano), por áreas do desenvolvimento'], rea: ['📈', 'REA', 'Relatório de Evolução do Aluno', 'Registro de intervenções e estratégias, data a data (puxa os atendimentos)'], rfa: ['🏁', 'Relatório Final', 'Relatório Final do AEE', 'Fechamento do ano letivo: percurso, desenvolvimento, estratégias, avanços e encaminhamentos'] , monit: ['🔎', 'Monitoramento', 'Plano de Monitoramento', 'Para o aluno que pode continuar os estudos sem atendimento: períodos, áreas e parecer'] };
   const idade = n => { if (!n) return ''; const [y, m, d] = n.split('-').map(Number), h = new Date(); let i = h.getFullYear() - y; if (h.getMonth() + 1 < m || (h.getMonth() + 1 === m && h.getDate() < d)) i--; return i > 0 && i < 40 ? i + ' anos' : ''; };
   const serieA = a => [a.serie, a.classe].filter(Boolean).join(' ').replace(/ \(Médio\)/, '');
@@ -316,11 +355,13 @@
   const rad = (nome, lista, v) => `<div class="chips">${lista.map(x => `<label><input type="radio" name="${nome}" value="${esc(x)}" ${v === x ? 'checked' : ''}><span>${esc(x)}</span></label>`).join('')}</div>`;
   const umRad = (raiz, nome) => { const i = raiz.querySelector(`input[name="${nome}"]:checked`); return i ? i.value : ''; };
   async function relatorios() {
+    await carregaMods();
+    if (edit && edit.tipo === 'modelo') return formModelo(edit.k);
     if (edit && edit.tipo === 'doc') return formDoc(edit.obj);
     const l = (await todos('docs')).filter(x => x.aluno === atual.id && x.tipo !== 'arquivo').sort((a, b) => (b.data || '').localeCompare(a.data || ''));
     $('#cont').innerHTML = `<p class="dica">Documentos do AEE no padrão da escola. Os dados do aluno entram sozinhos; o que ficar em branco sai com linhas para preencher à mão.</p>
       <div class="cards">${Object.entries(DOCS_AEE).map(([k, [ic, sig, nome, desc]]) => { const meus = l.filter(x => x.tipo === k); return `<article class="aula"><div class="topo"><b>${ic} ${sig}</b><span class="tag">${meus.length} salvo(s)</span></div><h3>${nome}</h3><p class="dica">${desc}</p>
-        <div class="acoes"><button class="b main" data-novodoc="${k}">➕ Novo</button><button class="b" data-vermod="${k}">👁 Ver modelo</button><button class="b" data-baixa="word" data-imp2="${k}">⬇ Word em branco</button><button class="b" data-baixa="pdf" data-imp2="${k}">⬇ PDF em branco</button></div>
+        <div class="acoes"><button class="b main" data-novodoc="${k}">➕ Novo</button><button class="b" data-vermod="${k}">👁 Ver modelo</button>${['anam', 'paee', 'monit'].includes(k) ? `<button class="b" data-modelo="${k}">⚙️ Personalizar perguntas</button>` : ''}<button class="b" data-baixa="word" data-imp2="${k}">⬇ Word em branco</button><button class="b" data-baixa="pdf" data-imp2="${k}">⬇ PDF em branco</button></div>
         ${meus.map(x => `<div class="doc-linha"><b>${fmt(x.data)}</b> ${esc(x.periodo || '')} <span class="acoes"><button class="b" data-ver="${k}" data-id="${x.id}">👁 Ver</button><button class="b" data-imp="${k}" data-id="${x.id}">🖨</button><button class="b" data-baixa="word" data-imp2="${k}" data-id="${x.id}">⬇ Word</button><button class="b" data-baixa="pdf" data-imp2="${k}" data-id="${x.id}">⬇ PDF</button><button class="b" data-eddoc="${x.id}">✏️</button><button class="b ghost" data-deldoc="${x.id}">🗑</button></span></div>`).join('')}</article>`; }).join('')}</div>`;
   }
   const novoDoc = tipo => { const a = atual; const b = { tipo, data: hoje(), profissional: a.profissional || '', regente: a.regente || '' };
@@ -372,18 +413,18 @@
       <h4>Considerações finais</h4>${campo('Considerações finais', txt('dCons', x.consideracoes, '', 4), 'full')}`;
     if (k === 'anam') h = `<div class="g3">${campo('Data da anamnese', inp('dData', x.data, '', 'date'))}${campo('Entrevistado(a)', inp('dEntrev', x.entrev, 'Quem respondeu (mãe, pai, responsável)'))}${campo('Profissional', inp('dProf', x.profissional))}</div><div class="g2">${campo('Cargo', inp('dCargo', x.cargo))}</div>${campo('Queixa', txt('dQueixa', x.queixa, 'Motivo da procura, nas palavras da família', 3), 'full')}
       <p class="dica">Responda o que a família souber. O que ficar em branco sai com espaço para escrever à mão.</p>
-      ${ANAM.map(([sec, l]) => `<h4>${sec}</h4>` + l.map(([t, c, r, ops]) => t === 'sn' ? campo(r, rad('an_' + c, SN, x[c]), 'full') : t === 'snq' ? `<div class="g2">${campo(r, rad('an_' + c, SN, x[c]))}${campo('Qual / detalhes', inp('an_' + c + '_q', x[c + '_q']))}</div>` : t === 'ck' ? campo(r, cks('an_' + c, ops, x[c]), 'full') : campo(r, t === 'l' ? txt('an_' + c, x[c], '', 2) : inp('an_' + c, x[c]), 'full')).join('')).join('')}`;
+      ${anamM().map(([sec, l]) => `<h4>${sec}</h4>` + l.map(([t, c, r, ops]) => t === 'sn' ? campo(r, rad('an_' + c, SN, x[c]), 'full') : t === 'snq' ? `<div class="g2">${campo(r, rad('an_' + c, SN, x[c]))}${campo('Qual / detalhes', inp('an_' + c + '_q', x[c + '_q']))}</div>` : t === 'ck' ? campo(r, cks('an_' + c, ops, x[c]), 'full') : campo(r, t === 'l' ? txt('an_' + c, x[c], '', 2) : inp('an_' + c, x[c]), 'full')).join('')).join('')}`;
     if (k === 'paee') h = `<h4>1. Dados institucionais</h4><div class="g2">${campo('Nome da escola', inp('dEscola', x.escola))}${campo('Professor(es) regente(s) — turma/aulas', inp('dReg', x.regente))}${campo('Professor(a) de AEE', inp('dProf', x.profissional))}${campo('Apoio à Comunicação, Linguagens e Tecnologias Assistivas (ACLTA), se tiver', inp('dAclta', x.aclta))}${campo('Diretor(a)', inp('dDir', x.diretor))}${campo('Especialista', inp('dEsp', x.especialista))}${campo('Responsável pela elaboração', inp('dElab', x.elab))}${campo('Data da elaboração', inp('dData', x.data, '', 'date'))}</div>
       <h4>2. Dados do estudante</h4><p class="dica">Nome, nascimento, idade e turma vêm da ficha do aluno.</p><div class="g2">${campo('Escola da classe regular', inp('dEscReg', x.escolaReg))}${campo('Filho(a) de', inp('dFil', x.filiacao, 'Mãe e pai'))}${campo('Contato da família', inp('dCont', x.contato))}${campo('Medicação', inp('dMed', x.medicacao))}</div>${campo('Diagnóstico da deficiência conforme laudo', inp('dDiag', x.diag), 'full')}
       <h4>3. Objetivos do plano</h4>${campo('Objetivos', txt('dObj', x.objetivo, '', 3), 'full')}
       <h4>4. Organização do atendimento</h4>${campo('Período do atendimento', inp('dPer', x.periodo), 'full')}<div class="g2">${campo('Frequência', rad('pfreq', PAEE_FREQ, x.freq))}${campo('Outra frequência', inp('dFreqO', x.freqOutro))}${campo('Tempo de atendimento', rad('ptempo', PAEE_TEMPO, x.tempo))}${campo('Outro tempo', inp('dTempoO', x.tempoOutro))}</div>${campo('Composição do atendimento', rad('pcomp', PAEE_COMP, x.comp), 'full')}
-      <h4>5. Atividades a serem desenvolvidas</h4>${PAEE_ASP.map(([c, n]) => `<p class="dica"><b>${n}</b></p><div class="g3">${campo('Potencialidades', txt('pp_' + c, x['pp_' + c], '', 2))}${campo('Dificuldades', txt('pd_' + c, x['pd_' + c], '', 2))}${campo('Atividades a serem desenvolvidas', txt('pa_' + c, x['pa_' + c], '', 2))}</div>`).join('')}
-      ${PAEE_TX.map(([c, n]) => `<h4>${n}</h4>${campo('', txt('pt_' + c, x[c], '', 2), 'full')}`).join('')}`;
+      <h4>5. Atividades a serem desenvolvidas</h4>${paeeAsp().map(([c, n]) => `<p class="dica"><b>${n}</b></p><div class="g3">${campo('Potencialidades', txt('pp_' + c, x['pp_' + c], '', 2))}${campo('Dificuldades', txt('pd_' + c, x['pd_' + c], '', 2))}${campo('Atividades a serem desenvolvidas', txt('pa_' + c, x['pa_' + c], '', 2))}</div>`).join('')}
+      ${paeeTx().map(([c, n], i) => `<h4>${6 + i}. ${n}</h4>${campo('', txt('pt_' + c, x[c], '', 2), 'full')}`).join('')}`;
     if (k === 'monit') h = `<h4>1. Identificação</h4><p class="dica">Nome, idade e turma vêm da ficha do aluno.</p><div class="g3">${campo('Ano', inp('dAno', x.ano))}${campo('Tipo de deficiência', inp('dDef', x.deficiencia))}${campo('Tipo de atendimento', inp('dAtend', x.atendimento))}${campo('Data do documento', inp('dData', x.data, '', 'date'))}${campo('Professor(a) do AEE', inp('dProf', x.profissional))}${campo('Coordenador(a) da escola', inp('dCoord', x.coord))}</div>
       <h4>2. Período de monitoramento</h4><div id="monLin">${(x.meses && x.meses.length ? x.meses : [{}]).map(linhaMon).join('')}</div><div class="acoes"><button type="button" class="b" id="monMais">➕ Linha</button></div>
       <h4>3. Profissionais envolvidos no monitoramento</h4>${campo('', txt('dProfs', x.profs, '', 2), 'full')}
-      ${MON_AREAS.map(([c, n]) => `<h4>${n}</h4>${campo('', txt('m_' + c, x[c], '', 2), 'full')}`).join('')}<h4>13. Parecer do monitoramento</h4>${campo('', txt('dParecer', x.parecer, '', 5), 'full')}`;
-    $('#cont').innerHTML = `<form id="fDoc" class="ficha"><h3>${ic} ${x.id ? 'Editar' : 'Novo'}: ${nome} (${sig})</h3>${h}<div class="acoes"><button class="b main" type="submit">💾 Salvar</button><button class="b ghost" type="button" id="cancDoc">Cancelar</button></div></form>`;
+      ${monAreas().map(([c, n], i) => `<h4>${4 + i}. ${n}</h4>${campo('', txt('m_' + c, x[c], '', 2), 'full')}`).join('')}<h4>${4 + monAreas().length}. Parecer do monitoramento</h4>${campo('', txt('dParecer', x.parecer, '', 5), 'full')}`;
+    $('#cont').innerHTML = `<form id="fDoc" class="ficha"><h3>${ic} ${x.id ? 'Editar' : 'Novo'}: ${nome} (${sig})</h3>${x.htmlEd ? '<p class="dica">✏️ Este documento tem mudanças feitas direto na folha. Se você salvar o formulário, elas são substituídas pelo texto do formulário.</p>' : ''}${h}<div class="acoes"><button class="b main" type="submit">💾 Salvar</button><button class="b ghost" type="button" id="cancDoc">Cancelar</button></div></form>`;
     $('#cancDoc').onclick = () => { edit = null; relatorios(); };
     if (k === 'monit') { $('#monMais').onclick = () => $('#monLin').insertAdjacentHTML('beforeend', linhaMon({})); $('#monLin').onclick = e => { if (e.target.matches('.rea-x')) e.target.closest('.rea-l').remove(); }; }
     if (k === 'rea') { $('#reaMais').onclick = () => $('#reaLin').insertAdjacentHTML('beforeend', linhaRea({})); $('#reaLin').onclick = e => { if (e.target.matches('.rea-x')) e.target.closest('.rea-l').remove(); };
@@ -395,9 +436,10 @@
       if (k === 'rda') { Object.assign(o, { periodo: val('dPer').trim(), area: val('dArea').trim(), regente: val('dReg').trim() }); RDA_SEC.forEach(([c]) => { o[c] = val('s_' + c).trim(); }); }
       if (k === 'rea') { Object.assign(o, { cargo: val('dCargo').trim(), diagnostico: val('dDiag').trim(), de: val('dDe'), ate: val('dAte'), periodo: [fmt(val('dDe')), fmt(val('dAte'))].filter(Boolean).join(' a '), linhas: [...document.querySelectorAll('.rea-l')].map(r => ({ data: r.querySelector('.rl-d').value, estrategias: r.querySelector('.rl-e').value.trim(), objetivos: r.querySelector('.rl-o').value.trim(), avaliacao: r.querySelector('.rl-a').value.trim() })).filter(l => l.data || l.estrategias || l.objetivos || l.avaliacao) }); }
       if (k === 'rfa') { Object.assign(o, { ano: val('dAno').trim(), periodo: val('dPer').trim(), diagnostico: val('dDiag').trim(), cargo: val('dCargo').trim(), diretora: val('dDir').trim(), cargoDir: val('dCargoDir').trim(), freq: val('dFreq').trim(), objetivos: val('dObjs').trim(), est: marcados(f, 'est'), estOutras: val('dEstOut').trim(), resultados: val('dRes').trim(), enc: marcados(f, 'enc'), recomendacoes: val('dRec').trim(), consideracoes: val('dCons').trim() }); RFA_DES.forEach(([c]) => { o[c] = val(c).trim(); }); }
-      if (k === 'anam') { Object.assign(o, { entrev: val('dEntrev').trim(), cargo: val('dCargo').trim(), queixa: val('dQueixa').trim() }); ANAM_ITENS.forEach(([t, c]) => { if (t === 'sn' || t === 'snq') o[c] = umRad(f, 'an_' + c); else if (t === 'ck') o[c] = marcados(f, 'an_' + c); else o[c] = val('an_' + c).trim(); if (t === 'snq') o[c + '_q'] = val('an_' + c + '_q').trim(); }); }
-      if (k === 'paee') { Object.assign(o, { escola: val('dEscola').trim(), regente: val('dReg').trim(), aclta: val('dAclta').trim(), diretor: val('dDir').trim(), especialista: val('dEsp').trim(), elab: val('dElab').trim(), escolaReg: val('dEscReg').trim(), filiacao: val('dFil').trim(), contato: val('dCont').trim(), medicacao: val('dMed').trim(), diag: val('dDiag').trim(), objetivo: val('dObj').trim(), periodo: val('dPer').trim(), freq: umRad(f, 'pfreq'), freqOutro: val('dFreqO').trim(), tempo: umRad(f, 'ptempo'), tempoOutro: val('dTempoO').trim(), comp: umRad(f, 'pcomp') }); PAEE_ASP.forEach(([c]) => { for (const p of ['pp_', 'pd_', 'pa_']) o[p + c] = val(p + c).trim(); }); PAEE_TX.forEach(([c]) => { o[c] = val('pt_' + c).trim(); }); }
-      if (k === 'monit') { Object.assign(o, { ano: val('dAno').trim(), deficiencia: val('dDef').trim(), atendimento: val('dAtend').trim(), coord: val('dCoord').trim(), profs: val('dProfs').trim(), parecer: val('dParecer').trim(), meses: [...document.querySelectorAll('#monLin .rea-l')].map(r => ({ mes: r.querySelector('.ml-m').value.trim(), analises: r.querySelector('.ml-a').value.trim(), atend: r.querySelector('.ml-t').value.trim() })).filter(l => l.mes || l.analises || l.atend) }); MON_AREAS.forEach(([c]) => { o[c] = val('m_' + c).trim(); }); }
+      if (k === 'anam') { Object.assign(o, { entrev: val('dEntrev').trim(), cargo: val('dCargo').trim(), queixa: val('dQueixa').trim() }); anamItens().forEach(([t, c]) => { if (t === 'sn' || t === 'snq') o[c] = umRad(f, 'an_' + c); else if (t === 'ck') o[c] = marcados(f, 'an_' + c); else o[c] = val('an_' + c).trim(); if (t === 'snq') o[c + '_q'] = val('an_' + c + '_q').trim(); }); }
+      if (k === 'paee') { Object.assign(o, { escola: val('dEscola').trim(), regente: val('dReg').trim(), aclta: val('dAclta').trim(), diretor: val('dDir').trim(), especialista: val('dEsp').trim(), elab: val('dElab').trim(), escolaReg: val('dEscReg').trim(), filiacao: val('dFil').trim(), contato: val('dCont').trim(), medicacao: val('dMed').trim(), diag: val('dDiag').trim(), objetivo: val('dObj').trim(), periodo: val('dPer').trim(), freq: umRad(f, 'pfreq'), freqOutro: val('dFreqO').trim(), tempo: umRad(f, 'ptempo'), tempoOutro: val('dTempoO').trim(), comp: umRad(f, 'pcomp') }); paeeAsp().forEach(([c]) => { for (const p of ['pp_', 'pd_', 'pa_']) o[p + c] = val(p + c).trim(); }); paeeTx().forEach(([c]) => { o[c] = val('pt_' + c).trim(); }); }
+      if (k === 'monit') { Object.assign(o, { ano: val('dAno').trim(), deficiencia: val('dDef').trim(), atendimento: val('dAtend').trim(), coord: val('dCoord').trim(), profs: val('dProfs').trim(), parecer: val('dParecer').trim(), meses: [...document.querySelectorAll('#monLin .rea-l')].map(r => ({ mes: r.querySelector('.ml-m').value.trim(), analises: r.querySelector('.ml-a').value.trim(), atend: r.querySelector('.ml-t').value.trim() })).filter(l => l.mes || l.analises || l.atend) }); monAreas().forEach(([c]) => { o[c] = val('m_' + c).trim(); }); }
+      delete o.htmlEd;
       await gravar('docs', o); edit = null; aviso(sig + ' salvo.'); relatorios(); };
   }
   const linhaMon = l => `<div class="rea-l mon-l"><input class="ml-m" value="${esc(l.mes || '')}" placeholder="Mês"><input class="ml-a" value="${esc(l.analises || '')}" placeholder="Datas de análises"><input class="ml-t" value="${esc(l.atend || '')}" placeholder="Datas de atendimentos"><button type="button" class="b ghost rea-x" title="Tirar linha">✕</button></div>`;
@@ -470,7 +512,7 @@
   function docAnam(a, x) {
     const it = ([t, c, r, ops]) => t === 'sn' ? `<p class="ae-op"><b>${r}</b> ${snTx(x[c])}</p>` : t === 'snq' ? `<p class="ae-op"><b>${r}</b> ${snTx(x[c], x[c + '_q'] || '')}</p>` : t === 'ck' ? `<p class="ae-q"><b>${r}:</b></p>` + ckTab(ops, x[c], ops.some(o => o.length > 24) ? 2 : 4) : t === 'l' ? rotV(r, x[c], 2) : `<p class="ae-q"><b>${r}:</b> ${x[c] ? esc(x[c]) : '______________________________'}</p>`;
     return cab('ANAMNESE') + `<div class="ae-anam"><table class="doc-id">${linha('Data da anamnese', fmt(x.data))}${linha('Nome', esc(a.nome))}${linha('Idade', esc(idade(a.nascimento)))}${linha('Ano / turma', esc(serieA(a)))}${linha('Entrevistado(a)', esc(x.entrev))}</table>` + rotV('Queixa', x.queixa, 3)
-      + ANAM.map(([sec, l]) => secA(sec.toUpperCase()) + l.map(it).join('')).join('')
+      + anamM().map(([sec, l]) => secA(sec.toUpperCase()) + l.map(it).join('')).join('')
       + fecho(x, [`<b>${esc(x.profissional || '')}</b><br>${esc(x.cargo || 'Profissional do AEE')}`, `<b>${esc(x.entrev || '')}</b><br>Entrevistado(a)`]) + '</div>';
   }
   function docPaee(a, x) {
@@ -481,18 +523,24 @@
       + secA('2. DADOS DO ESTUDANTE') + `<table class="doc-id">${linha('Nome', esc(a.nome))}${linha('Nascimento / idade', esc([fmt(a.nascimento), idade(a.nascimento)].filter(Boolean).join(' — ')))}${linha('Escola da classe regular', esc(x.escolaReg))}${linha('Ano/série, turma', esc(serieA(a)))}${linha('Filho(a) de', esc(x.filiacao))}${linha('Contato da família', esc(x.contato))}${linha('Diagnóstico (laudo)', esc(x.diag))}${linha('Medicação', esc(x.medicacao))}</table>`
       + secA('3. OBJETIVOS DO PLANO') + resp(x.objetivo, 3)
       + secA('4. ORGANIZAÇÃO DO ATENDIMENTO') + rotV('Período do atendimento', x.periodo, 1) + `<p class="ae-op"><b>Frequência:</b> ${outro(PAEE_FREQ, x.freq, x.freqOutro)}</p><p class="ae-op"><b>Tempo de atendimento:</b> ${outro(PAEE_TEMPO, x.tempo, x.tempoOutro)}</p>` + opts('Composição do atendimento', PAEE_COMP, x.comp)
-      + secA('5. ATIVIDADES A SEREM DESENVOLVIDAS') + `<table class="ae-tb ae-alto" width="100%"><thead><tr><th width="19%">ASPECTOS</th><th width="27%">POTENCIALIDADES</th><th width="27%">DIFICULDADES</th><th width="27%">ATIVIDADES A SEREM DESENVOLVIDAS</th></tr></thead><tbody>${PAEE_ASP.map(([c, n]) => `<tr><td><b>${n}</b></td><td>${cel(x['pp_' + c])}</td><td>${cel(x['pd_' + c])}</td><td>${cel(x['pa_' + c])}</td></tr>`).join('')}</tbody></table>`
-      + PAEE_TX.map(([c, n]) => secA(n.toUpperCase()) + resp(x[c], 2)).join('')
+      + secA('5. ATIVIDADES A SEREM DESENVOLVIDAS') + `<table class="ae-tb ae-alto" width="100%"><thead><tr><th width="19%">ASPECTOS</th><th width="27%">POTENCIALIDADES</th><th width="27%">DIFICULDADES</th><th width="27%">ATIVIDADES A SEREM DESENVOLVIDAS</th></tr></thead><tbody>${paeeAsp().map(([c, n]) => `<tr><td><b>${n}</b></td><td>${cel(x['pp_' + c])}</td><td>${cel(x['pd_' + c])}</td><td>${cel(x['pa_' + c])}</td></tr>`).join('')}</tbody></table>`
+      + paeeTx().map(([c, n], i) => secA(`${6 + i}. ${n.toUpperCase()}`) + resp(x[c], 2)).join('')
       + fecho(x, [`<b>${esc(x.profissional || '')}</b><br>Professor(a) de AEE`, `<b>${esc(x.especialista || '')}</b><br>Especialista da Educação Básica`]) + '</div>';
   }
+  /* sumário automático: cada seção marcada com data-sum; o número da página é calculado ao gerar (baixar-doc.js) */
+  const secS = (t, k) => secA(t).replace('<p class="ae-sec"', `<p class="ae-sec" data-sum="${k}"`);
+  const sumario = l => { const m = Math.ceil(l.length / 2), cel = it => it ? `<td class="sm-t" width="42%">${esc(it[1])}</td><td class="sm-p" width="6%"><span data-pg="${it[0]}">&nbsp;</span></td>` : '<td width="42%"></td><td width="6%"></td>';
+    return `<table class="ae-sum" width="100%"><tbody>${l.slice(0, m).map((it, i) => `<tr>${cel(it)}<td class="sm-e" width="4%"></td>${cel(l[m + i])}</tr>`).join('')}</tbody></table>`; };
   function docMonit(a, x) {
-    const ms = (x.meses || []).length ? x.meses : [{}, {}, {}];
+    const ms = (x.meses || []).length ? x.meses : [{}, {}, {}], ar = monAreas(), nP = 4 + ar.length;
+    const secs = [['s1', '1. Identificação'], ['s2', '2. Período de monitoramento'], ['s3', '3. Profissionais envolvidos'], ...ar.map(([c, n], i) => ['a_' + c, `${4 + i}. ${n}`]), ['sp', `${nP}. Parecer do monitoramento`]];
     return cab('PLANO DE MONITORAMENTO DE ALUNO DO AEE QUE PODE CONTINUAR OS ESTUDOS SEM ATENDIMENTO')
-      + secA('1. IDENTIFICAÇÃO') + `<table class="doc-id">${linha('Nome', esc(a.nome))}${linha('Idade', esc(idade(a.nascimento)))}${linha('Turma', esc(serieA(a)))}${linha('Ano', esc(x.ano))}${linha('Tipo de deficiência', esc(x.deficiencia))}${linha('Tipo de atendimento', esc(x.atendimento))}</table>`
-      + secA('2. PERÍODO DE MONITORAMENTO') + `<table class="ae-tb" width="100%"><thead><tr><th width="28%">MESES</th><th width="36%">DATAS DE ANÁLISES</th><th width="36%">DATAS DE ATENDIMENTOS</th></tr></thead><tbody>${ms.map(l => `<tr><td>${esc(l.mes || '') || '&nbsp;'}</td><td>${esc(l.analises || '') || '&nbsp;'}</td><td>${esc(l.atend || '') || '&nbsp;'}</td></tr>`).join('')}</tbody></table>`
-      + secA('3. PROFISSIONAIS ENVOLVIDOS NO MONITORAMENTO') + resp(x.profs, 2)
-      + MON_AREAS.map(([c, n]) => secA(n.toUpperCase()) + resp(x[c], 2)).join('')
-      + secA('13. PARECER DO MONITORAMENTO') + resp(x.parecer, 6)
+      + secA('SUMÁRIO') + sumario(secs)
+      + secS('1. IDENTIFICAÇÃO', 's1') + `<table class="doc-id">${linha('Nome', esc(a.nome))}${linha('Idade', esc(idade(a.nascimento)))}${linha('Turma', esc(serieA(a)))}${linha('Ano', esc(x.ano))}${linha('Tipo de deficiência', esc(x.deficiencia))}${linha('Tipo de atendimento', esc(x.atendimento))}</table>`
+      + secS('2. PERÍODO DE MONITORAMENTO', 's2') + `<table class="ae-tb" width="100%"><thead><tr><th width="28%">MESES</th><th width="36%">DATAS DE ANÁLISES</th><th width="36%">DATAS DE ATENDIMENTOS</th></tr></thead><tbody>${ms.map(l => `<tr><td>${esc(l.mes || '') || '&nbsp;'}</td><td>${esc(l.analises || '') || '&nbsp;'}</td><td>${esc(l.atend || '') || '&nbsp;'}</td></tr>`).join('')}</tbody></table>`
+      + secS('3. PROFISSIONAIS ENVOLVIDOS NO MONITORAMENTO', 's3') + resp(x.profs, 2)
+      + ar.map(([c, n], i) => secS(`${4 + i}. ${n.toUpperCase()}`, 'a_' + c) + resp(x[c], 2)).join('')
+      + secS(`${nP}. PARECER DO MONITORAMENTO`, 'sp') + resp(x.parecer, 6)
       + fecho(x, [`<b>${esc(x.profissional || '')}</b><br>Professor(a) do AEE`, `<b>${esc(x.coord || '')}</b><br>Coordenador(a) da escola`]);
   }
   const DOC_FN = { anam: docAnam, paee: docPaee, eoca: docEoca, pdi: docPdi, rda: docRda, rea: docRea, rfa: docRfa, monit: docMonit };
@@ -506,6 +554,7 @@
   const cab = titulo => !FOLHA ? cab0(titulo) : (nCabA++ ? `<img class="folha-banda" src="${FOLHA.banda}" alt="">` : `<img class="folha-cab" src="${FOLHA.cab}" alt="">`);
   const NOME_DOC = { perfil: 'Ficha do Aluno', atend: 'Ficha de Atendimento', 'atend-todos': 'Ficha de Atendimento', pei: 'Plano Educacional Individualizado', eoca: 'Entrevista Operativa (EOCA)', pdi: 'Plano de Desenvolvimento Individual', rda: 'Relatório de Desenvolvimento', rea: 'Relatório de Evolução', rfa: 'Relatório Final do AEE', anam: 'Anamnese', paee: 'PAEE', monit: 'Plano de Monitoramento' };
   async function prepFolha(tipo, x) {
+    await carregaMods();
     FOLHA = null; nCabA = 0; document.body.classList.remove('folha');
     if (!window.seiFolha || !NOME_DOC[tipo] || !atual) return;
     const tit = NOME_DOC[tipo], dt = x && x.data ? fmt(x.data) : DOC_FN[tipo] ? '' : x && x.ano ? (x.periodo || '') + ' ' + x.ano : fmt(new Date().toISOString().slice(0, 10));
@@ -538,7 +587,10 @@
       + bloco('Orientações ao professor regente e à família', x.orientacoes) + bloco('Como será avaliado', x.avaliacao) + (x.revisao ? `<p class="doc-rev">Revisão prevista em ${fmt(x.revisao)}.</p>` : '')
       + assin(['Profissional do AEE', 'Professor(a) regente', 'Coordenação', 'Responsável']) + rodape();
   }
+  const STORE = { atend: 'atend', pei: 'pei', parecer: 'parecer' };
+  const objDe = async (tipo, id) => STORE[tipo] ? (id ? (await todos(STORE[tipo])).find(x => x.id === id) : null) : DOC_FN[tipo] ? await docDe(tipo, id) : null;
   async function montarDoc(tipo, id) {
+    if (id) { const o = await objDe(tipo, id); if (o && o.htmlEd) return o.htmlEd; }
     if (tipo === 'perfil') return docPerfil(atual);
     if (tipo === 'atend') return docAtend(atual, (await todos('atend')).find(x => x.id === id));
     if (tipo === 'atend-todos') return (await todos('atend')).filter(x => x.aluno === atual.id).sort((a, b) => (a.data || '').localeCompare(b.data || '')).map(x => docAtend(atual, x)).join('');
@@ -549,17 +601,16 @@
   }
   async function baixarAee(fmt, tipo, id) {
     const xs = tipo === 'atend' ? (await todos('atend')).find(x => x.id === id) : tipo === 'pei' ? (await todos('pei')).find(x => x.id === id) : DOC_FN[tipo] ? await docDe(tipo, id) : null;
-    await prepFolha(tipo, xs); const h = await montarDoc(tipo, id); const nome = ({ perfil: 'Ficha do aluno', atend: 'Ficha de atendimento', pei: 'PEI', parecer: 'Parecer neuropsicopedagógico', 'atend-todos': 'Atendimentos', eoca: 'EOCA', pdi: 'PDI', rda: 'RDA', rea: 'REA', rfa: 'Relatório Final do AEE' })[tipo] + ' - ' + atual.nome;
+    await prepFolha(tipo, xs); return baixarHtml(fmt, tipo, await montarDoc(tipo, id));
+  }
+  const nomeDoc = tipo => (({ perfil: 'Ficha do aluno', atend: 'Ficha de atendimento', pei: 'PEI', parecer: 'Parecer neuropsicopedagógico', 'atend-todos': 'Atendimentos', eoca: 'EOCA', pdi: 'PDI', rda: 'RDA', rea: 'REA', rfa: 'Relatório Final do AEE', anam: 'Anamnese', paee: 'PAEE', monit: 'Plano de Monitoramento' })[tipo] || NOME_DOC[tipo] || 'Documento') + (atual && atual.nome ? ' - ' + atual.nome : '');
+  function baixarHtml(fmt, tipo, h) {
+    const nome = nomeDoc(tipo);
     return fmt === 'pdf' ? seiBaixar.pdf(h, nome, FOLHA) : seiBaixar.word(h, nome, '', FOLHA);
   }
   async function imprimir(tipo, id) {
-    let h = ''; await prepFolha(tipo, tipo === 'atend' ? (await todos('atend')).find(x => x.id === id) : tipo === 'pei' ? (await todos('pei')).find(x => x.id === id) : DOC_FN[tipo] ? await docDe(tipo, id) : null);
-    if (tipo === 'perfil') h = docPerfil(atual);
-    if (tipo === 'atend') h = docAtend(atual, (await todos('atend')).find(x => x.id === id));
-    if (tipo === 'atend-todos') h = (await todos('atend')).filter(x => x.aluno === atual.id).sort((a, b) => (a.data || '').localeCompare(b.data || '')).map(x => docAtend(atual, x)).join('');
-    if (tipo === 'pei') h = docPei(atual, (await todos('pei')).find(x => x.id === id));
-    if (tipo === 'parecer') h = await docParecer(atual, (await todos('parecer')).find(x => x.id === id));
-    if (DOC_FN[tipo]) h = DOC_FN[tipo](atual, await docDe(tipo, id));
+    await prepFolha(tipo, await objDe(tipo, id)); let h = await montarDoc(tipo, id);
+    if (seiBaixar.numerar) h = await seiBaixar.numerar(h, FOLHA);
     $('#imprimir').innerHTML = h;
     await Promise.all([...document.querySelectorAll('#imprimir img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
     window.print();
@@ -568,17 +619,34 @@
   /* ---------- prévia em janela ---------- */
   const MODELO = { atend: () => ({ data: hoje(), profissional: (atual || {}).profissional }), pei: () => ({ ano: String(new Date().getFullYear()), periodo: new Date().getMonth() < 6 ? '1º semestre' : '2º semestre' }), parecer: () => ({ data: hoje(), ano: String(new Date().getFullYear()) }) };
   async function verPrevia(tipo, id) {
-    let w = $('#pvJan'); if (!w) { document.body.insertAdjacentHTML('beforeend', '<div id="pvJan" class="pv-jan no-print"><div class="pv-jan-in"><div class="pv-bar"><b>👁 Prévia</b><small id="pvJanSub"></small><button type="button" class="b ghost" id="pvJanX">✕ Fechar</button></div><div class="pv-box" id="pvJanBox"><div class="pv-pag sei-pdf" id="pvJanPag"></div></div></div></div>'); w = $('#pvJan'); $('#pvJanX').onclick = () => { w.hidden = true; }; w.onclick = e => { if (e.target === w) w.hidden = true; }; }
+    let w = $('#pvJan'); if (!w) { document.body.insertAdjacentHTML('beforeend', '<div id="pvJan" class="pv-jan no-print"><div class="pv-jan-in"><div class="pv-bar"><b>👁 Prévia</b><small id="pvJanSub"></small><span class="pv-acoes"><button type="button" class="b" id="pvEd">✏️ Editar na folha</button><button type="button" class="b main" id="pvSalva" hidden>💾 Salvar mudanças</button><button type="button" class="b" id="pvOrig" hidden>↺ Voltar ao original</button><button type="button" class="b" id="pvWord">⬇ Word</button><button type="button" class="b" id="pvPdf">⬇ PDF</button></span><button type="button" class="b ghost" id="pvJanX">✕ Fechar</button></div><div class="pv-box" id="pvJanBox"><div class="pv-pag sei-pdf" id="pvJanPag"></div></div></div></div>'); w = $('#pvJan'); $('#pvJanX').onclick = () => { w.hidden = true; }; w.onclick = e => { if (e.target === w) w.hidden = true; }; }
     w.hidden = false; const pag = $('#pvJanPag'); pag.innerHTML = '<p style="padding:20mm;text-align:center;font-size:14pt">Carregando…</p>';
     const a = atual && (atual.nome || atual.id) ? atual : { nome: '', necessidades: [], aprende: [] }; const guard = atual; atual = a;
     let x = null; if (DOC_FN[tipo]) x = await docDe(tipo, id); else if (id) x = (await todos(tipo === 'atend' ? 'atend' : tipo)).find(o => o.id === id); else if (MODELO[tipo]) x = MODELO[tipo]();
     $('#pvJanSub').textContent = id ? '' : 'Modelo em branco';
     await prepFolha(tipo, x); let h = '';
     if (tipo === 'perfil') h = docPerfil(a); if (tipo === 'atend') h = docAtend(a, x); if (tipo === 'pei') h = docPei(a, x); if (tipo === 'parecer') h = await docParecer(a, x); if (DOC_FN[tipo]) h = DOC_FN[tipo](a, x);
+    if (x && x.htmlEd) h = x.htmlEd;
+    if (seiBaixar.numerar) h = await seiBaixar.numerar(h, FOLHA);
+    pvE = { tipo, id, x, a, folha: FOLHA }; modoEd(false); $('#pvOrig').hidden = !(x && x.htmlEd); $('#pvSalva').hidden = true;
     atual = guard; pag.innerHTML = h; pag.style.setProperty('--pvfundo', FOLHA && FOLHA.fundo ? `url(${FOLHA.fundo})` : 'url(assets/docs/moldura-doc.jpg?v=3)');
     await Promise.all([...pag.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
     const box = $('#pvJanBox'); const k = box.clientWidth / pag.offsetWidth; pag.style.transform = `scale(${k})`; box.style.height = Math.ceil(pag.offsetHeight * k) + 'px';
   }
+  /* edição direto na folha (prévia) */
+  let pvE = null;
+  function modoEd(on) { const pag = $('#pvJanPag'); if (!pag) return; pag.contentEditable = on ? 'true' : 'false'; pag.classList.toggle('pv-ed', on); $('#pvEd').textContent = on ? '✔ Parar de editar' : '✏️ Editar na folha'; if (on) { $('#pvSalva').hidden = !(pvE && pvE.id && pvE.x && (STORE[pvE.tipo] || DOC_FN[pvE.tipo])); $('#pvJanSub').textContent = 'Clique no texto para mudar, apagar ou acrescentar.'; } }
+  const htmlFolha = () => { const c = $('#pvJanPag').cloneNode(true); c.querySelectorAll('[data-pg]').forEach(s => { s.innerHTML = '&nbsp;'; }); return c.innerHTML; };
+  async function pvBaixa(fmt) { if (!pvE) return; const g = atual; atual = pvE.a; FOLHA = pvE.folha; try { await baixarHtml(fmt, pvE.tipo, htmlFolha()); } finally { atual = g; } }
+  document.addEventListener('click', async e => {
+    const t = e.target.closest('#pvEd, #pvSalva, #pvOrig, #pvWord, #pvPdf'); if (!t || !pvE) return;
+    if (t.id === 'pvEd') return modoEd($('#pvJanPag').contentEditable !== 'true');
+    if (t.id === 'pvWord') return pvBaixa('word');
+    if (t.id === 'pvPdf') return pvBaixa('pdf');
+    const st = STORE[pvE.tipo] || 'docs';
+    if (t.id === 'pvSalva') { pvE.x.htmlEd = htmlFolha(); await gravar(st, pvE.x); modoEd(false); $('#pvOrig').hidden = false; $('#pvSalva').hidden = true; $('#pvJanSub').textContent = ''; aviso('Mudanças da folha salvas.'); return; }
+    if (t.id === 'pvOrig' && confirm('Desfazer as mudanças feitas na folha e voltar ao texto do formulário?')) { delete pvE.x.htmlEd; await gravar(st, pvE.x); aviso('Documento voltou ao original.'); verPrevia(pvE.tipo, pvE.id); }
+  });
   /* ---------- eventos ---------- */
   let avT = null;
   function aviso(t) { let a = $('#aeeAviso'); if (!a) { a = document.createElement('div'); a.id = 'aeeAviso'; a.className = 'no-print'; document.body.append(a); } a.textContent = '✅ ' + t; a.hidden = false; clearTimeout(avT); avT = setTimeout(() => { a.hidden = true; }, 2500); }
@@ -597,6 +665,7 @@
     if (t.dataset.delpei && confirm('Excluir este PEI?')) { await apagar('pei', t.dataset.delpei); pei(); }
     if (t.dataset.edpar) { edit = { tipo: 'parecer', obj: (await todos('parecer')).find(x => x.id === t.dataset.edpar) }; parecer(); }
     if (t.dataset.delpar && confirm('Excluir este parecer?')) { await apagar('parecer', t.dataset.delpar); parecer(); }
+    if (t.dataset.modelo) { edit = { tipo: 'modelo', k: t.dataset.modelo }; relatorios(); }
     if (t.dataset.novodoc) { edit = { tipo: 'doc', obj: novoDoc(t.dataset.novodoc) }; relatorios(); }
     if (t.dataset.eddoc) { edit = { tipo: 'doc', obj: (await todos('docs')).find(x => x.id === t.dataset.eddoc) }; relatorios(); }
     if (t.dataset.deldoc && confirm('Excluir este documento?')) { await apagar('docs', t.dataset.deldoc); relatorios(); }

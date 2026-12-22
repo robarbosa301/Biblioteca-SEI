@@ -175,3 +175,6 @@ body.folha #imprimir .doc-2 .doc-aviso,.sei-pdf .doc-2 .doc-aviso{height:122mm}
 
 .ae-anam .ae-q{margin:1.3mm 0 .2mm}.ae-anam .ae-op{margin:.9mm 0}.ae-anam .ae-sec{margin:3mm 0 1.4mm}
 .ae-paee .ae-alto tbody td{height:9.5mm}
+.ae-sum{border-collapse:collapse;margin:0 0 2mm}.ae-sum td{font:9.5pt/1.3 Arial,sans-serif;color:#1d2b4f;padding:.7mm 1mm;border-bottom:.25mm dotted #9aa9c8}.ae-sum .sm-p{width:9mm;text-align:right;font-weight:800;color:#0b2a6b}.ae-sum .sm-e{width:6mm;border:0}
+.pv-acoes{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}.pv-bar .pv-acoes .b{margin-left:0;padding:6px 10px;font-size:.85rem}.pv-bar .pv-acoes+.b{margin-left:6px}
+.pv-pag.pv-ed{outline:3px dashed #f5b700;outline-offset:-3px;cursor:text}.pv-pag.pv-ed *:focus{outline:none}
