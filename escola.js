@@ -556,12 +556,90 @@
     if (tipo === 'pdf') await window.seiBaixar.pdf(h, `Metas do PPP ${a}`, F); else await window.seiBaixar.word(h, `Metas do PPP ${a}`, '', F);
   }
 
+  /* ---------- GASTOS DE EVENTOS: o que a escola gastou em jogos, confraternizações e eventos ---------- */
+  const CAT_G = ['Jogos / esportes', 'Confraternização', 'Festa / evento da escola', 'Formatura', 'Data comemorativa', 'Passeio / excursão', 'Projeto pedagógico', 'Outro'];
+  const COR_G = { 'Jogos / esportes': '#2e7d32', 'Confraternização': '#ad1457', 'Festa / evento da escola': '#1e4fb8', 'Formatura': '#6a1b9a', 'Data comemorativa': '#ef6c00', 'Passeio / excursão': '#00838f', 'Projeto pedagógico': '#6d4c41', 'Outro': '#546e7a' };
+  let gastos = [], anoG = anoAtual(), catG = '';
+  const podeGasto = () => gestor() || eu().perfil === 'financeiro';
+  const brl = n => (+n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const num = s => { s = String(s == null ? '' : s).trim(); if (!s) return 0; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); return +s || 0; };
+  const totalItem = i => i.total !== undefined && i.total !== '' ? num(i.total) : num(i.qtd || 1) * num(i.valor);
+  const totalG = g => (g.itens || []).reduce((s, i) => s + totalItem(i), 0);
+  // eventos do calendário pedagógico e do cronograma, para escolher o nome sem digitar
+  async function eventosDoAno(a) {
+    const l = [];
+    for (const c of (await calendarios()).filter(c => String(c.ano) === String(a))) for (const e of c.eventos || []) if (e.desc && !/Feriado|Recesso|Ponto/i.test(e.tipo || '')) l.push({ nome: e.desc, data: e.de || '' });
+    for (const it of crono.filter(x => String(x.ano) === String(a) && (x.grupo === 'Evento' || x.grupo === 'Reunião'))) l.push({ nome: it.titulo, data: it.de || '' });
+    const vistos = new Set(); return l.filter(x => { const k = x.nome.toLowerCase(); if (vistos.has(k)) return false; vistos.add(k); return true; }).sort((x, y) => (x.data || '').localeCompare(y.data || ''));
+  }
+  function telaGastos() {
+    if (!podeGasto()) return '<div class="es-vazio"><b>Só a gestão e o financeiro veem os gastos.</b></div>';
+    const anos = [...new Set([anoAtual(), String(+anoAtual() - 1), ...gastos.map(g => String(g.ano))])].sort().reverse();
+    const doAno = gastos.filter(g => String(g.ano) === String(anoG)), lista = doAno.filter(g => !catG || g.categoria === catG).sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+    const tot = doAno.reduce((s, g) => s + totalG(g), 0), porCat = CAT_G.map(c => [c, doAno.filter(g => g.categoria === c).reduce((s, g) => s + totalG(g), 0)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+    return `<section class="es-sec"><h2>💸 Gastos com eventos <small>jogos, confraternizações e eventos da escola</small></h2>
+      <p class="es-dica">Registre o que foi gasto em cada evento: o nome (pode escolher um do calendário ou digitar), a data, o tipo e os insumos com quantidade e valor. O total é somado sozinho. Dá para baixar o relatório em PDF ou Word.</p>
+      <div class="es-acoes"><button class="b main" id="es-novog">➕ Registrar gasto</button><button class="b" id="es-gpdf">📄 Relatório (PDF)</button><button class="b" id="es-gword">⬇ Relatório (Word)</button>
+        <select id="es-anog" class="es-busca" style="flex:0;min-width:110px">${anos.map(a => `<option ${a === String(anoG) ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
+      <div class="es-num"><div style="--c:#c62828"><b>${brl(tot)}</b><span>gasto em ${esc(anoG)}</span></div><div style="--c:#1e4fb8"><b>${doAno.length}</b><span>evento(s) registrado(s)</span></div><div style="--c:#2e7d32"><b>${porCat[0] ? esc(porCat[0][0]) : '—'}</b><span>${porCat[0] ? 'maior gasto: ' + brl(porCat[0][1]) : 'maior gasto'}</span></div></div>
+      ${porCat.length ? `<div class="es-sub"><button data-catg="" class="${catG ? '' : 'on'}">Todos</button>${porCat.map(([c, v]) => `<button data-catg="${esc(c)}" class="${catG === c ? 'on' : ''}">${esc(c)} · ${brl(v)}</button>`).join('')}</div>` : ''}
+      ${lista.length ? `<div class="es-grid">${lista.map(g => `<article class="es-card" style="--c:${COR_G[g.categoria] || '#546e7a'}"><div class="es-linha"><span class="chip">${esc(g.categoria || 'Outro')}</span>${g.data ? `<span class="chip">📅 ${fmt(g.data)}/${g.data.slice(0, 4)}</span>` : ''}</div>
+          <h3>${esc(g.evento)}</h3><p style="font-size:20px;font-weight:800;color:var(--c)">${brl(totalG(g))}</p>
+          ${(g.itens || []).length ? `<ul class="es-pend">${g.itens.map(i => `<li><b style="font-weight:600">${esc(i.insumo)}${num(i.qtd) > 1 || (i.qtd && num(i.qtd) !== 1) ? ` <small style="color:var(--tx2)">× ${esc(i.qtd)}</small>` : ''}</b><span>${brl(totalItem(i))}</span></li>`).join('')}</ul>` : ''}
+          ${g.obs ? `<p style="font-size:13px">📝 ${esc(g.obs)}</p>` : ''}${g.por ? `<p style="font-size:12px;color:var(--tx2)">Lançado por ${esc(g.por)}</p>` : ''}
+          <div class="es-linha"><button class="b" data-edg="${g.id}">✏️ Editar</button><button class="b" data-dupg="${g.id}">⧉ Duplicar</button><button class="b" data-delg="${g.id}">🗑️</button></div></article>`).join('')}</div>`
+        : `<div class="es-vazio"><b>Nenhum gasto registrado${catG ? ' nesse tipo' : ''} em ${esc(anoG)}.</b>Toque em ➕ Registrar gasto para lançar o primeiro.</div>`}</section>`;
+  }
+  const linhaG = (i = {}) => `<div class="es-gi"><input class="gi-ins" placeholder="Insumo (ex.: refrigerante 2 L)" value="${esc(i.insumo || '')}"><input class="gi-qtd" inputmode="decimal" placeholder="Qtd" value="${esc(i.qtd ?? '1')}"><input class="gi-val" inputmode="decimal" placeholder="Valor unit. (R$)" value="${esc(i.valor ?? '')}"><b class="gi-tot">${brl(totalItem({ qtd: i.qtd ?? 1, valor: i.valor }))}</b><button type="button" class="b gi-x" aria-label="Tirar">✕</button></div>`;
+  async function telaGastoEd(g) {
+    const novo = !g; g = g || { ano: anoG, categoria: 'Festa / evento da escola', itens: [{}] };
+    const evs = await eventosDoAno(g.ano || anoG);
+    $('#es').innerHTML = `<form class="es-form" id="es-fg"><h3>${novo ? '➕ Registrar gasto' : '✏️ Editar gasto'}</h3>
+      ${evs.length ? `<label>Escolher um evento do calendário<select id="g-evcal"><option value="">— digitar o nome abaixo —</option>${evs.map((e, k) => `<option value="${k}">${e.data ? fmt(e.data) + ' · ' : ''}${esc(e.nome)}</option>`).join('')}</select></label>` : '<p class="es-dica">Os eventos do calendário pedagógico e do cronograma aparecem aqui para escolher. Por enquanto, digite o nome.</p>'}
+      <div class="es-g2"><label>Evento<input name="evento" required value="${esc(g.evento || '')}" placeholder="Ex.: Jogos internos, Confraternização de fim de ano"></label><label>Tipo<select name="categoria">${CAT_G.map(c => `<option ${c === g.categoria ? 'selected' : ''}>${c}</option>`).join('')}</select></label></div>
+      <div class="es-g2"><label>Data<input type="date" name="data" value="${esc(g.data || '')}"></label><label>Responsável pela compra<input name="resp" value="${esc(g.resp || '')}" placeholder="Opcional"></label></div>
+      <div><b style="color:var(--azul)">Insumos e valores</b><p class="es-dica" style="margin:4px 0 8px">Uma linha por item. O total de cada linha é quantidade × valor unitário.</p>
+        <div id="g-itens">${(g.itens && g.itens.length ? g.itens : [{}]).map(linhaG).join('')}</div>
+        <div class="es-linha" style="margin-top:8px"><button type="button" class="b" id="g-mais">➕ Adicionar insumo</button><b style="margin-left:auto;font-size:18px;color:var(--azul)">Total: <span id="g-total">${brl(totalG(g))}</span></b></div></div>
+      <label>Observações<textarea name="obs" placeholder="Ex.: comprado no mercado X, nota fiscal guardada na secretaria">${esc(g.obs || '')}</textarea></label>
+      <div class="es-acoes"><button class="b main">💾 Salvar</button><button type="button" class="b" data-ir="gastos">Cancelar</button></div></form>`;
+    const f = $('#es-fg'), ler = () => [...f.querySelectorAll('.es-gi')].map(r => ({ insumo: r.querySelector('.gi-ins').value.trim(), qtd: r.querySelector('.gi-qtd').value.trim(), valor: r.querySelector('.gi-val').value.trim() })).filter(i => i.insumo || i.valor);
+    const soma = () => { f.querySelectorAll('.es-gi').forEach(r => { r.querySelector('.gi-tot').textContent = brl(totalItem({ qtd: r.querySelector('.gi-qtd').value || 1, valor: r.querySelector('.gi-val').value })); }); $('#g-total').textContent = brl(totalG({ itens: ler() })); };
+    f.addEventListener('input', soma);
+    f.addEventListener('click', e => { if (e.target.closest('.gi-x')) { e.target.closest('.es-gi').remove(); if (!f.querySelector('.es-gi')) $('#g-itens').insertAdjacentHTML('beforeend', linhaG()); soma(); } });
+    $('#g-mais').onclick = () => { $('#g-itens').insertAdjacentHTML('beforeend', linhaG()); [...f.querySelectorAll('.gi-ins')].pop().focus(); };
+    const ec = $('#g-evcal'); if (ec) ec.onchange = () => { const e = evs[+ec.value]; if (!e) return; f.evento.value = e.nome; if (e.data) f.data.value = e.data; if (/jogo|esport|olimp|gincana/i.test(e.nome)) f.categoria.value = 'Jogos / esportes'; else if (/confratern/i.test(e.nome)) f.categoria.value = 'Confraternização'; else if (/formatura/i.test(e.nome)) f.categoria.value = 'Formatura'; };
+    f.onsubmit = async e => { e.preventDefault(); const d = new FormData(f), dt = d.get('data');
+      Object.assign(g, { evento: d.get('evento').trim(), categoria: d.get('categoria'), data: dt, ano: dt ? dt.slice(0, 4) : (g.ano || anoG), resp: d.get('resp').trim(), itens: ler(), obs: d.get('obs').trim() });
+      await D.salvar('gastos', g); anoG = g.ano; aba = 'gastos'; await desenhar(); };
+  }
+  async function relatorioGastos(tipo) {
+    const a = anoG, l = gastos.filter(g => String(g.ano) === String(a) && (!catG || g.categoria === catG)).sort((x, y) => (x.data || '').localeCompare(y.data || ''));
+    if (!l.length) return alert('Não há gastos para o relatório' + (catG ? ' nesse tipo' : '') + ' em ' + a + '.');
+    const tot = l.reduce((s, g) => s + totalG(g), 0);
+    const F = await window.seiFolha.compor({ estilo: 'folha', titulo: 'Gastos com eventos', curto: `Gastos com eventos — ${a}`, placa: { grande: a, linhas: ['GASTOS', 'EVENTOS'] },
+      campos: [['Documento', 'Relatório de gastos'], ['Ano', a], ['Tipo', catG || 'Todos os eventos'], ['Total', brl(tot)]], selo: ['COD. INEP', '15590798'], rodape: ['Gestão Escolar', 'Sistema de Ensino Incentivo'], num: 'SEI' });
+    const td = 'style="border:1px solid #c9d6ea;padding:3px 6px"';
+    let h = `<img class="folha-cab" src="${F.cab}" alt=""><p style="font-size:10pt;color:#24324f;margin:0 0 6px">Relatório dos gastos com eventos da escola em ${a}${catG ? ' (' + esc(catG) + ')' : ''}: ${l.length} evento(s), total de <b>${brl(tot)}</b>.</p>`;
+    for (const g of l) {
+      h += `<p style="font-size:11pt;color:#0b2a6b;font-weight:bold;margin:10px 0 2px">${esc(g.evento)} <span style="font-weight:normal;color:#55627f;font-size:9.5pt">· ${esc(g.categoria || '')}${g.data ? ' · ' + fmt(g.data) + '/' + g.data.slice(0, 4) : ''}${g.resp ? ' · Resp.: ' + esc(g.resp) : ''}</span></p>
+        <table width="100%" style="border-collapse:collapse;width:100%;font-size:9.5pt"><tr style="background:#0b2a6b;color:#fff"><td ${td} width="56%"><b style="color:#fff">Insumo</b></td><td ${td} width="10%" align="center"><b style="color:#fff">Qtd</b></td><td ${td} width="17%" align="right"><b style="color:#fff">Valor unit.</b></td><td ${td} width="17%" align="right"><b style="color:#fff">Total</b></td></tr>
+        ${(g.itens || []).map(i => `<tr><td ${td}>${esc(i.insumo)}</td><td ${td} align="center">${esc(i.qtd || '1')}</td><td ${td} align="right">${brl(num(i.valor))}</td><td ${td} align="right">${brl(totalItem(i))}</td></tr>`).join('')}
+        <tr style="background:#eef3fb"><td ${td} colspan="3" align="right"><b>Total do evento</b></td><td ${td} align="right"><b>${brl(totalG(g))}</b></td></tr></table>${g.obs ? `<p style="font-size:9pt;color:#55627f;margin:2px 0 0">Obs.: ${esc(g.obs)}</p>` : ''}`;
+    }
+    const pc = CAT_G.map(c => [c, l.filter(g => g.categoria === c).reduce((s, g) => s + totalG(g), 0)]).filter(x => x[1] > 0);
+    h += `<p style="font-size:11pt;color:#0b2a6b;font-weight:bold;margin:14px 0 2px">Resumo por tipo</p><table width="100%" style="border-collapse:collapse;width:100%;font-size:10pt">${pc.map(([c, v]) => `<tr><td ${td}>${esc(c)}</td><td ${td} align="right">${brl(v)}</td></tr>`).join('')}<tr style="background:#0b2a6b"><td ${td}><b style="color:#fff">TOTAL GERAL</b></td><td ${td} align="right"><b style="color:#fff">${brl(tot)}</b></td></tr></table>`;
+    const nome = `Gastos com eventos ${a}${catG ? ' - ' + catG.replace(/\//g, '-') : ''}`;
+    if (tipo === 'pdf') await window.seiBaixar.pdf(h, nome, F); else await window.seiBaixar.word(h, nome, '', F);
+  }
+
   async function desenhar() {
     emEntregas = null; await carregar(); montaVerComo(); $$('#abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === aba));
     const nv = D.nuvem && D.nuvem.usuario, dir = nv && nv.perfil === 'direcao'; $('[data-aba=acessos]').hidden = !dir; if (aba === 'acessos' && !dir) aba = 'hoje';
     if (nv) $('#es-onde').innerHTML = `☁️ Conectado como <b>${esc(nv.nome)}</b> (${esc(nv.email)}). Tudo o que você salva aparece nos outros aparelhos da escola. <button class="b" id="es-sair">Sair</button>`;
     if (aba === 'acessos') return telaAcessos();
     if (aba === 'metas') { $('#es').innerHTML = telaMetas(); return; }
+    $('[data-aba=gastos]').hidden = !podeGasto(); if (aba === 'gastos') { if (!podeGasto()) aba = 'hoje'; else { gastos = await D.listar('gastos'); $('#es').innerHTML = telaGastos(); const ag = $('#es-anog'); if (ag) ag.onchange = () => { anoG = ag.value; catG = ''; desenhar(); }; return; } }
     if (aba === 'cad') await contarDossie();
     $('#es').innerHTML = aba === 'hoje' ? telaHoje() : aba === 'crono' ? telaCrono() : aba === 'diario' ? telaDiario() : telaCad();
     if (aba === 'diario') { const on = (sel, f) => { const el = $(sel); if (el) el.onchange = f; };
@@ -580,6 +658,13 @@
     if (b.id === 'es-libeq') return liberarEquipe();
     if (b.id === 'es-libpais') return liberarPais();
     if (d.usat) { const u = usuarios.find(x => x.email === d.usat); return D.nuvem.salvarUsuario({ email: u.email, ativo: u.ativo === false }); }
+    if (b.id === 'es-novog') return telaGastoEd();
+    if (d.edg) return telaGastoEd(gastos.find(x => x.id === d.edg));
+    if (d.dupg) { const o = gastos.find(x => x.id === d.dupg); return telaGastoEd(Object.assign(JSON.parse(JSON.stringify(o)), { id: undefined, evento: o.evento + ' (cópia)' })); }
+    if (d.delg) { if (confirm('Apagar este gasto?')) { await D.apagar('gastos', d.delg); await desenhar(); } return; }
+    if (d.catg !== undefined) { catG = d.catg; return desenhar(); }
+    if (b.id === 'es-gpdf') return relatorioGastos('pdf');
+    if (b.id === 'es-gword') return relatorioGastos('word');
     if (b.id === 'es-gerar') return telaGerar();
     if (d.anometa) { anoMeta = d.anometa; return desenhar(); }
     if (b.id === 'es-metacrono') return metasNoCrono();
@@ -618,6 +703,6 @@
   D.ouvir(() => { if (!document.querySelector('#es form') && !emEntregas && aba !== 'diario') desenhar(); });
   document.addEventListener('sei-nuvem', () => desenhar());
   document.addEventListener('click', e => { if (e.target.id === 'es-sair' && D.nuvem) D.nuvem.sair(); });
-  const h = location.hash.slice(1); if (['hoje', 'crono', 'diario', 'metas', 'cad', 'acessos'].includes(h)) aba = h;
+  const h = location.hash.slice(1); if (['hoje', 'crono', 'diario', 'metas', 'gastos', 'cad', 'acessos'].includes(h)) aba = h;
   if (h === 'matricula') { aba = 'cad'; sub = 'alunos'; desenhar().then(() => { if (podeAluno()) telaAluno(); }); } else desenhar();
 })();

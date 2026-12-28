@@ -49,6 +49,8 @@ service cloud.firestore {
       allow read: if equipe() || familia();
       allow write: if gestao();
     }
+    // gastos com eventos: só gestão e financeiro
+    match /gastos/{id} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'financeiro']); }
     // espelho dos documentos e listas que antes ficavam só no aparelho
     match /x_docs/{id} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'financeiro']); match /partes/{n} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'financeiro']); } }
     match /x_aee_alunos/{id} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); match /partes/{n} { allow read, write: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'aee']); } }
