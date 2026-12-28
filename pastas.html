@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nomes para pastas anuais · SEI</title><meta name="description" content="Etiquetas das pastas anuais por turma: edite na plataforma e baixe em PDF ou Word.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b2a5b">
+<link rel="stylesheet" href="aulas.css?v=3-aval">
+<link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="assets/portal/apple-touch-icon.png?v=2">
+<style>
+@font-face{font-family:RBX;src:url(assets/fonts/Rubik-ExtraBold.ttf)}
+@font-face{font-family:PPB;src:url(assets/fonts/Poppins-Bold.ttf)}
+.pa-wrap{max-width:1180px;margin:0 auto;padding:16px}
+.pa-painel{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 8px 22px rgba(0,10,40,.3);color:#1d2b4f;margin-bottom:16px}
+.pa-painel h2{margin:0 0 4px;color:#0b2a6b;font-size:1.15rem}
+.pa-painel p.dica{margin:0 0 12px;font-size:.88rem;color:#55627f;line-height:1.45}
+.pa-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:start}
+.pa-campos label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.86rem;color:#0b2a6b}
+.pa-campos input,.pa-campos select,.pa-campos textarea{font:inherit;font-weight:500;padding:8px 10px;border:1px solid #c9d6ea;border-radius:10px;background:#f7faff;color:#1d2b4f}
+.pa-campos textarea{min-height:220px;font-family:ui-monospace,Consolas,monospace;font-size:.85rem;line-height:1.5}
+.pa-campos .larga{grid-column:1/-1}
+.pa-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pa-acoes button{border:0;border-radius:10px;padding:10px 14px;font-weight:800;font-size:.92rem;cursor:pointer}
+.pa-acoes .pdf{background:#1e4fb8;color:#fff}.pa-acoes .doc{background:#ffd600;color:#0b2a6b}
+.pa-acoes .sec{background:#eef3fb;color:#0b2a6b;border:1px solid #c9d6ea}
+.pa-msg{font-size:.85rem;color:#1e4fb8;font-weight:700;margin-top:8px;min-height:1.2em}
+.pa-prev-tit{color:#0b2a6b;font-weight:800;margin:4px 0 8px}
+.pa-prev{background:#dfe6f3;border-radius:14px;padding:12px;overflow:hidden}
+.pa-escala{transform-origin:0 0}
+/* folhas e etiquetas (em mm, iguais ao papel) */
+.pg{width:297mm;height:209.9mm;background:#fff;overflow:hidden;margin:0 0 6mm;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.pa-pdf .pg{margin:0;box-shadow:none}
+.fx{position:relative;width:297mm;height:34.98mm;overflow:hidden;background:#fff url(assets/secretaria/pasta-fundo.jpg) 0 0/297mm 35mm no-repeat}
+.pb .fx{background-image:url(assets/secretaria/pasta-fundo-pb.jpg)}
+.fx+.fx{border-top:.2mm dashed #c4c9d4}
+.fx .lab{position:absolute;left:90mm;top:3.4mm;font-family:PPB;font-size:4.4mm;letter-spacing:1.5mm;color:#1a56d6;white-space:nowrap}
+.fx .lab i{display:inline-block;width:10mm;height:.7mm;background:#f7c948;vertical-align:middle;margin-left:3mm}
+.fx .nm{position:absolute;left:89mm;top:10.6mm;font-family:RBX;line-height:1;color:#0d2a7a;white-space:nowrap}
+.fx .sg{position:absolute;left:90mm;top:27.4mm;font-family:PPB;font-size:3.5mm;letter-spacing:.85mm;color:#5a6b8f;white-space:nowrap}
+.fx .ano{position:absolute;right:9mm;top:5.5mm;width:46mm;height:23mm;border-radius:4mm;background:linear-gradient(180deg,#ffd84d,#f2b71b);text-align:center}
+.fx .ano small{display:block;font-family:PPB;font-size:3.1mm;letter-spacing:1.1mm;color:#0d2a7a;margin-top:2.6mm}
+.fx .ano b{display:block;font-family:RBX;font-size:13mm;line-height:1;color:#0d2a7a;margin-top:.4mm}
+.pb .fx .lab{color:#333}.pb .fx .lab i{background:#000}.pb .fx .nm,.pb .fx .ano small,.pb .fx .ano b{color:#000}.pb .fx .sg{color:#333}
+.pb .fx .ano{background:#fff;border:.6mm solid #000}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  body{background:#fff!important}
+  header,.pa-painel,.pa-prev-tit{display:none!important}
+  .pa-wrap{padding:0;max-width:none}.pa-prev{padding:0;background:none;border-radius:0}
+  .pa-escala{transform:none!important;height:auto!important}
+  .pg{margin:0;box-shadow:none;page-break-after:always}
+}
+</style>
+</head>
+<body>
+<header class="no-print">
+  <a class="b" href="secretaria.html">‹ Secretaria</a>
+  <h1>🗂️ Nomes para pastas anuais <small>Etiquetas por turma · edite e baixe em PDF ou Word</small></h1>
+  <a class="b" href="index.html">Biblioteca</a>
+</header>
+<main class="pa-wrap">
+  <section class="pa-painel">
+    <h2>Editar etiquetas</h2>
+    <p class="dica">Mude o ano, a versão (colorida ou preto e branco) e as turmas. Uma turma por linha, no formato <b>Turma | Segmento</b>. A prévia atualiza na hora e tudo fica salvo neste aparelho. Cada folha A4 deitada tem 6 etiquetas de 29,7 × 3,5 cm para recortar.</p>
+    <div class="pa-campos">
+      <label>Ano letivo<input id="paAno" inputmode="numeric" maxlength="9"></label>
+      <label>Versão<select id="paVer"><option value="c">Colorida</option><option value="pb">Preto e branco (economiza tinta)</option></select></label>
+      <label>Cópias de cada turma<input id="paCop" type="number" min="1" max="20"></label>
+      <label>Texto de cima<input id="paLab" maxlength="30"></label>
+      <label class="larga">Turmas<textarea id="paTur" spellcheck="false"></textarea></label>
+    </div>
+    <div class="pa-acoes">
+      <button class="pdf" id="paPdf">📄 Baixar PDF</button>
+      <button class="doc" id="paDoc">⬇ Baixar Word (editável)</button>
+      <button class="sec" id="paImp">🖨 Imprimir</button>
+      <button class="sec" id="paPad">↺ Voltar ao padrão</button>
+    </div>
+    <div class="pa-msg" id="paMsg"></div>
+  </section>
+  <p class="pa-prev-tit">Prévia</p>
+  <div class="pa-prev" id="paPrev"><div class="pa-escala" id="paEsc"></div></div>
+</main>
+<script src="assets/vendor/jszip.min.js"></script>
+<script src="pastas.js?v=1"></script>
+<script src="offline.js?v=3"></script>
+</body>
+</html>
