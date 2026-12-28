@@ -615,10 +615,10 @@
   }
   // monta a folha da escola (relatório do ano ou ficha de um evento)
   async function folhaGastos(ch) {
-    const td = 'style="border:1px solid #c9d6ea;padding:3px 6px"';
-    const tabEv = g => `<table width="100%" style="border-collapse:collapse;width:100%;font-size:9.5pt"><tr style="background:#0b2a6b;color:#fff"><td ${td} width="56%"><b style="color:#fff">Insumo</b></td><td ${td} width="10%" align="center"><b style="color:#fff">Qtd</b></td><td ${td} width="17%" align="right"><b style="color:#fff">Valor unit.</b></td><td ${td} width="17%" align="right"><b style="color:#fff">Total</b></td></tr>
+    const td = 'style="border:1px solid #c9d6ea;padding:3px 6px"', th = 'data-fill="#0b2a6b" bgcolor="#0b2a6b" style="border:1px solid #0b2a6b;padding:3px 6px;background:#0b2a6b"', tc = 'data-fill="#eef3fb" bgcolor="#eef3fb" style="border:1px solid #c9d6ea;padding:3px 6px;background:#eef3fb;color:#0b2a6b"';
+    const tabEv = g => `<table width="100%" style="border-collapse:collapse;width:100%;font-size:9.5pt"><tr><td ${th} width="56%"><b style="color:#ffffff">Insumo</b></td><td ${th} width="10%" align="center"><b style="color:#ffffff">Qtd</b></td><td ${th} width="17%" align="right"><b style="color:#ffffff">Valor unit.</b></td><td ${th} width="17%" align="right"><b style="color:#ffffff">Total</b></td></tr>
         ${(g.itens || []).map(i => `<tr><td ${td}>${esc(i.insumo)}</td><td ${td} align="center">${esc(i.qtd || '1')}</td><td ${td} align="right">${brl(num(i.valor))}</td><td ${td} align="right">${brl(totalItem(i))}</td></tr>`).join('')}
-        <tr style="background:#eef3fb"><td ${td} colspan="3" align="right"><b>Total do evento</b></td><td ${td} align="right"><b>${brl(totalG(g))}</b></td></tr></table>${g.obs ? `<p style="font-size:9pt;color:#55627f;margin:2px 0 0">Obs.: ${esc(g.obs)}</p>` : ''}`;
+        <tr><td ${tc} colspan="3" align="right"><b>Total do evento</b></td><td ${tc} align="right"><b>${brl(totalG(g))}</b></td></tr></table>${g.obs ? `<p style="font-size:9pt;color:#55627f;margin:2px 0 0">Obs.: ${esc(g.obs)}</p>` : ''}`;
     const ass = `<table width="100%" style="margin-top:28px;font-size:9.5pt"><tr><td width="45%" align="center">______________________________<br>Responsável pelas compras</td><td width="10%"></td><td width="45%" align="center">______________________________<br>Direção</td></tr></table>`;
     if (ch.tipo === 'ev') {
       const g = gastos.find(x => x.id === ch.id); if (!g) return null; const a = g.ano || anoG;
@@ -635,7 +635,7 @@
     if (!l.length) h += '<p style="font-size:10pt">Nenhum gasto registrado. Escreva aqui ou registre os gastos na aba Gastos.</p>';
     for (const g of l) h += `<p style="font-size:11pt;color:#0b2a6b;font-weight:bold;margin:10px 0 2px">${esc(g.evento)} <span style="font-weight:normal;color:#55627f;font-size:9.5pt">· ${esc(g.categoria || '')}${g.data ? ' · ' + fmt(g.data) + '/' + g.data.slice(0, 4) : ''}${g.resp ? ' · Resp.: ' + esc(g.resp) : ''}</span></p>${tabEv(g)}`;
     const pc = CAT_G.map(c => [c, l.filter(g => g.categoria === c).reduce((s, g) => s + totalG(g), 0)]).filter(x => x[1] > 0);
-    if (pc.length) h += `<p style="font-size:11pt;color:#0b2a6b;font-weight:bold;margin:14px 0 2px">Resumo por tipo</p><table width="100%" style="border-collapse:collapse;width:100%;font-size:10pt">${pc.map(([c, v]) => `<tr><td ${td}>${esc(c)}</td><td ${td} align="right">${brl(v)}</td></tr>`).join('')}<tr style="background:#0b2a6b"><td ${td}><b style="color:#fff">TOTAL GERAL</b></td><td ${td} align="right"><b style="color:#fff">${brl(tot)}</b></td></tr></table>`;
+    if (pc.length) h += `<p style="font-size:11pt;color:#0b2a6b;font-weight:bold;margin:14px 0 2px">Resumo por tipo</p><table width="100%" style="border-collapse:collapse;width:100%;font-size:10pt">${pc.map(([c, v]) => `<tr><td ${td}>${esc(c)}</td><td ${td} align="right">${brl(v)}</td></tr>`).join('')}<tr><td ${th}><b style="color:#ffffff">TOTAL GERAL</b></td><td ${th} align="right"><b style="color:#ffffff">${brl(tot)}</b></td></tr></table>`;
     h += ass;
     return { h, F, nome: `Gastos com eventos ${a}${cat ? ' - ' + cat.replace(/\//g, '-') : ''}`, chave: `rel|${a}|${cat}`, titulo: `Relatório ${a}${cat ? ' · ' + cat : ''}` };
   }
@@ -670,9 +670,9 @@
           t.querySelectorAll('td,th').forEach(c => { c.style.cssText = ass ? 'padding:3px 6px;text-align:center' : 'border:1px solid #c9d6ea;padding:3px 6px'; c.querySelectorAll('p').forEach(p => { p.style.margin = '0'; }); });
           if (ass) return;
           t.querySelectorAll('tr').forEach((tr, i) => { const tx = tr.textContent.trim();
-            if (i === 0 && /^Insumo/i.test(tx)) { tr.style.background = '#0b2a6b'; tr.querySelectorAll('td,th').forEach(c => { c.style.color = '#fff'; c.style.fontWeight = 'bold'; }); }
-            else if (/^TOTAL GERAL/i.test(tx)) { tr.style.background = '#0b2a6b'; tr.querySelectorAll('td,th').forEach(c => { c.style.color = '#fff'; c.style.fontWeight = 'bold'; }); }
-            else if (/^Total do evento/i.test(tx)) tr.style.background = '#eef3fb'; }); });
+            if (i === 0 && /^Insumo/i.test(tx)) tr.querySelectorAll('td,th').forEach(c => { c.style.background = '#0b2a6b'; c.setAttribute('data-fill', '#0b2a6b'); c.style.color = '#fff'; c.style.fontWeight = 'bold'; c.querySelectorAll('*').forEach(x => { x.style.color = '#ffffff'; }); });
+            else if (/^TOTAL GERAL/i.test(tx)) tr.querySelectorAll('td,th').forEach(c => { c.style.background = '#0b2a6b'; c.setAttribute('data-fill', '#0b2a6b'); c.style.color = '#fff'; c.style.fontWeight = 'bold'; c.querySelectorAll('*').forEach(x => { x.style.color = '#ffffff'; }); });
+            else if (/^Total do evento/i.test(tx)) tr.querySelectorAll('td,th').forEach(c => { c.style.background = '#eef3fb'; c.style.color = '#0b2a6b'; c.setAttribute('data-fill', '#eef3fb'); }); }); });
         dv.querySelectorAll('p').forEach(p => { if (!p.textContent.trim() && !p.querySelector('br')) p.remove(); });
         // tira as linhas do cabeçalho/rodapé da folha que o Word trouxe como texto
         const h = `<img class="folha-cab" src="${pvG.F.cab}" alt="">` + dv.innerHTML;
