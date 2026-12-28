@@ -578,8 +578,8 @@
     const doAno = gastos.filter(g => String(g.ano) === String(anoG)), lista = doAno.filter(g => !catG || g.categoria === catG).sort((a, b) => (b.data || '').localeCompare(a.data || ''));
     const tot = doAno.reduce((s, g) => s + totalG(g), 0), porCat = CAT_G.map(c => [c, doAno.filter(g => g.categoria === c).reduce((s, g) => s + totalG(g), 0)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
     return `<section class="es-sec"><h2>💸 Gastos com eventos <small>jogos, confraternizações e eventos da escola</small></h2>
-      <p class="es-dica">Registre o que foi gasto em cada evento: o nome (pode escolher um do calendário ou digitar), a data, o tipo e os insumos com quantidade e valor. O total é somado sozinho. Dá para baixar o relatório em PDF ou Word.</p>
-      <div class="es-acoes"><button class="b main" id="es-novog">➕ Registrar gasto</button><button class="b" id="es-gpdf">📄 Relatório (PDF)</button><button class="b" id="es-gword">⬇ Relatório (Word)</button>
+      <p class="es-dica">Registre o que foi gasto em cada evento: o nome (pode escolher um do calendário ou digitar), a data, o tipo e os insumos com quantidade e valor. O total é somado sozinho. O relatório e a folha de cada evento saem na folha da escola: edite aqui mesmo (👁 Ver / editar) ou baixe em Word, edite no computador e envie de volta.</p>
+      <div class="es-acoes"><button class="b main" id="es-novog">➕ Registrar gasto</button><button class="b" id="es-gver">👁 Ver / editar relatório</button><button class="b" id="es-gpdf">📄 PDF</button><button class="b" id="es-gword">⬇ Word</button>
         <select id="es-anog" class="es-busca" style="flex:0;min-width:110px">${anos.map(a => `<option ${a === String(anoG) ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
       <div class="es-num"><div style="--c:#c62828"><b>${brl(tot)}</b><span>gasto em ${esc(anoG)}</span></div><div style="--c:#1e4fb8"><b>${doAno.length}</b><span>evento(s) registrado(s)</span></div><div style="--c:#2e7d32"><b>${porCat[0] ? esc(porCat[0][0]) : '—'}</b><span>${porCat[0] ? 'maior gasto: ' + brl(porCat[0][1]) : 'maior gasto'}</span></div></div>
       ${porCat.length ? `<div class="es-sub"><button data-catg="" class="${catG ? '' : 'on'}">Todos</button>${porCat.map(([c, v]) => `<button data-catg="${esc(c)}" class="${catG === c ? 'on' : ''}">${esc(c)} · ${brl(v)}</button>`).join('')}</div>` : ''}
@@ -587,7 +587,7 @@
           <h3>${esc(g.evento)}</h3><p style="font-size:20px;font-weight:800;color:var(--c)">${brl(totalG(g))}</p>
           ${(g.itens || []).length ? `<ul class="es-pend">${g.itens.map(i => `<li><b style="font-weight:600">${esc(i.insumo)}${num(i.qtd) > 1 || (i.qtd && num(i.qtd) !== 1) ? ` <small style="color:var(--tx2)">× ${esc(i.qtd)}</small>` : ''}</b><span>${brl(totalItem(i))}</span></li>`).join('')}</ul>` : ''}
           ${g.obs ? `<p style="font-size:13px">📝 ${esc(g.obs)}</p>` : ''}${g.por ? `<p style="font-size:12px;color:var(--tx2)">Lançado por ${esc(g.por)}</p>` : ''}
-          <div class="es-linha"><button class="b" data-edg="${g.id}">✏️ Editar</button><button class="b" data-dupg="${g.id}">⧉ Duplicar</button><button class="b" data-delg="${g.id}">🗑️</button></div></article>`).join('')}</div>`
+          <div class="es-linha"><button class="b" data-edg="${g.id}">✏️ Editar</button><button class="b" data-folg="${g.id}">📄 Folha</button><button class="b" data-dupg="${g.id}">⧉ Duplicar</button><button class="b" data-delg="${g.id}">🗑️</button></div></article>`).join('')}</div>`
         : `<div class="es-vazio"><b>Nenhum gasto registrado${catG ? ' nesse tipo' : ''} em ${esc(anoG)}.</b>Toque em ➕ Registrar gasto para lançar o primeiro.</div>`}</section>`;
   }
   const linhaG = (i = {}) => `<div class="es-gi"><input class="gi-ins" placeholder="Insumo (ex.: refrigerante 2 L)" value="${esc(i.insumo || '')}"><input class="gi-qtd" inputmode="decimal" placeholder="Qtd" value="${esc(i.qtd ?? '1')}"><input class="gi-val" inputmode="decimal" placeholder="Valor unit. (R$)" value="${esc(i.valor ?? '')}"><b class="gi-tot">${brl(totalItem({ qtd: i.qtd ?? 1, valor: i.valor }))}</b><button type="button" class="b gi-x" aria-label="Tirar">✕</button></div>`;
@@ -613,24 +613,88 @@
       Object.assign(g, { evento: d.get('evento').trim(), categoria: d.get('categoria'), data: dt, ano: dt ? dt.slice(0, 4) : (g.ano || anoG), resp: d.get('resp').trim(), itens: ler(), obs: d.get('obs').trim() });
       await D.salvar('gastos', g); anoG = g.ano; aba = 'gastos'; await desenhar(); };
   }
-  async function relatorioGastos(tipo) {
-    const a = anoG, l = gastos.filter(g => String(g.ano) === String(a) && (!catG || g.categoria === catG)).sort((x, y) => (x.data || '').localeCompare(y.data || ''));
-    if (!l.length) return alert('Não há gastos para o relatório' + (catG ? ' nesse tipo' : '') + ' em ' + a + '.');
-    const tot = l.reduce((s, g) => s + totalG(g), 0);
-    const F = await window.seiFolha.compor({ estilo: 'folha', titulo: 'Gastos com eventos', curto: `Gastos com eventos — ${a}`, placa: { grande: a, linhas: ['GASTOS', 'EVENTOS'] },
-      campos: [['Documento', 'Relatório de gastos'], ['Ano', a], ['Tipo', catG || 'Todos os eventos'], ['Total', brl(tot)]], selo: ['COD. INEP', '15590798'], rodape: ['Gestão Escolar', 'Sistema de Ensino Incentivo'], num: 'SEI' });
+  // monta a folha da escola (relatório do ano ou ficha de um evento)
+  async function folhaGastos(ch) {
     const td = 'style="border:1px solid #c9d6ea;padding:3px 6px"';
-    let h = `<img class="folha-cab" src="${F.cab}" alt=""><p style="font-size:10pt;color:#24324f;margin:0 0 6px">Relatório dos gastos com eventos da escola em ${a}${catG ? ' (' + esc(catG) + ')' : ''}: ${l.length} evento(s), total de <b>${brl(tot)}</b>.</p>`;
-    for (const g of l) {
-      h += `<p style="font-size:11pt;color:#0b2a6b;font-weight:bold;margin:10px 0 2px">${esc(g.evento)} <span style="font-weight:normal;color:#55627f;font-size:9.5pt">· ${esc(g.categoria || '')}${g.data ? ' · ' + fmt(g.data) + '/' + g.data.slice(0, 4) : ''}${g.resp ? ' · Resp.: ' + esc(g.resp) : ''}</span></p>
-        <table width="100%" style="border-collapse:collapse;width:100%;font-size:9.5pt"><tr style="background:#0b2a6b;color:#fff"><td ${td} width="56%"><b style="color:#fff">Insumo</b></td><td ${td} width="10%" align="center"><b style="color:#fff">Qtd</b></td><td ${td} width="17%" align="right"><b style="color:#fff">Valor unit.</b></td><td ${td} width="17%" align="right"><b style="color:#fff">Total</b></td></tr>
+    const tabEv = g => `<table width="100%" style="border-collapse:collapse;width:100%;font-size:9.5pt"><tr style="background:#0b2a6b;color:#fff"><td ${td} width="56%"><b style="color:#fff">Insumo</b></td><td ${td} width="10%" align="center"><b style="color:#fff">Qtd</b></td><td ${td} width="17%" align="right"><b style="color:#fff">Valor unit.</b></td><td ${td} width="17%" align="right"><b style="color:#fff">Total</b></td></tr>
         ${(g.itens || []).map(i => `<tr><td ${td}>${esc(i.insumo)}</td><td ${td} align="center">${esc(i.qtd || '1')}</td><td ${td} align="right">${brl(num(i.valor))}</td><td ${td} align="right">${brl(totalItem(i))}</td></tr>`).join('')}
         <tr style="background:#eef3fb"><td ${td} colspan="3" align="right"><b>Total do evento</b></td><td ${td} align="right"><b>${brl(totalG(g))}</b></td></tr></table>${g.obs ? `<p style="font-size:9pt;color:#55627f;margin:2px 0 0">Obs.: ${esc(g.obs)}</p>` : ''}`;
+    const ass = `<table width="100%" style="margin-top:28px;font-size:9.5pt"><tr><td width="45%" align="center">______________________________<br>Responsável pelas compras</td><td width="10%"></td><td width="45%" align="center">______________________________<br>Direção</td></tr></table>`;
+    if (ch.tipo === 'ev') {
+      const g = gastos.find(x => x.id === ch.id); if (!g) return null; const a = g.ano || anoG;
+      const F = await window.seiFolha.compor({ estilo: 'folha', titulo: 'Gastos do evento', curto: `Gastos — ${g.evento}`, placa: { grande: a, linhas: ['GASTOS', 'EVENTO'] },
+        campos: [['Evento', g.evento], ['Data', g.data ? fmt(g.data) + '/' + g.data.slice(0, 4) : '—'], ['Tipo', g.categoria || '—'], ['Total', brl(totalG(g))]], selo: ['COD. INEP', '15590798'], rodape: ['Gestão Escolar', 'Sistema de Ensino Incentivo'], num: 'SEI' });
+      const h = `<img class="folha-cab" src="${F.cab}" alt=""><p style="font-size:10pt;color:#24324f;margin:0 0 6px">Prestação de contas do evento <b>${esc(g.evento)}</b>${g.resp ? ', compras feitas por ' + esc(g.resp) : ''}.</p>${tabEv(g)}${ass}`;
+      return { h, F, nome: `Gastos - ${g.evento}`, chave: 'ev|' + g.id, titulo: g.evento };
     }
+    const a = ch.ano, cat = ch.cat || '', l = gastos.filter(g => String(g.ano) === String(a) && (!cat || g.categoria === cat)).sort((x, y) => (x.data || '').localeCompare(y.data || ''));
+    const tot = l.reduce((s, g) => s + totalG(g), 0);
+    const F = await window.seiFolha.compor({ estilo: 'folha', titulo: 'Gastos com eventos', curto: `Gastos com eventos — ${a}`, placa: { grande: a, linhas: ['GASTOS', 'EVENTOS'] },
+      campos: [['Documento', 'Relatório de gastos'], ['Ano', a], ['Tipo', cat || 'Todos os eventos'], ['Total', brl(tot)]], selo: ['COD. INEP', '15590798'], rodape: ['Gestão Escolar', 'Sistema de Ensino Incentivo'], num: 'SEI' });
+    let h = `<img class="folha-cab" src="${F.cab}" alt=""><p style="font-size:10pt;color:#24324f;margin:0 0 6px">Relatório dos gastos com eventos da escola em ${a}${cat ? ' (' + esc(cat) + ')' : ''}: ${l.length} evento(s), total de <b>${brl(tot)}</b>.</p>`;
+    if (!l.length) h += '<p style="font-size:10pt">Nenhum gasto registrado. Escreva aqui ou registre os gastos na aba Gastos.</p>';
+    for (const g of l) h += `<p style="font-size:11pt;color:#0b2a6b;font-weight:bold;margin:10px 0 2px">${esc(g.evento)} <span style="font-weight:normal;color:#55627f;font-size:9.5pt">· ${esc(g.categoria || '')}${g.data ? ' · ' + fmt(g.data) + '/' + g.data.slice(0, 4) : ''}${g.resp ? ' · Resp.: ' + esc(g.resp) : ''}</span></p>${tabEv(g)}`;
     const pc = CAT_G.map(c => [c, l.filter(g => g.categoria === c).reduce((s, g) => s + totalG(g), 0)]).filter(x => x[1] > 0);
-    h += `<p style="font-size:11pt;color:#0b2a6b;font-weight:bold;margin:14px 0 2px">Resumo por tipo</p><table width="100%" style="border-collapse:collapse;width:100%;font-size:10pt">${pc.map(([c, v]) => `<tr><td ${td}>${esc(c)}</td><td ${td} align="right">${brl(v)}</td></tr>`).join('')}<tr style="background:#0b2a6b"><td ${td}><b style="color:#fff">TOTAL GERAL</b></td><td ${td} align="right"><b style="color:#fff">${brl(tot)}</b></td></tr></table>`;
-    const nome = `Gastos com eventos ${a}${catG ? ' - ' + catG.replace(/\//g, '-') : ''}`;
-    if (tipo === 'pdf') await window.seiBaixar.pdf(h, nome, F); else await window.seiBaixar.word(h, nome, '', F);
+    if (pc.length) h += `<p style="font-size:11pt;color:#0b2a6b;font-weight:bold;margin:14px 0 2px">Resumo por tipo</p><table width="100%" style="border-collapse:collapse;width:100%;font-size:10pt">${pc.map(([c, v]) => `<tr><td ${td}>${esc(c)}</td><td ${td} align="right">${brl(v)}</td></tr>`).join('')}<tr style="background:#0b2a6b"><td ${td}><b style="color:#fff">TOTAL GERAL</b></td><td ${td} align="right"><b style="color:#fff">${brl(tot)}</b></td></tr></table>`;
+    h += ass;
+    return { h, F, nome: `Gastos com eventos ${a}${cat ? ' - ' + cat.replace(/\//g, '-') : ''}`, chave: `rel|${a}|${cat}`, titulo: `Relatório ${a}${cat ? ' · ' + cat : ''}` };
+  }
+  // versão editada (na plataforma ou vinda do Word) fica guardada junto com os gastos
+  const edDe = async k => (await D.obter('gastos', 'doc|' + k)) || null;
+  let pvG = null;
+  function janelaG() {
+    let w = $('#pvG'); if (w) return w;
+    document.body.insertAdjacentHTML('beforeend', `<div id="pvG" class="pv-jan no-print" hidden><div class="pv-jan-in"><div class="pv-bar"><b>👁 Folha da escola</b><small id="pvGSub"></small><span class="pv-acoes">
+      <button type="button" class="b" id="pvGEd">✏️ Editar na folha</button><button type="button" class="b main" id="pvGSalva" hidden>💾 Salvar mudanças</button><button type="button" class="b" id="pvGOrig" hidden>↺ Voltar ao original</button>
+      <button type="button" class="b" id="pvGWord">⬇ Word</button><button type="button" class="b" id="pvGPdf">⬇ PDF</button><label class="b">⬆ Enviar Word editado<input type="file" id="pvGArq" accept=".docx" hidden></label></span>
+      <button type="button" class="b ghost" id="pvGX">✕ Fechar</button></div><p class="pv-dica" id="pvGDica">Edite o texto direto aqui na folha, ou baixe em Word, edite no computador e envie o arquivo de volta. A folha da escola (cabeçalho e rodapé) continua igual.</p><div class="pv-box" id="pvGBox"><div class="pv-pag sei-pdf" id="pvGPag"></div></div></div></div>`);
+    w = $('#pvG'); w.onclick = e => { if (e.target === w) w.hidden = true; };
+    const pag = () => $('#pvGPag'), html = () => { const c = pag().cloneNode(true); c.querySelectorAll('[data-pg]').forEach(s => { s.innerHTML = '&nbsp;'; }); return c.innerHTML; };
+    const modo = on => { pag().contentEditable = on ? 'true' : 'false'; pag().style.pointerEvents = on ? 'auto' : 'none'; pag().classList.toggle('pv-ed', on); $('#pvGEd').textContent = on ? '✔ Parar de editar' : '✏️ Editar na folha'; $('#pvGSalva').hidden = !on; if (on) pag().focus(); };
+    const salvar = async (h, origem) => { await D.salvar('gastos', { id: 'doc|' + pvG.chave, doc: true, chave: pvG.chave, htmlEd: h, origem, em: hoje() }); };
+    w.addEventListener('click', async e => { const t = e.target.closest('button'); if (!t || !pvG) return;
+      if (t.id === 'pvGX') { w.hidden = true; modo(false); return; }
+      if (t.id === 'pvGEd') return modo(pag().contentEditable !== 'true');
+      if (t.id === 'pvGSalva') { await salvar(html(), 'plataforma'); modo(false); $('#pvGOrig').hidden = false; $('#pvGSub').textContent = ' · versão editada'; return; }
+      if (t.id === 'pvGOrig') { if (!confirm('Desfazer as mudanças e voltar à folha montada com os dados dos gastos?')) return; await D.apagar('gastos', 'doc|' + pvG.chave); return verFolhaG(pvG.ch); }
+      if (t.id === 'pvGWord') return window.seiBaixar.word(html(), pvG.nome, '', pvG.F);
+      if (t.id === 'pvGPdf') return window.seiBaixar.pdf(html(), pvG.nome, pvG.F);
+    });
+    $('#pvGArq').onchange = async e => { const arq = e.target.files[0]; e.target.value = ''; if (!arq || !pvG) return;
+      try {
+        if (!window.mammoth) await new Promise((ok, er) => { const sc = document.createElement('script'); sc.src = 'assets/vendor/mammoth.browser.min.js'; sc.onload = ok; sc.onerror = er; document.head.append(sc); });
+        const r = await mammoth.convertToHtml({ arrayBuffer: await arq.arrayBuffer() }, { convertImage: mammoth.images.imgElement(() => Promise.resolve({ src: '' })) });
+        const dv = document.createElement('div'); dv.innerHTML = r.value; dv.querySelectorAll('img').forEach(i => i.remove());
+        dv.querySelectorAll('table').forEach(t => { t.setAttribute('width', '100%'); t.style.cssText = 'border-collapse:collapse;width:100%;font-size:9.5pt';
+          const ass = /_{6,}/.test(t.textContent);
+          t.querySelectorAll('td,th').forEach(c => { c.style.cssText = ass ? 'padding:3px 6px;text-align:center' : 'border:1px solid #c9d6ea;padding:3px 6px'; c.querySelectorAll('p').forEach(p => { p.style.margin = '0'; }); });
+          if (ass) return;
+          t.querySelectorAll('tr').forEach((tr, i) => { const tx = tr.textContent.trim();
+            if (i === 0 && /^Insumo/i.test(tx)) { tr.style.background = '#0b2a6b'; tr.querySelectorAll('td,th').forEach(c => { c.style.color = '#fff'; c.style.fontWeight = 'bold'; }); }
+            else if (/^TOTAL GERAL/i.test(tx)) { tr.style.background = '#0b2a6b'; tr.querySelectorAll('td,th').forEach(c => { c.style.color = '#fff'; c.style.fontWeight = 'bold'; }); }
+            else if (/^Total do evento/i.test(tx)) tr.style.background = '#eef3fb'; }); });
+        dv.querySelectorAll('p').forEach(p => { if (!p.textContent.trim() && !p.querySelector('br')) p.remove(); });
+        // tira as linhas do cabeçalho/rodapé da folha que o Word trouxe como texto
+        const h = `<img class="folha-cab" src="${pvG.F.cab}" alt="">` + dv.innerHTML;
+        await salvar(h, 'word'); await verFolhaG(pvG.ch); $('#pvGSub').textContent = ' · versão do Word enviada (' + arq.name + ')';
+      } catch (er) { console.error(er); alert('Não foi possível ler esse arquivo. Envie um .docx (Word).'); }
+    };
+    return w;
+  }
+  async function verFolhaG(ch) {
+    const w = janelaG(), f = await folhaGastos(ch); if (!f) return; const ed = await edDe(f.chave);
+    pvG = Object.assign(f, { ch }); w.hidden = false;
+    let h = ed && ed.htmlEd ? ed.htmlEd : f.h; if (window.seiBaixar.numerar) h = await window.seiBaixar.numerar(h, f.F);
+    const pag = $('#pvGPag'); pag.contentEditable = 'false'; pag.style.pointerEvents = 'none'; pag.classList.remove('pv-ed'); $('#pvGEd').textContent = '✏️ Editar na folha'; $('#pvGSalva').hidden = true;
+    $('#pvGOrig').hidden = !ed; $('#pvGSub').textContent = ' · ' + f.titulo + (ed ? (ed.origem === 'word' ? ' · versão do Word' : ' · versão editada') + (ed.em ? ' em ' + fmt(ed.em) : '') : '');
+    pag.innerHTML = h; pag.style.setProperty('--pvfundo', f.F && f.F.fundo ? `url(${f.F.fundo})` : 'url(assets/docs/moldura-doc.jpg?v=3)');
+    await Promise.all([...pag.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+    const box = $('#pvGBox'), k = box.clientWidth / pag.offsetWidth; pag.style.transform = `scale(${k})`; box.style.height = Math.ceil(pag.offsetHeight * k) + 'px';
+  }
+  async function relatorioGastos(tipo, ch) {
+    ch = ch || { tipo: 'rel', ano: anoG, cat: catG };
+    const f = await folhaGastos(ch); if (!f) return; const ed = await edDe(f.chave), h = ed && ed.htmlEd ? ed.htmlEd : f.h;
+    if (tipo === 'pdf') await window.seiBaixar.pdf(h, f.nome, f.F); else await window.seiBaixar.word(h, f.nome, '', f.F);
   }
 
   async function desenhar() {
@@ -639,7 +703,7 @@
     if (nv) $('#es-onde').innerHTML = `☁️ Conectado como <b>${esc(nv.nome)}</b> (${esc(nv.email)}). Tudo o que você salva aparece nos outros aparelhos da escola. <button class="b" id="es-sair">Sair</button>`;
     if (aba === 'acessos') return telaAcessos();
     if (aba === 'metas') { $('#es').innerHTML = telaMetas(); return; }
-    $('[data-aba=gastos]').hidden = !podeGasto(); if (aba === 'gastos') { if (!podeGasto()) aba = 'hoje'; else { gastos = await D.listar('gastos'); $('#es').innerHTML = telaGastos(); const ag = $('#es-anog'); if (ag) ag.onchange = () => { anoG = ag.value; catG = ''; desenhar(); }; return; } }
+    $('[data-aba=gastos]').hidden = !podeGasto(); if (aba === 'gastos') { if (!podeGasto()) aba = 'hoje'; else { gastos = (await D.listar('gastos')).filter(g => !g.doc); $('#es').innerHTML = telaGastos(); const ag = $('#es-anog'); if (ag) ag.onchange = () => { anoG = ag.value; catG = ''; desenhar(); }; return; } }
     if (aba === 'cad') await contarDossie();
     $('#es').innerHTML = aba === 'hoje' ? telaHoje() : aba === 'crono' ? telaCrono() : aba === 'diario' ? telaDiario() : telaCad();
     if (aba === 'diario') { const on = (sel, f) => { const el = $(sel); if (el) el.onchange = f; };
@@ -663,6 +727,8 @@
     if (d.dupg) { const o = gastos.find(x => x.id === d.dupg); return telaGastoEd(Object.assign(JSON.parse(JSON.stringify(o)), { id: undefined, evento: o.evento + ' (cópia)' })); }
     if (d.delg) { if (confirm('Apagar este gasto?')) { await D.apagar('gastos', d.delg); await desenhar(); } return; }
     if (d.catg !== undefined) { catG = d.catg; return desenhar(); }
+    if (b.id === 'es-gver') return verFolhaG({ tipo: 'rel', ano: anoG, cat: catG });
+    if (d.folg) return verFolhaG({ tipo: 'ev', id: d.folg });
     if (b.id === 'es-gpdf') return relatorioGastos('pdf');
     if (b.id === 'es-gword') return relatorioGastos('word');
     if (b.id === 'es-gerar') return telaGerar();
