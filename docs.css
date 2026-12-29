@@ -1166,3 +1166,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .doc-3 .doc-aviso{height:86mm;overflow:hidden}body.folha #imprimir .doc-3 .doc-aviso,.sei-pdf .doc-3 .doc-aviso{height:79mm}.doc-3 .doc-corte{margin:1mm 0}
 body.folha #imprimir .doc-3 .doc-aviso,.sei-pdf .doc-3 .doc-aviso{height:84mm}body.folha #imprimir .doc-3 .doc-aviso:first-child,.sei-pdf .doc-3 .doc-aviso:first-child{height:62mm}
 body.folha #imprimir .dm-2 .doc-aviso,.sei-pdf .dm-2 .doc-aviso{height:134mm}body.folha #imprimir .dm-2 .doc-aviso:first-child,.sei-pdf .dm-2 .doc-aviso:first-child{height:104mm}
+
+.bol-puxa{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 8px}.bol-puxa small{color:#5a6b8f;font-size:12.5px;flex:1 1 260px}

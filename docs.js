@@ -160,9 +160,19 @@
       novo: () => ({ ano: String(new Date().getFullYear()), turma: '6º ano', notas: {} }),
       form: d => `<div class="g3">${lab('Aluno(a)', inp('aluno', d.aluno))}${lab('Turma', sel('turma', d.turma, turmasAtuais()))}${lab('Letra / turno', inp('classe', d.classe, 'A, B, Manhã'))}</div>
         <div class="g3">${lab('Ano', inp('ano', d.ano))}${lab('Média para aprovação', inp('minima', d.minima || '6,0'))}${lab('Data de emissão', inp('data', d.data || hoje(), '', 'date'))}</div>
-        <h4>Foto do aluno</h4>${fotoCampo(d)}<h4>Notas</h4><div class="tab"><table class="notas" id="notas"></table></div>${lab('Observações', txt('obs', d.obs, '', 2), 1)}`,
+        <h4>Foto do aluno</h4>${fotoCampo(d)}<h4>Notas</h4><div class="bol-puxa"><button type="button" class="b" id="bolPuxa">↻ Puxar notas e faltas da caderneta</button><small id="bolPuxaMsg">As notas e faltas lançadas na Gestão Escolar (Diário) entram sozinhas ao escolher o aluno. Tudo continua editável.</small></div><div class="tab"><table class="notas" id="notas"></table></div>${lab('Observações', txt('obs', d.obs, '', 2), 1)}`,
       campos: ['aluno', 'turma', 'classe', 'ano', 'minima', 'data', 'obs'],
-      depois: async d => { ligaFoto(d); const montar = async () => { const ds = await disciplinas(v('turma')); const n = d.notas || {}; $('#notas').innerHTML = `<thead><tr><th>Disciplina</th>${COLS.map(c => `<th>${c[1]}</th>`).join('')}<th>Média</th><th>Faltas</th></tr></thead><tbody>${ds.map(x => `<tr data-d="${esc(x)}"><td>${esc(x)}</td>${COLS.map(c => `<td><input class="nt" data-c="${c[0]}" inputmode="decimal" value="${esc((n[x] || {})[c[0]] || '')}"></td>`).join('')}<td class="md">${esc(media(n[x]))}</td><td><input class="nt" data-c="faltas" inputmode="numeric" value="${esc((n[x] || {}).faltas || '')}"></td></tr>`).join('')}</tbody>`; }; await montar(); $('#turma').onchange = async () => { d.notas = lerNotas(); await montar(); }; $('#notas').oninput = e => { const tr = e.target.closest('tr'); if (tr) tr.querySelector('.md').textContent = media(lerLinha(tr)); }; },
+      depois: async d => { ligaFoto(d); const montar = async () => { const ds = await disciplinas(v('turma')); const n = d.notas || {}; $('#notas').innerHTML = `<thead><tr><th>Disciplina</th>${COLS.map(c => `<th>${c[1]}</th>`).join('')}<th>Média</th><th>Faltas</th></tr></thead><tbody>${ds.map(x => `<tr data-d="${esc(x)}"><td>${esc(x)}</td>${COLS.map(c => `<td><input class="nt" data-c="${c[0]}" inputmode="decimal" value="${esc((n[x] || {})[c[0]] || '')}"></td>`).join('')}<td class="md">${esc(media(n[x]))}</td><td><input class="nt" data-c="faltas" inputmode="numeric" value="${esc((n[x] || {}).faltas || '')}"></td></tr>`).join('')}</tbody>`; }; await montar();
+        // alunos da turma (do cadastro) para escolher o nome e puxar o que foi lançado no Diário
+        const listaAl = async () => { let al = []; try { al = window.seiDados ? (await window.seiDados.listar('alunos')).filter(a => a.turma === v('turma')).sort((a, b) => a.nome.localeCompare(b.nome, 'pt')) : []; } catch (e) {} let dl = document.getElementById('bolAlunos'); if (!dl) { dl = document.createElement('datalist'); dl.id = 'bolAlunos'; document.body.append(dl); } dl.innerHTML = al.map(a => `<option value="${esc(a.nome)}">`).join(''); $('#aluno').setAttribute('list', 'bolAlunos'); };
+        const puxar = async (sobrescrever) => { const r = await notasDaCaderneta(v('aluno'), v('turma'), v('ano')); const m = $('#bolPuxaMsg');
+          if (!r) { if (sobrescrever) m.textContent = v('aluno') ? 'Não achei este aluno no cadastro da turma (Gestão Escolar) deste aparelho.' : 'Escreva ou escolha o nome do aluno primeiro.'; return; }
+          let n = 0; document.querySelectorAll('#notas tbody tr').forEach(tr => { const x = r.porDisc(tr.dataset.d); if (!x) return; tr.querySelectorAll('.nt').forEach(i => { const val = x[i.dataset.c]; if (val === undefined || val === '') return; if (!sobrescrever && i.value.trim()) return; i.value = String(val).replace('.', ','); n++; }); tr.querySelector('.md').textContent = media(lerLinha(tr)); });
+          m.textContent = n ? `✓ ${n} nota(s)/falta(s) puxada(s) da caderneta de ${r.nome}. Confira e ajuste se precisar.` : `Nada lançado ainda para ${r.nome} em ${v('ano')}.`; };
+        await listaAl(); if (!Object.keys(d.notas || {}).length) await puxar(false);
+        $('#turma').onchange = async () => { d.notas = lerNotas(); await montar(); await listaAl(); await puxar(false); };
+        $('#aluno').onchange = () => puxar(false); $('#ano').onchange = () => puxar(false); $('#bolPuxa').onclick = () => puxar(true);
+        $('#notas').oninput = e => { const tr = e.target.closest('tr'); if (tr) tr.querySelector('.md').textContent = media(lerLinha(tr)); }; },
       extra: d => { d.notas = lerNotas(); },
       doc: d => docBoletim(d)
     },
@@ -346,6 +356,18 @@
   const RES_ESP = ['Desistente', 'Transferido(a)', 'Remanejado(a)'];
   const RES_COR = { 'Aprovado(a)': '#1565c0', 'Recuperação': '#c77700', 'Reprovado(a)': '#c62828' };
   const numR = x => { const n = parseFloat(String(x == null ? '' : x).replace(',', '.')); return isNaN(n) ? null : n; };
+  // notas e faltas lançadas na Gestão Escolar (Diário → Notas e Frequência) para o boletim de um aluno
+  const AV_COL = { '1ª Avaliação': 'a1', '2ª Avaliação': 'a2', '1ª Recuperação': 'r1', '3ª Avaliação': 'a3', '4ª Avaliação': 'a4', '2ª Recuperação': 'r2', 'Recuperação': 'r2' };
+  const normD = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^lingua /, '').replace(/^ed\.? /, 'educacao ').replace(/^artes$/, 'arte').replace(/^(portugues|lp)$/, 'portuguesa').replace(/^ingles$/, 'inglesa').trim();
+  async function notasDaCaderneta(nome, turma, ano) {
+    const D = window.seiDados; if (!D || !String(nome || '').trim()) return null;
+    const [al, bol] = await Promise.all([D.listar('alunos'), D.listar('boletins')]); const k = normD(nome);
+    const a = al.find(x => x.turma === turma && normD(x.nome) === k) || al.find(x => normD(x.nome) === k); if (!a) return null;
+    const b = ((bol.find(x => x.id === a.id) || {}).anos || {})[ano] || {}, porNome = {};
+    Object.entries(b.notas || {}).forEach(([disc, avs]) => { const o = porNome[normD(disc)] = porNome[normD(disc)] || {}; Object.entries(avs || {}).forEach(([av, v]) => { const c = AV_COL[av]; if (c && (av !== 'Recuperação' || o.r2 === undefined)) o[c] = v; }); });
+    Object.entries(b.faltas || {}).forEach(([disc, f]) => { (porNome[normD(disc)] = porNome[normD(disc)] || {}).faltas = f; });
+    return { nome: a.nome, porDisc: d => porNome[normD(d)] };
+  }
   async function puxarResultado(turma, ano) {
     const D = window.seiDados; if (!D) return null; const [al, bol] = await Promise.all([D.listar('alunos'), D.listar('boletins')]);
     return al.filter(a => a.turma === turma).sort((a, b) => a.nome.localeCompare(b.nome, 'pt')).map(a => {
