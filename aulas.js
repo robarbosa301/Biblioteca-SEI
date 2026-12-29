@@ -131,14 +131,39 @@
   /* ---------- CADERNETA DIGITAL: o Diário de aula alimenta; notas e faltas vêm da Gestão Escolar ---------- */
   let cad = { turma: '', disc: '', ano: String(new Date().getFullYear()) };
   const AVS = ['1ª Avaliação', '2ª Avaliação', '1ª Recuperação', '3ª Avaliação', '4ª Avaliação', '2ª Recuperação'], AV4 = ['1ª Avaliação', '2ª Avaliação', '3ª Avaliação', '4ª Avaliação'];
+  // mesmo nome de disciplina escrito de jeitos diferentes (Português = Língua Portuguesa)
+  const nD = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^lingua /, '').replace(/^(portugues|lp)$/, 'portuguesa').replace(/^ingles$/, 'inglesa').replace(/^artes$/, 'arte').trim();
+  let chData = '';
+  // chamada feita na caderneta: grava igual à Frequência da Gestão Escolar (vai para o boletim, o portal dos pais e a caderneta)
+  async function salvarChamada(d) {
+    const D = window.seiDados; if (!D || !d.alunos.length) return;
+    const data = $('#chData').value; if (!data) return alert('Escolha o dia da aula.');
+    let pe = null; try { pe = (await D.listar('pessoas')).find(x => x.nome === d.prof); } catch (e) {}
+    const bruto = ((pe && pe.disciplinas) || []).find(x => nD(x) === nD(cad.disc)); // mesmo nome usado no lançamento da Gestão Escolar
+    const turma = d.alunos[0].turma, disc = (d.freq[0] || d.notas[0] || {}).disciplina || bruto || cad.disc, ano = data.slice(0, 4);
+    const faltas = d.alunos.filter(a => document.querySelector(`#chLista input[data-al="${CSS.escape(a.id)}"]`)?.checked).map(a => a.id);
+    await D.salvar('frequencia', { id: `${turma}|${disc}|${data}`, ano, turma, disciplina: disc, data, faltas, alunos: d.alunos.map(a => a.id) });
+    const docs = (await D.listar('frequencia')).filter(x => A.turmaCurta(x.turma) === A.turmaCurta(turma) && nD(x.disciplina) === nD(disc) && x.ano === ano);
+    for (const a of d.alunos) { const n = docs.filter(x => (x.faltas || []).includes(a.id)).length; await D.mesclar('boletins', a.id, { nome: a.nome, turma: a.turma, anos: { [ano]: { turma: a.turma, faltas: { [disc]: n }, aulas: { [disc]: docs.length } } } }); }
+    chData = data; alert(`Chamada de ${fmt(data)} salva: ${faltas.length} falta(s).`); abaCaderneta();
+  }
+  function htmlChamada(d) {
+    if (!d.alunos.length) return `<details class="chamada no-print"><summary>✅ Fazer a chamada</summary><p class="dica">Nenhum aluno desta turma no cadastro da Gestão Escolar deste aparelho.</p></details>`;
+    const data = chData || A.hoje(), doc = d.freq.find(x => x.data === data) || { faltas: [] };
+    return `<details class="chamada no-print" open><summary>✅ Fazer a chamada <small>${d.freq.length} chamada${d.freq.length === 1 ? '' : 's'} em ${esc(cad.ano)}</small></summary>
+      <div class="ch-topo"><label>Dia da aula <input type="date" id="chData" value="${data}"></label>${d.freq.some(x => x.data === data) ? '<span class="ch-ok">✓ chamada deste dia já salva — pode corrigir</span>' : ''}</div>
+      <p class="dica">Todos começam <b>presentes</b>. Toque em quem <b>faltou</b>.</p>
+      <ul class="ch-lista" id="chLista">${d.alunos.map((a, i) => `<li><label><span>${i + 1}. ${esc(a.nome)}</span><input type="checkbox" data-al="${esc(a.id)}" ${doc.faltas.includes(a.id) ? 'checked' : ''}><b>Faltou</b></label></li>`).join('')}</ul>
+      <div class="ch-acoes"><button class="b main" id="chSalvar">💾 Salvar chamada</button><span class="dica">As faltas vão sozinhas para o boletim e para o portal dos pais.</span></div></details>`;
+  }
   async function dadosCaderneta(prof) {
     const D = window.seiDados, ano = cad.ano, tc = A.turmaCurta(cad.turma);
     const aulas = doProf().filter(a => A.turmaCurta(a.turma) === tc && a.disciplina === cad.disc && (a.data || '').slice(0, 4) === ano).sort((a, b) => (a.data || '').localeCompare(b.data || ''));
     let alunos = [], notas = [], freq = [];
     if (D) { try { [alunos, notas, freq] = await Promise.all(['alunos', 'notas', 'frequencia'].map(c => D.listar(c))); } catch (e) {} }
     alunos = alunos.filter(x => A.turmaCurta(x.turma) === tc && !['Transferido', 'Desistente'].includes(x.situacao)).sort((a, b) => a.nome.localeCompare(b.nome));
-    notas = notas.filter(n => n.ano === ano && A.turmaCurta(n.turma) === tc && n.disciplina === cad.disc);
-    freq = freq.filter(x => x.ano === ano && A.turmaCurta(x.turma) === tc && x.disciplina === cad.disc);
+    notas = notas.filter(n => n.ano === ano && A.turmaCurta(n.turma) === tc && nD(n.disciplina) === nD(cad.disc));
+    freq = freq.filter(x => x.ano === ano && A.turmaCurta(x.turma) === tc && nD(x.disciplina) === nD(cad.disc));
     return { prof, aulas, alunos, notas, freq };
   }
   function htmlCaderneta(d, paraArquivo) {
@@ -153,7 +178,7 @@
       ${h3('1. Registro das aulas (conteúdos)')}
       ${d.aulas.length ? `<table style="width:100%;border-collapse:collapse;table-layout:fixed"><colgroup><col width="6%"><col width="13%"><col width="30%"><col width="14%"><col width="37%"></colgroup><thead><tr><th ${th}>Nº</th><th ${th}>Data</th><th ${th}>Conteúdo</th><th ${th}>BNCC</th><th ${th}>O que foi feito</th></tr></thead><tbody>${d.aulas.map((a, i) => `<tr><td ${tdc}>${i + 1}</td><td ${tdc}>${fmt(a.data)}</td><td ${td}>${esc(a.conteudo || '')}${a.avaliacao ? ` <b>(${esc(a.avaliacao)})</b>` : ''}</td><td ${td}>${(a.habilidades || []).join(', ')}</td><td ${td}>${esc(a.diario || '')}</td></tr>`).join('')}</tbody></table>` : '<p style="font-size:10pt;color:#5a6f8e">Nenhuma aula registrada para esta turma e disciplina. Registre na aba 📝 Diário de aula.</p>'}
       ${h3('2. Alunos: frequência e notas')}
-      ${d.alunos.length ? `<table style="width:100%;border-collapse:collapse;table-layout:fixed"><colgroup><col width="5%"><col width="28%"><col width="8%"><col width="8%"><col width="8%"><col width="8%"><col width="8%"><col width="8%"><col width="8%"><col width="11%"></colgroup><thead><tr><th ${th}>Nº</th><th ${th}>Aluno(a)</th><th ${th}>Faltas</th>${AVS.map(av => `<th ${th}>${av.replace('Avaliação', 'Av.').replace('Recuperação', 'Rec.')}</th>`).join('')}<th ${th}>Média</th></tr></thead><tbody>${d.alunos.map((al, i) => `<tr><td ${tdc}>${i + 1}</td><td ${td}>${esc(al.nome)}</td><td ${tdc}>${faltas(al)}</td>${AVS.map(av => `<td ${tdc}>${nt(al, av)}</td>`).join('')}<td ${tdc}><b>${media(al)}</b></td></tr>`).join('')}</tbody></table><p style="font-size:9pt;color:#5a6f8e">Faltas em ${d.freq.length} chamada(s) lançada(s). Notas e frequência são lançadas na Gestão Escolar › Diário.</p>` : '<p style="font-size:10pt;color:#5a6f8e">Nenhum aluno desta turma no cadastro da Gestão Escolar deste aparelho.</p>'}`;
+      ${d.alunos.length ? `<table style="width:100%;border-collapse:collapse;table-layout:fixed"><colgroup><col width="5%"><col width="28%"><col width="8%"><col width="8%"><col width="8%"><col width="8%"><col width="8%"><col width="8%"><col width="8%"><col width="11%"></colgroup><thead><tr><th ${th}>Nº</th><th ${th}>Aluno(a)</th><th ${th}>Faltas</th>${AVS.map(av => `<th ${th}>${av.replace('Avaliação', 'Av.').replace('Recuperação', 'Rec.')}</th>`).join('')}<th ${th}>Média</th></tr></thead><tbody>${d.alunos.map((al, i) => `<tr><td ${tdc}>${i + 1}</td><td ${td}>${esc(al.nome)}</td><td ${tdc}>${faltas(al)}</td>${AVS.map(av => `<td ${tdc}>${nt(al, av)}</td>`).join('')}<td ${tdc}><b>${media(al)}</b></td></tr>`).join('')}</tbody></table><p style="font-size:9pt;color:#5a6f8e">Faltas em ${d.freq.length} chamada(s) lançada(s). A chamada é feita aqui na caderneta (ou na Gestão Escolar); as notas são lançadas na Gestão Escolar › Diário.</p>` : '<p style="font-size:10pt;color:#5a6f8e">Nenhum aluno desta turma no cadastro da Gestão Escolar deste aparelho.</p>'}`;
   }
   async function abaCaderneta() {
     const el = $('#aba-caderneta'), prof = $('#prof').value;
@@ -167,9 +192,11 @@
     const anos = [...new Set([String(new Date().getFullYear())].concat(doP.map(a => (a.data || '').slice(0, 4)).filter(Boolean)))].sort().reverse();
     const d = await dadosCaderneta(prof);
     el.innerHTML = `<div class="cad-sel no-print"><select id="cadT" aria-label="Turma">${ts.map(t => `<option ${t === cad.turma ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select><select id="cadD" aria-label="Disciplina">${ds.map(t => `<option ${t === cad.disc ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select><select id="cadA" aria-label="Ano">${anos.map(t => `<option ${t === cad.ano ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-      <div class="dtopo no-print"><button class="b" onclick="print()">🖨 Imprimir</button><button class="b" id="cadPdf">⬇ PDF</button><button class="b" id="cadWord">⬇ Word</button><a class="b" href="escola.html#diario">📊 Lançar notas e frequência</a></div>
+      <div class="dtopo no-print"><button class="b" onclick="print()">🖨 Imprimir</button><button class="b" id="cadPdf">⬇ PDF</button><button class="b" id="cadWord">⬇ Word</button><a class="b" href="escola.html#diario">📊 Lançar notas</a></div>
+      ${htmlChamada(d)}
       <div class="cad-folha">${htmlCaderneta(d, false)}</div>`;
     $('#cadT').onchange = e => { cad.turma = e.target.value; abaCaderneta(); }; $('#cadD').onchange = e => { cad.disc = e.target.value; abaCaderneta(); }; $('#cadA').onchange = e => { cad.ano = e.target.value; abaCaderneta(); };
+    if ($('#chData')) { $('#chData').onchange = e => { chData = e.target.value; abaCaderneta(); }; $('#chSalvar').onclick = () => salvarChamada(d); }
     const nome = `Caderneta ${cad.disc} - ${A.turmaCurta(cad.turma)} - ${cad.ano}`;
     const folha = () => window.seiFolha ? window.seiFolha.compor({ estilo: 'folha', titulo: 'Caderneta digital', curto: nome, placa: { grande: cad.ano, linhas: ['CADERNETA', 'DIGITAL'] },
       campos: [['Professor(a)', prof], ['Disciplina', cad.disc], ['Turma', A.turmaCurta(cad.turma)], ['Ano letivo', cad.ano]], selo: ['COD. INEP', '15590798'], rodape: ['Coordenação Pedagógica', 'Sistema de Ensino Incentivo'], num: 'SEI' }) : Promise.resolve(null);
