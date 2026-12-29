@@ -9,7 +9,7 @@
   const SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   const fmtS = s => s ? `${SEM[pd(s).getDay()]}, ${s.slice(8, 10)}/${s.slice(5, 7)}` : '';
   const periodo = it => it.de && it.ate && it.de !== it.ate ? `${fmtS(it.de)} a ${fmtS(it.ate)}` : fmtS(it.ate || it.de);
-  const EI = ['Maternal', 'Pré I', 'Pré II'], AVAL = ['1ª Avaliação', '2ª Avaliação', '3ª Avaliação', '4ª Avaliação', 'Recuperação'];
+  const EI = ['Maternal', 'Pré I', 'Pré II'], AVAL = ['1ª Avaliação', '2ª Avaliação', '1ª Recuperação', '3ª Avaliação', '4ª Avaliação', '2ª Recuperação', 'Recuperação'];
   const LISTA = { 'Maternal': 'maternal', 'Pré I': 'pre-i', 'Pré II': 'pre-ii', '1º ano': '1-ano', '2º ano': '2-ano', '3º ano': '3-ano', '4º ano': '4-ano', '5º ano': '5-ano' };
   const ZAP = '5591981248323';
   let filho = '';

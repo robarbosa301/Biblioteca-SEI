@@ -4,7 +4,7 @@
    - Biblioteca: "↓ Word — Avaliação" baixa o modelo de questões já como prova. */
 (function () {
   'use strict';
-  const TIPOS = ['1ª Avaliação', '2ª Avaliação', '3ª Avaliação', '4ª Avaliação', '1ª Recuperação', '2ª Recuperação'];
+  const TIPOS = ['1ª Avaliação', '2ª Avaliação', '1ª Recuperação', '3ª Avaliação', '4ª Avaliação', '2ª Recuperação'];
   const INSTR = 'Leia com atenção cada questão antes de responder. Use caneta azul ou preta. Questões rasuradas não serão consideradas. Boa prova!';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const ident = t => { const m = /^(\d)ª\s+(\S+)/.exec(t || ''); return m ? { palavra: m[2], numero: '0' + m[1] } : null; };

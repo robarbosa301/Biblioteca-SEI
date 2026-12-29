@@ -304,7 +304,7 @@
   }
 
   /* ---------- avaliações: etiqueta do envelope e mapa de notas ---------- */
-  const AVS = ['1ª, 2ª, 3ª e 4ª Avaliação', '1ª Avaliação', '2ª Avaliação', '3ª Avaliação', '4ª Avaliação', '1ª Recuperação', '2ª Recuperação', 'Recuperação Final', 'Simulado'];
+  const AVS = ['1ª, 2ª, 3ª e 4ª Avaliação', '1ª Avaliação', '2ª Avaliação', '1ª Recuperação', '3ª Avaliação', '4ª Avaliação', '2ª Recuperação', 'Recuperação Final', 'Simulado'];
   const serieGrande = t => (t || '').replace(/ \((Médio|Convênio)\)/, '').replace(/ano$/i, 'ANO').replace(/série$/i, 'SÉRIE').toUpperCase();
   TIPOS.etiqueta = {
     nome: 'Etiqueta das avaliações', icone: '🏷️', desc: 'Para o envelope das provas de cada turma (2 por folha)', setores: ['coordenacao'], livre: true,
@@ -353,7 +353,7 @@
       if (a.situacao === 'Transferido') return { n: a.nome, r: 'Transferido(a)', o: 'TRANSFERIDO(A)', m: {} };
       const ns = ((((bol.find(x => x.id === a.id) || {}).anos || {})[ano]) || {}).notas || {}, m = {}; let pend = false, rep = false;
       Object.entries(ns).forEach(([disc, d]) => { const v = ['1ª Avaliação', '2ª Avaliação', '3ª Avaliação', '4ª Avaliação'].map(k => numR(d[k])).filter(x => x !== null); if (!v.length) return;
-        const med = v.reduce((s2, x) => s2 + x, 0) / v.length, rec = [d['Recuperação Final'], d['Recuperação']].map(numR).filter(x => x !== null), sg = siglaDe(disc);
+        const med = v.reduce((s2, x) => s2 + x, 0) / v.length, rec = [d['Recuperação Final'], d['Recuperação'], d['2ª Recuperação'], d['1ª Recuperação']].map(numR).filter(x => x !== null), sg = siglaDe(disc);
         if (med >= 6 || (rec.length && Math.max(...rec) >= 6)) m[sg] = 'ok'; else { m[sg] = 'x'; if (rec.length) rep = true; else pend = true; } });
       const r = a.situacao === 'Retido' || rep ? 'Reprovado(a)' : pend ? 'Recuperação' : Object.keys(m).length ? 'Aprovado(a)' : '';
       return { n: a.nome, r, o: '', m };
@@ -1554,7 +1554,7 @@ Ressalva
     if (o.modelo === 'transferencia') return `Declaramos, para os devidos fins, que o(a) aluno(a) *${(o.alunoM || L).toUpperCase()}*${o.nasc ? ', nascido(a) em ' + fmt(o.nasc) : ''}, esteve regularmente matriculado(a) neste Sistema de Ensino, cursando o(a) *${serieNome(o.turma)}* no ano letivo de ${o.anoM || new Date().getFullYear()}, e solicitou transferência nesta data${o.motivo ? ' (' + o.motivo + ')' : ''}.\n\nO histórico escolar será expedido no prazo de até 30 (trinta) dias.`;
     return o.texto || 'Declaramos, para os devidos fins, que ';
   }
-  const COLS = [['a1', '1ª Aval.'], ['a2', '2ª Aval.'], ['a3', '3ª Aval.'], ['a4', '4ª Aval.'], ['r1', '1ª Rec.'], ['r2', '2ª Rec.']];
+  const COLS = [['a1', '1ª Aval.'], ['a2', '2ª Aval.'], ['r1', '1ª Rec.'], ['a3', '3ª Aval.'], ['a4', '4ª Aval.'], ['r2', '2ª Rec.']];
   const num = s => { const n = parseFloat(String(s || '').replace(',', '.')); return isNaN(n) ? null : n; };
   function media(n) { if (!n) return ''; const a = ['a1', 'a2', 'a3', 'a4'].map(k => num(n[k])); if (a.some(x => x === null)) return ''; // recuperação substitui a menor nota quando for maior
     let l = [...a]; for (const r of ['r1', 'r2'].map(k => num(n[k])).filter(x => x !== null)) { const i = l.indexOf(Math.min(...l)); if (r > l[i]) l[i] = r; }

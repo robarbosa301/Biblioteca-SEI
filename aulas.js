@@ -47,7 +47,7 @@
 
   const ordemTurma = t => { const m = /^(\d+)/.exec(t); return (/ano/.test(t) ? 0 : /série/.test(t) ? 100 : 200) + (m ? +m[1] : 99); };
   const pastaCard = (attr, icone, nome, sub, n) => { const u = aba === 'avaliacoes' ? (n === 1 ? 'avaliação' : 'avaliações') : (n === 1 ? 'aula' : 'aulas'); return `<button class="pasta" ${attr}><span class="pi">${icone}</span><span class="pt"><b>${esc(nome)}</b><small>${esc(sub)}</small></span><span class="pn">${n} ${u}</span></button>`; };
-  const TIPOS_AV = ['1ª Avaliação', '2ª Avaliação', '3ª Avaliação', '4ª Avaliação', '1ª Recuperação', '2ª Recuperação'];
+  const TIPOS_AV = ['1ª Avaliação', '2ª Avaliação', '1ª Recuperação', '3ª Avaliação', '4ª Avaliação', '2ª Recuperação'];
   const vazioAval = () => `<div class="vazio"><p>Nenhuma avaliação de <b>${esc($('#prof').value)}</b> ainda.</p><p>No Montar folha, toque em <b>📝 Avaliação</b>, monte a prova e salve com <b>💾 Salvar aula</b>.</p><a class="b main" href="index.html">Ir para a Biblioteca</a></div>`;
   // controle: em cada turma/disciplina, quais das 4 avaliações e 2 recuperações já foram feitas
   function controle(l) {
@@ -128,7 +128,7 @@
   }
   /* ---------- CADERNETA DIGITAL: o Diário de aula alimenta; notas e faltas vêm da Gestão Escolar ---------- */
   let cad = { turma: '', disc: '', ano: String(new Date().getFullYear()) };
-  const AVS = ['1ª Avaliação', '2ª Avaliação', '3ª Avaliação', '4ª Avaliação', 'Recuperação'];
+  const AVS = ['1ª Avaliação', '2ª Avaliação', '1ª Recuperação', '3ª Avaliação', '4ª Avaliação', '2ª Recuperação'], AV4 = ['1ª Avaliação', '2ª Avaliação', '3ª Avaliação', '4ª Avaliação'];
   async function dadosCaderneta(prof) {
     const D = window.seiDados, ano = cad.ano, tc = A.turmaCurta(cad.turma);
     const aulas = doProf().filter(a => A.turmaCurta(a.turma) === tc && a.disciplina === cad.disc && (a.data || '').slice(0, 4) === ano).sort((a, b) => (a.data || '').localeCompare(b.data || ''));
@@ -141,7 +141,7 @@
   }
   function htmlCaderneta(d, paraArquivo) {
     const nt = (al, av) => { const n = d.notas.find(x => x.av === av); const v = n && n.valores ? n.valores[al.id] : undefined; return v === undefined ? '' : String(v).replace('.', ','); };
-    const media = al => { const v = AVS.slice(0, 4).map(av => { const n = d.notas.find(x => x.av === av); return n && n.valores ? n.valores[al.id] : undefined; }).filter(x => x !== undefined); return v.length ? (Math.round(v.reduce((s, x) => s + x, 0) / v.length * 10) / 10).toString().replace('.', ',') : ''; };
+    const media = al => { const v = AV4.map(av => { const n = d.notas.find(x => x.av === av); return n && n.valores ? n.valores[al.id] : undefined; }).filter(x => x !== undefined); return v.length ? (Math.round(v.reduce((s, x) => s + x, 0) / v.length * 10) / 10).toString().replace('.', ',') : ''; };
     const faltas = al => d.freq.filter(x => (x.faltas || []).includes(al.id)).length;
     const th = 'style="background:#0b2a6b;color:#ffffff;border:1px solid #c9d6ec;padding:4px 5px;font-size:9pt;text-align:left;word-wrap:break-word"', td = 'style="border:1px solid #c9d6ec;padding:4px 6px;font-size:9.5pt;vertical-align:top"', tdc = 'style="border:1px solid #c9d6ec;padding:4px 6px;font-size:9.5pt;text-align:center"';
     const h3 = t => `<h3 style="color:#0b2a6b;font-size:12pt;margin:14px 0 6px;border-bottom:3px solid #ffd21c;padding-bottom:2px">${t}</h3>`;
@@ -151,7 +151,7 @@
       ${h3('1. Registro das aulas (conteúdos)')}
       ${d.aulas.length ? `<table style="width:100%;border-collapse:collapse;table-layout:fixed"><colgroup><col width="6%"><col width="13%"><col width="30%"><col width="14%"><col width="37%"></colgroup><thead><tr><th ${th}>Nº</th><th ${th}>Data</th><th ${th}>Conteúdo</th><th ${th}>BNCC</th><th ${th}>O que foi feito</th></tr></thead><tbody>${d.aulas.map((a, i) => `<tr><td ${tdc}>${i + 1}</td><td ${tdc}>${fmt(a.data)}</td><td ${td}>${esc(a.conteudo || '')}${a.avaliacao ? ` <b>(${esc(a.avaliacao)})</b>` : ''}</td><td ${td}>${(a.habilidades || []).join(', ')}</td><td ${td}>${esc(a.diario || '')}</td></tr>`).join('')}</tbody></table>` : '<p style="font-size:10pt;color:#5a6f8e">Nenhuma aula registrada para esta turma e disciplina. Registre na aba 📝 Diário de aula.</p>'}
       ${h3('2. Alunos: frequência e notas')}
-      ${d.alunos.length ? `<table style="width:100%;border-collapse:collapse;table-layout:fixed"><colgroup><col width="6%"><col width="34%"><col width="9%"><col width="8%"><col width="8%"><col width="8%"><col width="8%"><col width="8%"><col width="11%"></colgroup><thead><tr><th ${th}>Nº</th><th ${th}>Aluno(a)</th><th ${th}>Faltas</th>${AVS.map(av => `<th ${th}>${av.replace('Avaliação', 'Av.').replace('Recuperação', 'Rec.')}</th>`).join('')}<th ${th}>Média</th></tr></thead><tbody>${d.alunos.map((al, i) => `<tr><td ${tdc}>${i + 1}</td><td ${td}>${esc(al.nome)}</td><td ${tdc}>${faltas(al)}</td>${AVS.map(av => `<td ${tdc}>${nt(al, av)}</td>`).join('')}<td ${tdc}><b>${media(al)}</b></td></tr>`).join('')}</tbody></table><p style="font-size:9pt;color:#5a6f8e">Faltas em ${d.freq.length} chamada(s) lançada(s). Notas e frequência são lançadas na Gestão Escolar › Diário.</p>` : '<p style="font-size:10pt;color:#5a6f8e">Nenhum aluno desta turma no cadastro da Gestão Escolar deste aparelho.</p>'}`;
+      ${d.alunos.length ? `<table style="width:100%;border-collapse:collapse;table-layout:fixed"><colgroup><col width="5%"><col width="28%"><col width="8%"><col width="8%"><col width="8%"><col width="8%"><col width="8%"><col width="8%"><col width="8%"><col width="11%"></colgroup><thead><tr><th ${th}>Nº</th><th ${th}>Aluno(a)</th><th ${th}>Faltas</th>${AVS.map(av => `<th ${th}>${av.replace('Avaliação', 'Av.').replace('Recuperação', 'Rec.')}</th>`).join('')}<th ${th}>Média</th></tr></thead><tbody>${d.alunos.map((al, i) => `<tr><td ${tdc}>${i + 1}</td><td ${td}>${esc(al.nome)}</td><td ${tdc}>${faltas(al)}</td>${AVS.map(av => `<td ${tdc}>${nt(al, av)}</td>`).join('')}<td ${tdc}><b>${media(al)}</b></td></tr>`).join('')}</tbody></table><p style="font-size:9pt;color:#5a6f8e">Faltas em ${d.freq.length} chamada(s) lançada(s). Notas e frequência são lançadas na Gestão Escolar › Diário.</p>` : '<p style="font-size:10pt;color:#5a6f8e">Nenhum aluno desta turma no cadastro da Gestão Escolar deste aparelho.</p>'}`;
   }
   async function abaCaderneta() {
     const el = $('#aba-caderneta'), prof = $('#prof').value;

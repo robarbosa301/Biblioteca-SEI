@@ -391,7 +391,7 @@
 
   /* ---------- DIÁRIO: notas, frequência e relatórios ---------- */
   const DISC_PAD = ['Língua Portuguesa', 'Matemática', 'Ciências', 'História', 'Geografia', 'Inglês', 'Arte', 'Educação Física', 'Estudos Amazônicos', 'Redação', 'Literatura', 'Biologia', 'Física', 'Química', 'Filosofia', 'Sociologia', 'Ensino Religioso'];
-  const AVAL = ['1ª Avaliação', '2ª Avaliação', '3ª Avaliação', '4ª Avaliação', 'Recuperação'], SEMESTRES = ['1º semestre', '2º semestre'];
+  const AVAL = ['1ª Avaliação', '2ª Avaliação', '1ª Recuperação', '3ª Avaliação', '4ª Avaliação', '2ª Recuperação'], SEMESTRES = ['1º semestre', '2º semestre'];
   let dTurma = '', dDisc = '', dModo = 'notas', dAv = '1ª Avaliação', dData = '', boletins = [], notasDocs = [], freqDocs = [];
   const anoD = () => hoje().slice(0, 4); // diário: sempre o ano letivo em curso
   const minhaPessoa = () => pessoas.find(p => p.id === eu().pessoaId);
