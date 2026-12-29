@@ -23,7 +23,8 @@
   const LSset = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const professorAtual = () => LS('sei-professor') || '';
   const definirProfessor = n => { LSset('sei-professor', n); const l = professores(); if (n && !l.includes(n)) { l.push(n); LSset('sei-professores', JSON.stringify(l)); } };
-  const professores = () => { try { return JSON.parse(LS('sei-professores') || '[]'); } catch (e) { return []; } };
+  const professores = () => { let l = []; try { l = JSON.parse(LS('sei-professores') || '[]'); } catch (e) {} return [...new Set(l.concat(cad.map(p => p.nome)))]; };
+  const doCadastro = () => cad.map(p => p.nome);
   // perfil: disciplinas e turmas de cada professor (para não precisar escrever de novo a cada aula)
   const TURMAS = ['Maternal', 'Pré I', 'Pré II', '1º ano', '2º ano', '3º ano', '4º ano', '5º ano', '6º ano', '7º ano', '8º ano', '9º ano', '1ª série (Médio)', '2ª série (Médio)', '3ª série (Convênio)', 'Pré-vestibular'];
   const DISCS = ['Língua Portuguesa', 'Matemática', 'Ciências', 'História', 'Geografia', 'Inglês', 'Espanhol', 'Arte', 'Educação Física', 'Ensino Religioso', 'Estudos Amazônicos', 'Redação', 'Literatura', 'Biologia', 'Física', 'Química', 'Filosofia', 'Sociologia'];
@@ -31,8 +32,26 @@
   const turmaCurta = t => String(t || '').replace(/ \((Médio|Convênio)\)$/, '');
   const turmaLonga = t => TURMAS.find(x => turmaCurta(x) === turmaCurta(t)) || t;
   const perfis = () => { try { return JSON.parse(LS('sei-perfis-prof') || '{}'); } catch (e) { return {}; } };
-  const perfil = n => Object.assign({ disciplinas: [], turmas: [] }, perfis()[n] || {});
-  const salvarPerfil = (n, p) => { const t = perfis(); t[n] = { disciplinas: p.disciplinas || [], turmas: p.turmas || [], atualizado: Date.now() }; LSset('sei-perfis-prof', JSON.stringify(t)); definirProfessor(n); };
+  /* cadastro da equipe (Gestão Escolar → Funcionários): quem é professor lá já aparece aqui com as turmas e disciplinas */
+  let cad = [];
+  const ALIAS = { 'português': 'Língua Portuguesa', 'portugues': 'Língua Portuguesa', 'lp': 'Língua Portuguesa', 'matematica': 'Matemática', 'ciencias': 'Ciências', 'historia': 'História', 'ingles': 'Inglês', 'artes': 'Arte', 'ed. física': 'Educação Física', 'educacao fisica': 'Educação Física', 'geografia': 'Geografia', 'redacao': 'Redação', 'fisica': 'Física', 'quimica': 'Química', 'religião': 'Ensino Religioso', 'estudos amazonicos': 'Estudos Amazônicos' };
+  const discOk = d => { const k = String(d || '').trim(), l = k.toLowerCase(); return DISCS.find(x => x.toLowerCase() === l) || ALIAS[l] || k; };
+  const doCad = n => { const l = String(n || '').trim().toLowerCase(); return l ? cad.find(p => String(p.nome || '').trim().toLowerCase() === l) : null; };
+  async function sincronizar() {
+    const D = window.seiDados; if (!D) return false;
+    try { cad = (await D.listar('pessoas')).filter(p => p.ativo !== false && (p.perfil === 'professor' || p.perfil === 'aee')); } catch (e) { cad = []; }
+    try { const u = D.usuario(); const m = u && u.pessoaId && cad.find(p => p.id === u.pessoaId); if (m) LSset('sei-professor', m.nome); } catch (e) {}
+    return true;
+  }
+  const perfil = n => {
+    const loc = Object.assign({ disciplinas: [], turmas: [] }, perfis()[n] || {}), c = doCad(n); if (!c) return loc;
+    const ds = (c.disciplinas || []).map(discOk), ts = (c.turmas || []).map(turmaLonga);
+    return { disciplinas: ds.length ? [...new Set(ds)] : loc.disciplinas, turmas: ts.length ? ts : loc.turmas, doCadastro: true };
+  };
+  const salvarPerfil = (n, p) => {
+    const t = perfis(); t[n] = { disciplinas: p.disciplinas || [], turmas: p.turmas || [], atualizado: Date.now() }; LSset('sei-perfis-prof', JSON.stringify(t)); definirProfessor(n);
+    const c = doCad(n), D = window.seiDados; if (c && D) { c.disciplinas = p.disciplinas || []; c.turmas = p.turmas || []; D.salvar('pessoas', c).catch(() => {}); } // volta para o cadastro
+  };
 
   /* dados da folha a partir do caminho da arte */
   const NOMES = { 'lingua-portuguesa': 'Língua Portuguesa', literatura: 'Literatura', redacao: 'Redação', matematica: 'Matemática', fisica: 'Física', quimica: 'Química', biologia: 'Biologia', historia: 'História', geografia: 'Geografia', filosofia: 'Filosofia', sociologia: 'Sociologia', ingles: 'Inglês', espanhol: 'Espanhol', arte: 'Arte', artes: 'Arte', 'educacao-fisica': 'Educação Física', ciencias: 'Ciências', 'ensino-religioso': 'Ensino Religioso' };
@@ -64,5 +83,5 @@
   const novoId = () => 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const pasta = a => (a.turma || '') + (a.classe ? ' ' + a.classe : '');  // ex.: 6º ano A
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  window.seiAulas = { todas, pegar, gravar, apagar, professorAtual, definirProfessor, professores, perfil, salvarPerfil, TURMAS, DISCS, ETAPA_T, turmaCurta, turmaLonga, info, habilidades, carregarBNCC, hoje, novoId, esc, pasta, EF, EM };
+  window.seiAulas = { sincronizar, doCadastro, todas, pegar, gravar, apagar, professorAtual, definirProfessor, professores, perfil, salvarPerfil, TURMAS, DISCS, ETAPA_T, turmaCurta, turmaLonga, info, habilidades, carregarBNCC, hoje, novoId, esc, pasta, EF, EM };
 })();

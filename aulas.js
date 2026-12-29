@@ -20,10 +20,12 @@
     return doProf().filter(a => (a.data || '') >= i && (a.data || '') <= f && (!t || a.etapa + ' · ' + A.pasta(a) === t) && (!d || a.disciplina === d));
   }
   async function carregar() {
+    await A.sincronizar();
     todas = await A.todas();
     const ps = [...new Set([...A.professores(), ...todas.map(a => a.professor)].filter(Boolean))].sort();
     const atual = A.professorAtual();
-    $('#prof').innerHTML = ps.length ? ps.map(p => `<option ${p === atual ? 'selected' : ''}>${esc(p)}</option>`).join('') : '<option value="">(nenhum)</option>';
+    const dc = new Set(A.doCadastro());
+    $('#prof').innerHTML = ps.length ? ps.map(p => `<option value="${esc(p)}" ${p === atual ? 'selected' : ''}>${esc(p)}${dc.has(p) ? ' ✓' : ''}</option>`).join('') : '<option value="">(nenhum)</option>';
     opcoes(); desenhar();
   }
   function opcoes() {
@@ -228,7 +230,7 @@
   });
   function resumoPerfil() {
     const n = $('#prof').value, p = n ? A.perfil(n) : null, el = $('#perfilRes'); if (!el) return;
-    el.innerHTML = !n ? '' : p.disciplinas.length || p.turmas.length ? `📚 <b>${esc(p.disciplinas.join(', ') || '—')}</b> · 🎒 <b>${esc(p.turmas.map(A.turmaCurta).join(', ') || '—')}</b>` : '⚠️ Complete o seu perfil com as disciplinas e as turmas (👤 Meu perfil).';
+    el.innerHTML = !n ? '' : (p.disciplinas.length || p.turmas.length ? `📚 <b>${esc(p.disciplinas.join(', ') || '—')}</b> · 🎒 <b>${esc(p.turmas.map(A.turmaCurta).join(', ') || '—')}</b>` : '⚠️ Complete o seu perfil com as disciplinas e as turmas (👤 Meu perfil).') + (p.doCadastro ? ' <small style="color:#2e7d32;font-weight:700">✓ do cadastro da escola</small>' : '');
   }
   function abrirPerfil(novo) {
     const n = novo ? '' : $('#prof').value, p = n ? A.perfil(n) : { disciplinas: [], turmas: [] };
@@ -256,5 +258,6 @@
     try { const j = JSON.parse(await f.text()); if (j.tipo !== 'sei-aulas') throw 0; for (const a of j.aulas) { await A.gravar(a); A.definirProfessor(a.professor); } alert(j.aulas.length + ' aulas importadas.'); carregar(); }
     catch (err) { alert('Este arquivo não é uma cópia de aulas da Biblioteca SEI.'); }
   };
+  try { window.seiDados && window.seiDados.ouvir(ev => { if (ev && (ev.col === 'pessoas' || ev.tipo === 'usuario')) carregar(); }); } catch (e) {}
   carregar();
 })();
