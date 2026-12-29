@@ -123,7 +123,7 @@
         <div class="cn-nome"><span style="font-size:${Math.min(9.5, tamNomeMm(nm))}mm${semTexto ? ';visibility:hidden' : ''}">${esc(nm)}</span></div>
         <p class="cn-msg"${some}>${esc(msg(tipo, info))}</p>
         <div class="cn-data">São Miguel do Guamá – PA, ${dataTxt()}.</div>
-        <div class="cn-ass"><div><i></i>Direção</div><div><i></i>Coordenação Pedagógica</div></div></div>`;
+        <div class="cn-ass${tipo === 'aprovado' && st.assAluno !== 0 ? ' ass3' : ''}"><div><i></i>Direção</div>${tipo === 'aprovado' && st.assAluno !== 0 ? '<div><i></i>Aluno(a)</div>' : ''}<div><i></i>Coordenação Pedagógica</div></div></div>`;
     return el;
   }
   // medalha redonda (desenhada a 60 mm e reduzida na folha)
@@ -280,7 +280,7 @@
           <div class="es-linha" style="gap:6px;flex-wrap:wrap"><button type="button" class="b" id="${PUXA[ab][0]}">${PUXA[ab][1]}</button></div>
           <label>Lista que vai para os certificados <small>(um por linha; dá para digitar: Nome — 6º ano, turma A)</small><textarea data-l="${ab}" rows="5" placeholder="Escolha a turma acima ou digite os nomes">${esc(st[ab])}</textarea></label></div>
         <div class="ct-passo"><h3><i>3</i> Texto do certificado</h3>
-          ${ab === 'aprovado' ? `<p class="ct-leg">Toque para colocar ou tirar uma informação do texto:</p><div class="ct-chips">${CHIPS.map(([k, r]) => `<button type="button" class="ct-chip${st.chipsAp[k] ? ' on' : ''}" data-chip="${k}">${st.chipsAp[k] ? '✓' : '+'} ${r}</button>`).join('')}</div>` : ''}
+          ${ab === 'aprovado' ? `<p class="ct-leg">Toque para colocar ou tirar uma informação do texto:</p><div class="ct-chips">${CHIPS.map(([k, r]) => `<button type="button" class="ct-chip${st.chipsAp[k] ? ' on' : ''}" data-chip="${k}">${st.chipsAp[k] ? '✓' : '+'} ${r}</button>`).join('')}</div><p class="ct-leg">Assinaturas:</p><div class="ct-chips"><button type="button" class="ct-chip${st.assAluno !== 0 ? ' on' : ''}" data-assal="1">${st.assAluno !== 0 ? '✓' : '+'} Assinatura do aluno</button></div>` : ''}
           <p class="ct-leg">Como fica${ns.length ? ` (${esc(bonito(exInfo.nome))})` : ' (exemplo)'}:</p><blockquote class="ct-frase">${frase}</blockquote>
           <details class="ct-mao"><summary>✏️ Escrever o texto à mão</summary><textarea name="txt_${ab}" rows="4">${esc(st['txt_' + ab])}</textarea>
             <small>Os códigos entre chaves são trocados sozinhos: {ANO}${T.anual ? '' : ', {BIMESTRE}'}, {SERIE}, {TURMA}, {PAI}, {MAE}, {NASC}, {NATURAL}.</small><button type="button" class="b" id="ct-padrao">↺ Voltar ao texto padrão</button></details></div>
@@ -299,6 +299,7 @@
   }
   document.addEventListener('click', async e => {
     const ta = e.target.closest('[data-aba]'); if (ta) { st.aba = ta.dataset.aba; guardar(); return desenhar(); }
+    if (e.target.closest('[data-assal]')) { st.assAluno = st.assAluno !== 0 ? 0 : 1; guardar(); return desenhar(); }
     const ch = e.target.closest('[data-chip]'); if (ch) { const k = ch.dataset.chip; st.chipsAp[k] = st.chipsAp[k] ? 0 : 1; st.txt_aprovado = montaAp(st.chipsAp); guardar(); return desenhar(); }
     const b = e.target.closest('button'); if (!b || !b.id.startsWith('ct-')) return;
     if (b.id === 'ct-padrao') { if (st.aba === 'aprovado') st.chipsAp = { serie: 1, turma: 1, pai: 1, mae: 1, nasc: 1, natural: 1 }; st['txt_' + st.aba] = TIPOS[st.aba].texto; guardar(); return desenhar(); }
