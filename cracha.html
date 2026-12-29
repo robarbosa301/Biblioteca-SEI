@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crachás da equipe · SEI</title><meta name="description" content="Crachás dos funcionários feitos a partir do cadastro: foto, nome e função. Edite na plataforma e baixe em PDF ou Word.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b2a5b">
+<link rel="stylesheet" href="aulas.css?v=3-aval">
+<link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="assets/portal/apple-touch-icon.png?v=2">
+<style>
+@font-face{font-family:RBX;src:url(assets/fonts/Rubik-ExtraBold.ttf)}
+@font-face{font-family:PPB;src:url(assets/fonts/Poppins-Bold.ttf)}
+.cr-wrap{max-width:1180px;margin:0 auto;padding:16px}
+.cr-painel{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 8px 22px rgba(0,10,40,.3);color:#1d2b4f;margin-bottom:16px}
+.cr-painel h2{margin:0 0 4px;color:#0b2a6b;font-size:1.15rem}
+.cr-painel p.dica{margin:0 0 12px;font-size:.88rem;color:#55627f;line-height:1.45}
+.cr-so{background:#fff8cc;border:1px solid #f2d64b;border-radius:10px;padding:10px 12px;font-size:.9rem;margin:6px 0 12px}.cr-so a{color:#1450d8;font-weight:800}
+.cr-topo{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+.cr-topo[hidden],.cr-so[hidden]{display:none}
+.cr-topo label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.86rem;color:#0b2a6b}
+.cr-painel input,.cr-painel select{font:inherit;font-weight:500;padding:8px 10px;border:1px solid #c9d6ea;border-radius:10px;background:#f7faff;color:#1d2b4f;min-width:0}
+.cr-topo input{width:90px}
+.cr-b{border:1px solid #c9d6ea;background:#fff;color:#0b2a6b;border-radius:10px;padding:9px 12px;font-weight:800;font-size:.88rem;cursor:pointer}
+.cr-lista{display:flex;flex-direction:column;gap:8px}
+.cr-it{display:grid;grid-template-columns:auto auto 1fr 1fr 1fr auto;gap:8px;align-items:center;border:1px solid #dbe4f3;border-radius:12px;padding:8px 10px;background:#fbfdff}
+.cr-it .ck{width:20px;height:20px}
+.cr-it .fo{width:48px;height:48px;border-radius:50%;background:#e2ebfa center/cover no-repeat;border:2px solid #1450d8;display:flex;align-items:center;justify-content:center;font:800 .95rem PPB;color:#1450d8;cursor:pointer;position:relative;overflow:hidden}
+.cr-it .fo input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.cr-it small{grid-column:3/-1;color:#7a879f;font-size:.75rem;margin-top:-4px}
+.cr-it .x{border:0;background:#ffe5e5;color:#c62828;border-radius:8px;width:30px;height:30px;font-weight:900;cursor:pointer}
+.cr-vazio{padding:14px;border:1px dashed #c9d6ea;border-radius:12px;color:#55627f;font-size:.9rem}
+.cr-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.cr-acoes button,.cr-acoes label{border:0;border-radius:10px;padding:10px 14px;font-weight:800;font-size:.92rem;cursor:pointer}
+.cr-acoes .pdf{background:#1e4fb8;color:#fff}.cr-acoes .doc{background:#ffd600;color:#0b2a6b}
+.cr-acoes .sec{background:#eef3fb;color:#0b2a6b;border:1px solid #c9d6ea}
+.cr-msg{font-size:.85rem;color:#1e4fb8;font-weight:700;margin-top:8px;min-height:1.2em}
+.cr-prev-tit{color:#fff;font-weight:800;margin:4px 0 8px;text-shadow:0 1px 3px rgba(0,10,40,.8)}
+.cr-prev{background:#dfe6f3;border-radius:14px;padding:12px;overflow:hidden}
+.cr-esc{transform-origin:0 0}
+/* folha A4 em pé com 9 crachás de 54 x 86 mm (em mm, iguais ao papel) */
+.pg{width:210mm;height:296.9mm;background:#fff;overflow:hidden;margin:0 0 6mm;box-shadow:0 2px 10px rgba(0,0,0,.2);box-sizing:border-box;padding:12.5mm 0 0 17mm;display:grid;grid-template-columns:repeat(3,54mm);grid-auto-rows:86mm;gap:5mm}
+.cr-pdf .pg{margin:0;box-shadow:none}
+.cz{position:relative;width:54mm;height:86mm;border-radius:3.2mm;overflow:hidden;background:linear-gradient(180deg,#fff 45%,#eaf6ff);outline:.2mm dashed #b7c0cf;outline-offset:.6mm}
+.cz .tp{position:absolute;left:0;top:0;width:54mm;height:42mm}
+.cz .tp svg,.cz .fx svg,.cz .bs svg{display:block;width:100%;height:100%}
+.cz .fu{position:absolute;left:20.5mm;top:2.4mm;width:13mm;height:2.8mm;border-radius:1.4mm;background:#fff;box-shadow:inset 0 .35mm .7mm rgba(0,0,0,.45)}
+.cz .lg{position:absolute;left:13.5mm;top:6.6mm;width:27mm;height:19.4mm}
+.cz .ft{position:absolute;left:12.25mm;top:29.4mm;width:29.5mm;height:29.5mm;border-radius:50%;background:#dfe9f8 center/cover no-repeat;border:1.2mm solid #fff;box-shadow:0 0 0 .8mm #ffe100,0 0 0 1.3mm #0b2a7a,0 1.6mm 2.6mm rgba(0,20,70,.4);box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:9mm RBX;color:#1450d8}
+.cz .nm{position:absolute;left:2mm;right:2mm;top:61.6mm;text-align:center;font-family:RBX;color:#0b2a7a;line-height:1.02;white-space:nowrap;outline:none}
+.cz .nm .s{color:#1a5fe0}
+.cz .fx{position:absolute;left:0;top:68.6mm;width:54mm;height:6.6mm}
+.cz .fn{position:absolute;left:6mm;right:6mm;top:68.6mm;height:6.6mm;line-height:6.9mm;text-align:center;white-space:nowrap;color:#0b2a7a;font:3mm PPB;letter-spacing:.35mm;text-transform:uppercase;outline:none}
+.cz .dt{position:absolute;left:2mm;right:2mm;top:75.8mm;text-align:center;font:2.2mm PPB;color:#4a5a7c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;outline:none}
+.cz .bs{position:absolute;left:0;bottom:0;width:54mm;height:8.4mm}
+.cz .rd{position:absolute;left:0;right:0;bottom:0;height:5.6mm;color:#fff;font:1.45mm PPB;letter-spacing:.05mm;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:1.4mm}
+.cz .rd b{color:#0b2a7a;background:#ffe100;border-radius:1mm;padding:.2mm 1.2mm;font-size:1.9mm}
+.cz [contenteditable]:focus{background:rgba(255,225,0,.25)}
+@media (max-width:760px){
+  .cr-it{grid-template-columns:auto auto 1fr}
+  .cr-it .fn-in,.cr-it .dt-in{grid-column:3/-1}
+  .cr-it small{grid-column:1/-1}
+}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  body{background:#fff!important}
+  header,.cr-painel,.cr-prev-tit{display:none!important}
+  .cr-wrap{padding:0;max-width:none}.cr-prev{padding:0;background:none;border-radius:0}
+  .cr-esc{transform:none!important;height:auto!important}
+  .pg{margin:0;box-shadow:none;page-break-after:always}
+}
+</style>
+</head>
+<body>
+<header class="no-print">
+  <a class="b" href="escola.html#cad">‹ Gestão Escolar</a>
+  <h1>🪪 Crachás da equipe <small>Foto, nome e função · edite e baixe em PDF ou Word</small></h1>
+  <a class="b" href="index.html">Biblioteca</a>
+</header>
+<main class="cr-wrap">
+  <section class="cr-painel">
+    <h2>Quem recebe crachá</h2>
+    <p class="cr-so" id="crSo" hidden></p>
+    <p class="dica">O crachá é feito <b>sozinho</b> para cada pessoa do <b>Cadastro de funcionários</b> da Gestão Escolar: quem for cadastrado já aparece aqui com nome, função e foto. Marque quem vai receber o crachá, toque no círculo para pôr a <b>foto</b> e ajuste o <b>nome</b> (como vai aparecer), a <b>função</b> e a <b>linha de baixo</b> (disciplina, turno, setor...). Também dá para escrever direto no crachá da prévia. Cada folha A4 tem 9 crachás de 5,4 × 8,6 cm (tamanho de cartão) com linha de corte.</p>
+    <div class="cr-topo">
+      <label>Ano<input id="crAno" inputmode="numeric" maxlength="4"></label>
+      <label>Mostrar<select id="crFil"><option value="todos">Todos</option><option value="marcados">Só os marcados</option></select></label>
+      <button class="cr-b" id="crTodos">☑ Marcar todos</button>
+      <button class="cr-b" id="crNenhum">☐ Desmarcar todos</button>
+      <button class="cr-b" id="crNovo">➕ Pessoa fora do cadastro</button>
+    </div>
+    <div class="cr-lista" id="crLista"></div>
+    <div class="cr-acoes">
+      <button class="pdf" id="crPdf">📄 Baixar PDF</button>
+      <button class="doc" id="crDoc">⬇ Baixar Word (editável)</button>
+      <label class="sec">⬆ Enviar Word editado<input type="file" id="crUp" accept=".docx" hidden></label>
+      <button class="sec" id="crImp">🖨 Imprimir</button>
+    </div>
+    <div class="cr-msg" id="crMsg"></div>
+  </section>
+  <p class="cr-prev-tit">Prévia (toque no texto do crachá para editar)</p>
+  <div class="cr-prev" id="crPrev"><div class="cr-esc" id="crEsc"></div></div>
+</main>
+<script src="assets/vendor/jszip.min.js"></script>
+<script src="escola-dados.js?v=2"></script><script src="nuvem-config.js?v=1"></script><script src="nuvem.js?v=5"></script>
+<script src="cracha.js?v=1"></script>
+<script src="offline.js?v=3"></script>
+<script src="nuvem-espelho.js?v=3"></script>
+</body>
+</html>

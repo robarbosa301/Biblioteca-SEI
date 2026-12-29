@@ -76,3 +76,8 @@
 .pv-pag.pv-ed{outline:3px dashed #f5b700;outline-offset:-3px;cursor:text}.pv-pag.pv-ed *:focus{outline:none}
 @media (max-width:600px){.pv-jan{padding:0}.pv-jan-in{border-radius:0;min-height:100%}}
 .pv-jan [hidden]{display:none!important}
+
+.es-ftc{display:flex;gap:12px;align-items:center;background:#f4f8ff;border:1px solid #d6e2f5;border-radius:12px;padding:10px}
+.es-ftc small{display:block;color:#5a6b8f;font-size:12.5px;margin:2px 0 6px}
+.es-ftv{flex:0 0 72px;width:72px;height:72px;border-radius:50%;background:#e2ebfa center/cover no-repeat;border:3px solid #ffe100;box-shadow:0 0 0 2px #1450d8;display:flex;align-items:center;justify-content:center;font-size:28px}
+.es-ftm{display:inline-block;width:30px;height:30px;border-radius:50%;background:center/cover no-repeat;vertical-align:middle;margin-right:8px;border:2px solid #ffe100}
