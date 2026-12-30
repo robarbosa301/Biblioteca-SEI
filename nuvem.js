@@ -8,15 +8,15 @@
   const AREA = document.body.dataset.nuvem || 'equipe';
   // quem pode abrir esta página (a Direção abre todas); vazio = toda a equipe. 'livre' = página aberta, sem tela de entrada
   const PERFIS = (document.body.dataset.perfis || '').split(',').map(x => x.trim()).filter(Boolean);
-  const CASA = { direcao: 'escola.html', secretaria: 'secretaria.html', coordenacao: 'coordenacao.html', financeiro: 'financeiro.html', professor: 'aulas.html', aee: 'aee.html', familia: 'pais.html' };
-  const NOME_P = { direcao: 'Direção', secretaria: 'Secretaria', coordenacao: 'Coordenação', financeiro: 'Financeiro', professor: 'Professor(a)', aee: 'AEE', familia: 'Família' };
-  const SETORES = [['direcao', '🏛️', 'Direção'], ['coordenacao', '🧭', 'Coordenação'], ['secretaria', '🗂️', 'Secretaria'], ['professor', '👩‍🏫', 'Professores'], ['aee', '🤝', 'AEE'], ['financeiro', '💰', 'Financeiro'], ['familia', '👨‍👩‍👧', 'Família']];
+  const CASA = { direcao: 'escola.html', secretaria: 'secretaria.html', coordenacao: 'coordenacao.html', financeiro: 'financeiro.html', professor: 'aulas.html', aee: 'aee.html', familia: 'pais.html', aluno: 'aluno.html' };
+  const NOME_P = { direcao: 'Direção', secretaria: 'Secretaria', coordenacao: 'Coordenação', financeiro: 'Financeiro', professor: 'Professor(a)', aee: 'AEE', familia: 'Família', aluno: 'Aluno(a)' };
+  const SETORES = [['direcao', '🏛️', 'Direção'], ['coordenacao', '🧭', 'Coordenação'], ['secretaria', '🗂️', 'Secretaria'], ['professor', '👩‍🏫', 'Professores'], ['aee', '🤝', 'AEE'], ['financeiro', '💰', 'Financeiro'], ['familia', '👨‍👩‍👧', 'Família'], ['aluno', '🎒', 'Aluno']];
   const PAGINA = location.pathname.split('/').pop() || 'index.html';
   // setor já marcado: o último escolhido neste aparelho, senão o da própria página
-  const setorPadrao = () => localStorage.getItem('sei-setor') || (AREA === 'familia' ? 'familia' : PERFIS[0] || 'direcao');
+  const setorPadrao = () => localStorage.getItem('sei-setor') || (AREA === 'familia' || AREA === 'aluno' ? AREA : PERFIS[0] || 'direcao');
   const ERRO = c => ({ 'auth/invalid-credential': 'E-mail ou senha incorretos.', 'auth/wrong-password': 'E-mail ou senha incorretos.', 'auth/user-not-found': 'Este e-mail ainda não tem senha. Toque em “Primeiro acesso”.', 'auth/invalid-email': 'Digite um e-mail válido.', 'auth/email-already-in-use': 'Este e-mail já tem senha. Use “Entrar” ou “Esqueci a senha”.', 'auth/weak-password': 'A senha precisa ter pelo menos 6 caracteres.', 'auth/too-many-requests': 'Muitas tentativas. Espere alguns minutos e tente de novo.', 'auth/network-request-failed': 'Sem internet. Verifique a conexão.' }[c] || ('Não foi possível: ' + c));
   const EQUIPE = ['direcao', 'secretaria', 'coordenacao', 'professor', 'aee', 'financeiro'], GESTAO = ['direcao', 'secretaria', 'coordenacao'];
-  const COLS = ['cronograma', 'pessoas', 'alunos', 'notas', 'frequencia', 'boletins', 'comunicados', 'gastos'];
+  const COLS = ['cronograma', 'pessoas', 'alunos', 'notas', 'frequencia', 'boletins', 'comunicados', 'gastos', 'recibos', 'mensagens'];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const carregar = src => new Promise((ok, erro) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => erro(new Error('não carregou ' + src)); document.head.appendChild(s); });
 
@@ -58,8 +58,8 @@
   function telaEntrar(msg, modo) {
     if (AREA === 'livre') return fechar();
     const novo = modo === 'novo';
-    const f = tela(`<h2>${AREA === 'familia' ? 'Área das Famílias' : novo ? 'Primeiro acesso' : 'Bem-vindo(a)!'}</h2>
-      <p>${novo ? 'Crie a sua senha usando o e-mail que a escola cadastrou.' : AREA === 'familia' ? 'Entre com o e-mail que a escola cadastrou para você.' : 'Entre para acessar a Biblioteca Digital SEI.'}</p>
+    const f = tela(`<h2>${novo ? 'Primeiro acesso' : AREA === 'familia' ? 'Portal da Família' : AREA === 'aluno' ? 'Portal do Aluno' : 'Bem-vindo(a)!'}</h2>
+      <p>${novo ? 'Crie a sua senha usando o e-mail que a escola cadastrou.' : AREA === 'familia' || AREA === 'aluno' ? 'Entre com o e-mail que a escola cadastrou para você.' : 'Entre para acessar a Biblioteca Digital SEI.'}</p>
       ${msg ? `<p class="nv-erro">${esc(msg)}</p>` : ''}
       ${novo ? '' : `<div class="nv-setor-t">Sou da…</div><div class="nv-setores">${SETORES.map(([k, ic, n]) => `<button type="button" class="nv-st${k === setorPadrao() ? ' on' : ''}" data-st="${k}"><span>${ic}</span>${n}</button>`).join('')}</div>`}
       <div class="nv-campo"><i>✉️</i><input id="nv-email" type="email" placeholder="Seu e-mail" autocomplete="email" value="${esc(localStorage.getItem('sei-ultimo-email') || '')}"></div>
@@ -106,7 +106,7 @@
     catch (e) { if (/popup/.test(e.code || '')) { try { await auth.signInWithRedirect(p); } catch (e2) { telaEntrar('Não foi possível entrar: ' + (e2.code || e2.message)); } } else if (e.code !== 'auth/cancelled-popup-request') telaEntrar('Não foi possível entrar: ' + (e.code || e.message)); }
   }
   function telaEspera(email) {
-    tela(`<h2>⏳ Aguardando liberação</h2><p>A conta <b>${esc(email)}</b> ainda não foi liberada${AREA === 'familia' ? ' pela secretaria' : ' pela direção'}.</p><p>Peça para a escola liberar este e-mail e depois toque em <b>Tentar de novo</b>.</p><button class="nv-b g" id="nv-de-novo">↻ Tentar de novo</button><button class="nv-sair" id="nv-sair">Entrar com outra conta</button>`);
+    tela(`<h2>⏳ Aguardando liberação</h2><p>A conta <b>${esc(email)}</b> ainda não foi liberada${AREA === 'familia' || AREA === 'aluno' ? ' pela secretaria' : ' pela direção'}.</p><p>Peça para a escola liberar este e-mail e depois toque em <b>Tentar de novo</b>.</p><button class="nv-b g" id="nv-de-novo">↻ Tentar de novo</button><button class="nv-sair" id="nv-sair">Entrar com outra conta</button>`);
     fundo.querySelector('#nv-de-novo').onclick = () => location.reload(); fundo.querySelector('#nv-sair').onclick = () => auth.signOut();
   }
 
@@ -124,15 +124,16 @@
   }
   async function enviarLocais(u) { // primeira vez neste aparelho: manda o que só existe aqui
     const chave = 'sei-enviado-' + u.email; if (localStorage.getItem(chave)) return;
-    const podeEscrever = col => u.perfil === 'direcao' || (GESTAO.includes(u.perfil) && col !== 'usuarios') || (u.perfil === 'professor' && ['notas', 'frequencia', 'boletins'].includes(col)) || (u.perfil === 'financeiro' && ['alunos', 'gastos'].includes(col));
+    const podeEscrever = col => u.perfil === 'direcao' || (GESTAO.includes(u.perfil) && col !== 'usuarios') || (u.perfil === 'professor' && ['notas', 'frequencia', 'boletins'].includes(col)) || (u.perfil === 'financeiro' && ['alunos', 'gastos', 'recibos', 'mensagens'].includes(col));
     for (const col of COLS) { if (!podeEscrever(col)) continue; for (const o of await D.listar(col)) { try { const s = await ref(col, o.id).get(); if (!s.exists || (s.data().atualizado || 0) < (o.atualizado || 0)) await ref(col, o.id).set(limpo(o)); } catch (e) { console.warn('envio', col, e.code); } } }
     localStorage.setItem(chave, '1');
   }
   function ouvir(u) {
     parar.forEach(f => f()); parar = [];
     const erro = col => e => console.warn('nuvem: sem acesso a', col, e.code);
-    if (u.perfil === 'familia') {
-      const ids = (u.alunos || []).slice(0, 30); if (ids.length) parar.push(db.collection('alunos').where(firebase.firestore.FieldPath.documentId(), 'in', ids).onSnapshot(s => aplicar('alunos', s), erro('alunos')));
+    if (u.perfil === 'familia' || u.perfil === 'aluno') {
+      const ids = (u.alunos || []).slice(0, 30);
+      if (u.perfil === 'familia') for (const id of ids) { parar.push(db.collection('recibos').where('alunoId', '==', id).onSnapshot(s => aplicar('recibos', s), erro('recibos'))); parar.push(db.collection('mensagens').where('alunoId', '==', id).onSnapshot(s => aplicar('mensagens', s), erro('mensagens'))); } if (ids.length) parar.push(db.collection('alunos').where(firebase.firestore.FieldPath.documentId(), 'in', ids).onSnapshot(s => aplicar('alunos', s), erro('alunos')));
       if (ids.length) parar.push(db.collection('boletins').where(firebase.firestore.FieldPath.documentId(), 'in', ids).onSnapshot(s => aplicar('boletins', s), erro('boletins')));
       parar.push(db.collection('comunicados').onSnapshot(s => aplicar('comunicados', s), erro('comunicados')));
       parar.push(db.collection('cronograma').where('quem', 'array-contains', 'familias').onSnapshot(s => aplicar('cronograma', s), erro('cronograma')));
@@ -167,8 +168,8 @@
       if (CASA[ir] && CASA[ir] !== PAGINA) { tela(`<h2>⏳ Abrindo ${esc(NOME_P[ir])}…</h2>`); location.href = CASA[ir]; return; }
     }
     if (AREA === 'livre' && !EQUIPE.includes(u.perfil)) return fechar();
-    const certo = AREA === 'familia' ? u.perfil === 'familia' || u.perfil === 'direcao' : EQUIPE.includes(u.perfil);
-    if (!certo) { tela(`<h2>🚪 Área errada</h2><p>Esta conta é de ${u.perfil === 'familia' ? '<b>família</b>' : '<b>equipe</b>'}.</p><a class="nv-b g" href="${u.perfil === 'familia' ? 'pais.html' : 'escola.html'}">Ir para a minha área</a><button class="nv-sair" id="nv-sair">Sair</button>`); fundo.querySelector('#nv-sair').onclick = () => auth.signOut(); return; }
+    const certo = AREA === 'familia' || AREA === 'aluno' ? u.perfil === AREA || u.perfil === 'direcao' : EQUIPE.includes(u.perfil);
+    if (!certo) { tela(`<h2>🚪 Área errada</h2><p>Esta conta é de <b>${esc(NOME_P[u.perfil] || 'equipe')}</b>.</p><a class="nv-b g" href="${CASA[u.perfil] || 'escola.html'}">Ir para a minha área</a><button class="nv-sair" id="nv-sair">Sair</button>`); fundo.querySelector('#nv-sair').onclick = () => auth.signOut(); return; }
     if (certo && AREA === 'equipe' && PERFIS.length && u.perfil !== 'direcao' && !PERFIS.includes(u.perfil)) { tela(`<h2>🔒 Área restrita</h2><p>A sua conta é de <b>${esc(NOME_P[u.perfil] || u.perfil)}</b> e não tem acesso a esta área.</p><a class="nv-b g" href="${CASA[u.perfil] || 'index.html'}">Ir para a minha área</a><a class="nv-b" href="index.html">Página inicial</a><button class="nv-sair" id="nv-sair">Sair</button>`); fundo.querySelector('#nv-sair').onclick = () => auth.signOut(); return; }
     D.nuvem.usuario = { email: u.email, nome: u.nome || user.displayName || u.email, perfil: u.perfil, pessoaId: u.pessoaId || '', alunos: u.alunos || [] };
     fechar(); await enviarLocais(D.nuvem.usuario).catch(() => {}); ouvir(D.nuvem.usuario);

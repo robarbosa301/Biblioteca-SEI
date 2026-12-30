@@ -15,6 +15,8 @@ service cloud.firestore {
     function perfilEm(l) { return ativo() && perfil() in l; }
     function direcao() { return ativo() && perfil() == 'direcao'; }
     function familia() { return ativo() && perfil() == 'familia'; }
+    function aluno() { return ativo() && perfil() == 'aluno'; }
+    function meu(id) { return (familia() || aluno()) && id in u().alunos; }
     function soMudou(campos) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos); }
 
     // contas e perfis: só a Direção libera; cada um lê a própria
@@ -24,7 +26,7 @@ service cloud.firestore {
     }
     // cronograma: equipe lê; gestão edita; professor só marca a própria entrega; famílias veem o que é para elas
     match /cronograma/{id} {
-      allow read: if equipe() || (familia() && 'familias' in resource.data.quem);
+      allow read: if equipe() || ((familia() || aluno()) && 'familias' in resource.data.quem);
       allow create, delete: if gestao();
       allow update: if gestao() || (equipe() && soMudou(['entregas', 'atualizado', 'por']));
     }
@@ -33,7 +35,7 @@ service cloud.firestore {
       allow write: if gestao();
     }
     match /alunos/{id} {
-      allow read: if equipe() || (familia() && id in u().alunos);
+      allow read: if equipe() || meu(id);
       allow write: if gestao() || perfilEm(['financeiro']); // o Financeiro também faz a matrícula
     }
     // diário: professores e gestão lançam notas e frequência
@@ -41,12 +43,12 @@ service cloud.firestore {
     match /frequencia/{id} { allow read, write: if equipe(); }
     // boletim de cada aluno (o que a família vê)
     match /boletins/{id} {
-      allow read: if equipe() || (familia() && id in u().alunos);
+      allow read: if equipe() || meu(id);
       allow write: if equipe();
     }
     // comunicados para as famílias: gestão escreve; equipe e famílias leem
     match /comunicados/{id} {
-      allow read: if equipe() || familia();
+      allow read: if equipe() || familia() || aluno();
       allow write: if gestao();
     }
     // gastos com eventos: só gestão e financeiro
@@ -62,6 +64,18 @@ service cloud.firestore {
     match /x_aulas/{id} { allow read, write: if equipe(); match /partes/{n} { allow read, write: if equipe(); } }
     match /x_montar/{id} { allow read, write: if equipe(); match /partes/{n} { allow read, write: if equipe(); } }
     match /x_ls/{id} { allow read, write: if equipe(); match /partes/{n} { allow read, write: if equipe(); } }
+    // recibos dos pagamentos: o Financeiro e a gestão lançam; a família vê os dos próprios filhos
+    match /recibos/{id} {
+      allow read: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'financeiro']) || (familia() && resource.data.alunoId in u().alunos);
+      allow write: if perfilEm(['direcao', 'secretaria', 'financeiro']);
+    }
+    // conversa família ↔ escola: a família escreve só em nome dos próprios filhos; a escola responde
+    match /mensagens/{id} {
+      allow read: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'financeiro']) || (familia() && resource.data.alunoId in u().alunos);
+      allow create: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'financeiro']) || (familia() && request.resource.data.alunoId in u().alunos && request.resource.data.de == 'familia');
+      allow update: if perfilEm(['direcao', 'secretaria', 'coordenacao', 'financeiro']);
+      allow delete: if direcao();
+    }
     // o resto: só a Direção
     match /{col}/{id} { allow read, write: if direcao(); }
   }

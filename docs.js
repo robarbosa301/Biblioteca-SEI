@@ -476,6 +476,15 @@
   const grupoCanh = x => x.turma || (x.grupo === 'pag' ? 'Equipe (pagamentos)' : x.grupo === 'alug' ? 'Aluguel de salas' : 'Sem turma');
   const canhCard = x => { const G = x.grupo || 'rec', PAG = G === 'pag', comMes = ['Mensalidade', 'Salário', 'Vale-transporte', 'Vale-alimentação', 'Aluguel de sala']; const ref = refTexto(x); const v = String(x.valor || '').trim();
     return `<div class="cn-cart"><div class="cn-h"><img src="assets/docs/logo-sei.png?v=3" alt=""><b>CANHOTO</b>${x.numero ? `<em>Nº ${esc(x.numero)}</em>` : ''}</div><p><small>${PAG ? 'Recebedor(a)' : 'Recebi de'}</small><span>${esc(x.de || '—')}</span></p>${x.aluno ? `<p><small>${PAG ? 'Função' : x.grupo === 'alug' ? 'Sala / período' : 'Aluno(a)'}</small><span>${esc(x.aluno)}</span></p>` : ''}${x.turma ? `<p><small>Turma</small><span>${esc(x.turma)}</span></p>` : ''}<p><small>Valor</small><span>${v ? 'R$ ' + esc(v) : '—'}</span></p><p><small>Referente a</small><span>${esc(ref)}</span></p><p><small>Data</small><span>${fmt(x.data) || '—'}</span></p><p class="cn-env">${x.enviado ? '📤 Recibo enviado em ' + fmt(String(x.enviado).slice(0, 10)) : '🖨 Recibo ainda não enviado em PDF'}</p></div>`; }; // preto e branco: escolhido no botão (Imprimir/PDF preto e branco)
+  // o recibo do aluno também vai para o Portal da Família (só o resumo: valor, referência, data)
+  async function publicarRecibo(d) {
+    const D = window.seiDados; if (!D || d.branco === 'sim' || d.lote || d.canhotos || (d.grupo || 'rec') !== 'rec' || !d.aluno) return;
+    const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+    try { const al = (await D.listar('alunos')).find(a => norm(a.nome) === norm(d.aluno) && (!d.turma || !a.turma || a.turma === d.turma)) || (await D.listar('alunos')).find(a => norm(a.nome) === norm(d.aluno));
+      if (!al) return;
+      await D.salvar('recibos', { id: d.id, alunoId: al.id, aluno: al.nome, turma: d.turma || al.turma || '', data: d.data || hoje(), numero: d.numero || '', refs: refTexto(d, ' + '), valor: d.valor || '', de: d.de || '' });
+    } catch (e) { console.warn('recibo no portal', e); }
+  }
   TIPOS.recibo = {
     nome: 'Recibo', icone: '🧾', desc: 'Recibo de pagamento com canhoto (preenchido ou em branco)', setores: ['financeiro'], fin: ['rec', 'pag', 'alug'], livre: true,
     titulo: d => d.canhotos ? `Canhotos — ${d.pasta || ''}` : d.lote ? `Recibos em bloco (${d.lote.length})` : d.branco === 'sim' ? 'Recibos em branco' : `Recibo — ${d.de || ''} · ${refTexto(d, ' + ').replace(/ · /g, ' ')}`,
@@ -490,7 +499,7 @@
     extra: d => { const its = [...document.querySelectorAll('.rc-it')]; if (!its.length) return; const refs = [], meses = {}, vals = {};
       its.forEach(el => { const r = el.dataset.r, ck = el.querySelector('.rcI').checked; if (!ck) return; refs.push(r); const m = el.querySelector('.rcM'); if (m) meses[r] = m.value; const vv = el.querySelector('.rcV').value.trim(); if (vv) vals[r] = vv; const o = el.querySelector('.rcO'); if (o) d.outro = o.value.trim(); const pn = el.querySelector('.rcPn'); if (pn) d.parc = { [r]: { n: pn.value, de: el.querySelector('.rcPd').value } }; });
       if (!refs.length) refs.push(refsDe(d)[0]); d.refs = refs; d.meses = meses; d.vals = vals; d.ref = refs[0]; d.mes = meses.Mensalidade || meses[refs.find(r => meses[r])] || d.mes || ''; },
-    aposSalvar: async d => { if (d.branco === 'sim' || (d.grupo || 'rec') !== 'rec' || !refsOf(d).includes('Mensalidade') || !d.aluno || !MESES.includes(mesOf(d, 'Mensalidade'))) return '';
+    aposSalvar: async d => { await publicarRecibo(d); if (d.branco === 'sim' || (d.grupo || 'rec') !== 'rec' || !refsOf(d).includes('Mensalidade') || !d.aluno || !MESES.includes(mesOf(d, 'Mensalidade'))) return '';
       const mesM = mesOf(d, 'Mensalidade'), valM = (d.vals || {}).Mensalidade || (refsOf(d).length === 1 ? d.valor : '');
       const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(), ano = (d.data || hoje()).slice(0, 4), i = MESES.indexOf(mesM);
       let f = (await todos()).find(x => x.tipo === 'mensalidades' && norm(x.aluno) === norm(d.aluno) && String(x.ano || '') === ano), nova = false;

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conversas com as famílias · SEI</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b2a5b">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="aulas.css?v=3-aval">
+<link rel="stylesheet" href="escola.css?v=6">
+<link rel="stylesheet" href="portais.css?v=1">
+<link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="assets/portal/apple-touch-icon.png?v=2">
+<style>
+.ms-wrap{display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:14px;align-items:start}
+.ms-lista{display:flex;flex-direction:column;gap:6px;max-height:75vh;overflow:auto}
+.ms-it{text-align:left;font:inherit;background:#fff;border:1.5px solid #dfe6f3;border-radius:12px;padding:10px 12px;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 8px}
+.ms-it b{color:#0b2a5b}.ms-it small{color:#5a6a8c;grid-column:1/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-it.on{border-color:#1a5fe0;box-shadow:0 0 0 3px rgba(26,95,224,.15)}
+.ms-n{background:#d93025;color:#fff;border-radius:10px;font:800 12px/20px system-ui;min-width:20px;text-align:center;padding:0 5px}
+.ms-filtro{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.ms-filtro button{font:700 13px system-ui;border:1.5px solid #dfe6f3;background:#fff;border-radius:20px;padding:6px 12px;cursor:pointer}.ms-filtro button.on{background:#0b2a8a;color:#fff;border-color:#0b2a8a}
+@media (max-width:760px){.ms-wrap{grid-template-columns:1fr}.ms-wrap.aberta .ms-col1{display:none}.ms-wrap:not(.aberta) .ms-col2{display:none}}
+</style>
+</head>
+<body data-nuvem="equipe" data-perfis="secretaria,coordenacao,financeiro">
+<header class="no-print">
+  <a class="b" href="index.html">‹ Biblioteca</a>
+  <h1>💬 Conversas com as famílias <small>Mensagens do Portal da Família</small></h1>
+</header>
+<main id="ms"></main>
+<script src="escola-dados.js?v=2"></script><script src="nuvem-config.js?v=1"></script><script src="nuvem.js?v=10"></script>
+<script src="mensagens.js?v=1"></script>
+<script src="offline.js?v=3"></script>
+<script src="nuvem-espelho.js?v=3"></script>
+</body>
+</html>
