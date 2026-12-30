@@ -1168,3 +1168,7 @@ body.folha #imprimir .doc-3 .doc-aviso,.sei-pdf .doc-3 .doc-aviso{height:84mm}bo
 body.folha #imprimir .dm-2 .doc-aviso,.sei-pdf .dm-2 .doc-aviso{height:134mm}body.folha #imprimir .dm-2 .doc-aviso:first-child,.sei-pdf .dm-2 .doc-aviso:first-child{height:104mm}
 
 .bol-puxa{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 8px}.bol-puxa small{color:#5a6b8f;font-size:12.5px;flex:1 1 260px}
+.fq-t td.fp{width:22mm;text-align:center;font:700 6.2pt/1.15 Arial,sans-serif;color:#0b2a6b;background:#fff8e1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.fq-t td.fsa{text-align:center;font:italic 6.4pt Arial,sans-serif;color:#8a9bbd;background:#f6f8fc!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.fq-hor{margin:1.6mm 0 1.6mm;padding:1.6mm 2.4mm;border-radius:2mm;background:#fff8e1;border:.3mm solid #f2c94c;font:7pt/1.35 Arial,sans-serif;color:#0b2a6b;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.fq-hor span{display:inline-block;margin:0 0 0 2.4mm}.fq-hor i{font-style:normal;font-weight:800;color:#c77700;margin-right:1mm}

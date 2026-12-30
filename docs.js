@@ -1344,10 +1344,15 @@ Prática e tira-dúvidas`;
       const T = { 'Manhã e tarde': ['MANHÃ', 'TARDE'], 'Manhã': ['MANHÃ'], 'Tarde': ['TARDE'], 'Noite': ['NOITE'], 'Tarde e noite': ['TARDE', 'NOITE'] }[d.turnos || 'Manhã e tarde'];
       const fs = (d.funcs || '').split('\n').map(x => x.trim()).filter(Boolean); const lista = fs.length ? fs : [''];
       return lista.map((f, i) => { const [nome, func] = f.split(/\s+[—–-]\s+/);
-        const rows = Array.from({ length: nd }, (_, k) => { const dd = k + 1, key = `${y}-${String(m).padStart(2, '0')}-${String(dd).padStart(2, '0')}`, w = new Date(y, m - 1, dd).getDay(); const lab_ = fer[key] || (w === 0 ? 'DOMINGO' : w === 6 ? 'SÁBADO' : '');
-          return lab_ ? `<tr class="fq-x${w === 0 || fer[key] ? ' fq-r' : ''}"><td class="fd">${String(dd).padStart(2, '0')}</td><td class="fw">${DSEM[w]}</td><td colspan="${T.length * 3 + 1}">${lab_}</td></tr>` : `<tr><td class="fd">${String(dd).padStart(2, '0')}</td><td class="fw">${DSEM[w]}</td>${T.map(() => '<td></td><td></td><td class="fa"></td>').join('')}<td></td></tr>`; }).join('');
+        const A = d.semHorario ? null : agendaDe(nome); const TT = A && A.turnos.length ? A.turnos : T;
+        const prev = w => { const dia = A && A.ag[W2DIA[w]]; return dia ? TT.filter(t => dia[t]).map(t => `${t[0]} ${hhmm(dia[t].ini)}–${hhmm(dia[t].fim)}`).join('<br>') : ''; };
+        const rows = Array.from({ length: nd }, (_, k) => { const dd = k + 1, key = `${y}-${String(m).padStart(2, '0')}-${String(dd).padStart(2, '0')}`, w = new Date(y, m - 1, dd).getDay(); const temSab = A && A.ag['Sábado'];
+          const lab_ = fer[key] || (w === 0 ? 'DOMINGO' : w === 6 && !temSab ? 'SÁBADO' : A && !A.ag[W2DIA[w]] ? 'SEM AULA NO HORÁRIO' : '');
+          const dia = A && A.ag[W2DIA[w]];
+          return lab_ ? `<tr class="fq-x${w === 0 || fer[key] ? ' fq-r' : ''}"><td class="fd">${String(dd).padStart(2, '0')}</td><td class="fw">${DSEM[w]}</td><td colspan="${TT.length * 3 + 1 + (A ? 1 : 0)}">${lab_}</td></tr>` : `<tr><td class="fd">${String(dd).padStart(2, '0')}</td><td class="fw">${DSEM[w]}</td>${A ? `<td class="fp">${prev(w)}</td>` : ''}${TT.map(t => A && dia && !dia[t] ? '<td colspan="3" class="fsa">sem aula</td>' : '<td></td><td></td><td class="fa"></td>').join('')}<td></td></tr>`; }).join('');
+        const resumo = A ? `<div class="fq-hor"><b>📅 Horário de aula</b> (puxado da grade · ${A.total} aula${A.total > 1 ? 's' : ''} por semana): ${['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'].filter(x => A.ag[x]).map(x => `<span><i>${x.slice(0, 3)}</i> ${Object.entries(A.ag[x]).map(([t, v]) => `${hhmm(v.ini)}–${hhmm(v.fim)} (${[...v.turmas].join(', ')})`).join(' · ')}</span>`).join('')}</div>` : '';
         return `<div class="fq-pag"${i ? ' style="page-break-before:always;break-before:page"' : ''}>${cab('CONTROLE DE FREQUÊNCIA')}<table class="mapa-top"><tr><td class="mt-a"><small>MÊS</small><b>${esc((MESES[m - 1] || '').toUpperCase())} ${y}</b></td><td><small>FUNCIONÁRIO(A)</small><b>${esc((nome || '').toUpperCase()) || '&nbsp;'}</b></td><td><small>FUNÇÃO</small><b>${esc((func || '').toUpperCase()) || '&nbsp;'}</b></td><td><small>DIRETOR(A)</small><b>${esc((d.diretor || '').toUpperCase()) || '&nbsp;'}</b></td></tr></table>
-          <table class="fq-t"><thead><tr><th rowspan="2">DIA</th><th rowspan="2"></th>${T.map(t => `<th colspan="3">${t}</th>`).join('')}<th rowspan="2">OBSERVAÇÃO</th></tr><tr>${T.map(() => '<th>ENTRADA</th><th>SAÍDA</th><th>ASSINATURA</th>').join('')}</tr></thead><tbody>${rows}</tbody></table>
+          ${resumo}<table class="fq-t"><thead><tr><th rowspan="2">DIA</th><th rowspan="2"></th>${A ? '<th rowspan="2">HORÁRIO<br>PREVISTO</th>' : ''}${TT.map(t => `<th colspan="3">${t}</th>`).join('')}<th rowspan="2">OBSERVAÇÃO</th></tr><tr>${TT.map(() => '<th>ENTRADA</th><th>SAÍDA</th><th>ASSINATURA</th>').join('')}</tr></thead><tbody>${rows}</tbody></table>
           <div class="doc-ass"><div><span></span>${esc(nome || 'Funcionário(a)')}</div><div><span></span>${esc(d.gerente || 'Gerente / responsável')}</div></div></div>`; }).join(''); }
   };
   const HIST_COLS = ['1º', '2º', '3º', '4º', '5º', '6º', '7º', '8º', '9º', '1ª EM', '2ª EM', '3ª EM'];
@@ -1849,6 +1854,13 @@ Ressalva
       DIAS(h.dias).forEach(dia => { const c = g[i + '|' + dia]; if (c && (c.p || c.d)) out.push({ dia, ini, fim, turno: turnoDe(a[0], h.turno), disc: c.d, prof: (c.p || '').trim(), k: i + '|' + dia, h }); }); });
     return out;
   }
+  // horário de aula de uma pessoa (para a folha de ponto): por dia da semana, turno → início/fim e turmas
+  const W2DIA = { 1: 'Segunda', 2: 'Terça', 3: 'Quarta', 4: 'Quinta', 5: 'Sexta', 6: 'Sábado' };
+  const hhmm = m => m == null ? '' : String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  function agendaDe(nome) { if (!nome || !todosHor.length) return null; const n = normal(nome); const aulas = todosHor.flatMap(aulasDe).filter(a => a.prof && normal(a.prof) === n); if (!aulas.length) return null;
+    const ag = {}; aulas.forEach(a => { const t = a.turno.toUpperCase().replace('Ã', 'Ã'); const k = a.dia; ag[k] = ag[k] || {}; const x = ag[k][t] = ag[k][t] || { ini: null, fim: null, turmas: new Set(), n: 0 };
+      if (a.ini != null && (x.ini == null || a.ini < x.ini)) x.ini = a.ini; if (a.fim != null && (x.fim == null || a.fim > x.fim)) x.fim = a.fim; x.turmas.add((a.h.turma || '').replace(' (Médio)', '').replace(' (Convênio)', '') + (a.h.classe ? ' ' + a.h.classe : '')); x.n++; });
+    return { ag, total: aulas.length, turnos: ['MANHÃ', 'TARDE', 'NOITE'].filter(t => Object.values(ag).some(d => d[t])) }; }
   const choca = (a, b) => a.dia === b.dia && (a.ini === null || b.ini === null ? a.turno === b.turno && a.k.split('|')[0] === b.k.split('|')[0] : a.ini < b.fim && b.ini < a.fim);
   // problemas de uma aula (em relação aos outros horários salvos)
   function problemas(x, outros) {
