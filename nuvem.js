@@ -10,6 +10,10 @@
   const PERFIS = (document.body.dataset.perfis || '').split(',').map(x => x.trim()).filter(Boolean);
   const CASA = { direcao: 'escola.html', secretaria: 'secretaria.html', coordenacao: 'coordenacao.html', financeiro: 'financeiro.html', professor: 'aulas.html', aee: 'aee.html', familia: 'pais.html' };
   const NOME_P = { direcao: 'Direção', secretaria: 'Secretaria', coordenacao: 'Coordenação', financeiro: 'Financeiro', professor: 'Professor(a)', aee: 'AEE', familia: 'Família' };
+  const SETORES = [['direcao', '🏛️', 'Direção'], ['coordenacao', '🧭', 'Coordenação'], ['secretaria', '🗂️', 'Secretaria'], ['professor', '👩‍🏫', 'Professores'], ['aee', '🤝', 'AEE'], ['financeiro', '💰', 'Financeiro'], ['familia', '👨‍👩‍👧', 'Família']];
+  const PAGINA = location.pathname.split('/').pop() || 'index.html';
+  // setor já marcado: o último escolhido neste aparelho, senão o da própria página
+  const setorPadrao = () => localStorage.getItem('sei-setor') || (AREA === 'familia' ? 'familia' : PERFIS[0] || 'direcao');
   const ERRO = c => ({ 'auth/invalid-credential': 'E-mail ou senha incorretos.', 'auth/wrong-password': 'E-mail ou senha incorretos.', 'auth/user-not-found': 'Este e-mail ainda não tem senha. Toque em “Primeiro acesso”.', 'auth/invalid-email': 'Digite um e-mail válido.', 'auth/email-already-in-use': 'Este e-mail já tem senha. Use “Entrar” ou “Esqueci a senha”.', 'auth/weak-password': 'A senha precisa ter pelo menos 6 caracteres.', 'auth/too-many-requests': 'Muitas tentativas. Espere alguns minutos e tente de novo.', 'auth/network-request-failed': 'Sem internet. Verifique a conexão.' }[c] || ('Não foi possível: ' + c));
   const EQUIPE = ['direcao', 'secretaria', 'coordenacao', 'professor', 'aee', 'financeiro'], GESTAO = ['direcao', 'secretaria', 'coordenacao'];
   const COLS = ['cronograma', 'pessoas', 'alunos', 'notas', 'frequencia', 'boletins', 'comunicados', 'gastos'];
@@ -28,6 +32,11 @@
     .nv-arte:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:26px;background:#fff;clip-path:ellipse(70% 100% at 50% 100%)}
     .nv-corpo{padding:6px 26px 22px;text-align:center}
     .nv-corpo h2{margin:2px 0 2px;color:#0b2a6b;font:800 22px/1.2 Poppins,Inter,system-ui,sans-serif}.nv-corpo p{margin:4px 0 10px;color:#4a5b7d}
+    .nv-setor-t{text-align:left;font:700 12.5px Inter,system-ui;color:#5a6a8c;text-transform:uppercase;letter-spacing:.6px;margin:6px 2px 6px}
+    .nv-setores{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
+    .nv-st{display:flex;flex-direction:column;align-items:center;gap:2px;font:700 11.5px Inter,system-ui;color:#2b3d63;background:#f3f6fd;border:1.5px solid #dfe6f3;border-radius:12px;padding:8px 2px;cursor:pointer;transition:all .15s}
+    .nv-st span{font-size:19px;line-height:1.1}.nv-st:hover{border-color:#9db8ec}
+    .nv-st.on{background:#0b2a8a;color:#fff;border-color:#0b2a8a;box-shadow:0 4px 12px rgba(11,42,138,.3)}
     .nv-campo{position:relative;margin:10px 0;text-align:left}
     .nv-campo i{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-style:normal;font-size:16px;opacity:.75}
     .nv-campo input{font:inherit;width:100%;box-sizing:border-box;padding:13px 44px 13px 40px;border:1.5px solid #d3ddef;border-radius:14px;background:#f6f9ff;color:#10213f;transition:border-color .15s,box-shadow .15s,background .15s}
@@ -52,17 +61,21 @@
     const f = tela(`<h2>${AREA === 'familia' ? 'Área das Famílias' : novo ? 'Primeiro acesso' : 'Bem-vindo(a)!'}</h2>
       <p>${novo ? 'Crie a sua senha usando o e-mail que a escola cadastrou.' : AREA === 'familia' ? 'Entre com o e-mail que a escola cadastrou para você.' : 'Entre para acessar a Biblioteca Digital SEI.'}</p>
       ${msg ? `<p class="nv-erro">${esc(msg)}</p>` : ''}
+      ${novo ? '' : `<div class="nv-setor-t">Sou da…</div><div class="nv-setores">${SETORES.map(([k, ic, n]) => `<button type="button" class="nv-st${k === setorPadrao() ? ' on' : ''}" data-st="${k}"><span>${ic}</span>${n}</button>`).join('')}</div>`}
       <div class="nv-campo"><i>✉️</i><input id="nv-email" type="email" placeholder="Seu e-mail" autocomplete="email" value="${esc(localStorage.getItem('sei-ultimo-email') || '')}"></div>
       <div class="nv-campo"><i>🔒</i><input id="nv-senha" type="password" placeholder="${novo ? 'Crie uma senha (mínimo 6)' : 'Sua senha'}" autocomplete="${novo ? 'new-password' : 'current-password'}"><button type="button" class="nv-olho" data-olho="nv-senha" title="Mostrar a senha">👁️</button></div>
       ${novo ? '<div class="nv-campo"><i>🔒</i><input id="nv-senha2" type="password" placeholder="Repita a senha" autocomplete="new-password"></div>' : ''}
       <button class="nv-b g" id="nv-ok">${novo ? 'Criar minha senha' : 'Entrar'}</button>
       ${novo ? '<button class="nv-sair" id="nv-volta">‹ Já tenho senha</button>' : '<div class="nv-links"><button class="nv-sair" id="nv-novo">Primeiro acesso</button><button class="nv-sair" id="nv-esq">Esqueci a senha</button></div>'}
       <p class="nv-ou">ou</p><button class="nv-b" id="nv-google"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com o Google</button>`);
+    f.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { f.querySelectorAll('[data-st]').forEach(x => x.classList.toggle('on', x === b)); localStorage.setItem('sei-setor', b.dataset.st); });
     f.querySelectorAll('[data-olho]').forEach(b => b.onclick = () => { const i = f.querySelector('#' + b.dataset.olho); i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? '👁️' : '🙈'; });
     const em = () => f.querySelector('#nv-email').value.trim().toLowerCase(), se = () => f.querySelector('#nv-senha').value;
     f.querySelector('#nv-google').onclick = entrarGoogle;
     f.querySelector('#nv-senha').onkeydown = e => { if (e.key === 'Enter') f.querySelector('#nv-ok').click(); };
-    f.querySelector('#nv-ok').onclick = async () => {
+    const marcarSetor = () => { const on = f.querySelector('.nv-st.on'); if (on) sessionStorage.setItem('sei-setor-ir', on.dataset.st); };
+    f.querySelector('#nv-google').addEventListener('click', marcarSetor, true);
+    f.querySelector('#nv-ok').onclick = async () => { marcarSetor();
       if (!/^\S+@\S+\.\S+$/.test(em())) return telaEntrar('Digite um e-mail válido.', modo);
       localStorage.setItem('sei-ultimo-email', em());
       try {
@@ -148,6 +161,11 @@
     if (AREA !== 'livre') tela('<h2>⏳ Entrando…</h2><p>Buscando seus dados.</p>');
     const u = await perfilDe(user);
     if (!u || u.ativo === false) return AREA === 'livre' ? fechar() : telaEspera(user.email);
+    const ir = sessionStorage.getItem('sei-setor-ir'); sessionStorage.removeItem('sei-setor-ir');
+    if (ir && AREA !== 'livre') {
+      if (u.perfil !== ir && u.perfil !== 'direcao') { tela(`<h2>🔒 Setor diferente</h2><p>Você escolheu <b>${esc(NOME_P[ir] || ir)}</b>, mas a sua conta é de <b>${esc(NOME_P[u.perfil] || u.perfil)}</b>.</p><a class="nv-b g" href="${CASA[u.perfil] || 'index.html'}">Ir para ${esc(NOME_P[u.perfil] || 'a minha área')}</a><button class="nv-sair" id="nv-sair">Entrar com outra conta</button>`); fundo.querySelector('#nv-sair').onclick = () => auth.signOut(); return; }
+      if (CASA[ir] && CASA[ir] !== PAGINA) { tela(`<h2>⏳ Abrindo ${esc(NOME_P[ir])}…</h2>`); location.href = CASA[ir]; return; }
+    }
     if (AREA === 'livre' && !EQUIPE.includes(u.perfil)) return fechar();
     const certo = AREA === 'familia' ? u.perfil === 'familia' || u.perfil === 'direcao' : EQUIPE.includes(u.perfil);
     if (!certo) { tela(`<h2>🚪 Área errada</h2><p>Esta conta é de ${u.perfil === 'familia' ? '<b>família</b>' : '<b>equipe</b>'}.</p><a class="nv-b g" href="${u.perfil === 'familia' ? 'pais.html' : 'escola.html'}">Ir para a minha área</a><button class="nv-sair" id="nv-sair">Sair</button>`); fundo.querySelector('#nv-sair').onclick = () => auth.signOut(); return; }
