@@ -2097,9 +2097,11 @@ Ressalva
     p.innerHTML = trilha + `<div class="acoes"><button class="b main" id="cnImp">🖨 Imprimir / ⬇ PDF dos canhotos desta pasta</button></div><div class="cn-lista">${l.map(x => `<article class="cn-item">${canhCard(x)}<div class="acoes"><button class="b" data-verac="${x.id}">🧾 Ver o recibo</button><button class="b ghost" data-ed="${x.id}">✏️ Editar</button></div></article>`).join('')}</div>`;
     $('#cnImp').onclick = () => verPrevia({ tipo: 'recibo', canhotos: l, pasta: canh }, `Canhotos — ${canh} (${l.length})`, true);
   }
-  // folhas do diretor: ficam escondidas no site até a direção liberar ("publique as folhas do diretor")
+  // folhas do diretor: escondidas para todos; só aparecem para quem entrou com o login da Direção
   const OCULTOS = new Set(['avprof', 'avaluno', 'equipe']);
-  const meus = () => Object.entries(TIPOS).filter(([k, t]) => !OCULTOS.has(k) && t.setores.includes(SETOR) && (SETOR !== 'financeiro' || (t.fin || []).includes(fg)));
+  const ehDiretor = () => { const D = window.seiDados; return !!(D && D.nuvem && D.nuvem.usuario && D.nuvem.usuario.perfil === 'direcao'); };
+  document.addEventListener('sei-nuvem', () => { try { if (typeof tela === 'function' && document.getElementById('docs')) tela(); } catch (e) {} });
+  const meus = () => Object.entries(TIPOS).filter(([k, t]) => (!OCULTOS.has(k) || ehDiretor()) && t.setores.includes(SETOR) && (SETOR !== 'financeiro' || (t.fin || []).includes(fg)));
   let todosHor = [], profs = [], modo = null, planosTodos = [];
   async function carregar() { const t = await todos(); lista = t.filter(d => d.setor === SETOR || (TIPOS[d.tipo] && TIPOS[d.tipo].setores && !TIPOS[d.tipo].setores.includes(d.setor) && TIPOS[d.tipo].setores[0] === SETOR && ['secretaria', 'coordenacao'].includes(d.setor))).map(d => { if (d.setor !== SETOR) { d.setor = SETOR; if (SETOR === 'financeiro' && !d.grupo) d.grupo = 'rec'; } return d; }); todosHor = t.filter(d => d.tipo === 'horario'); profs = t.filter(d => d.tipo === 'professor').sort((a, b) => (a.ordem ?? a.criado ?? 0) - (b.ordem ?? b.criado ?? 0)); planosTodos = t.filter(d => d.tipo === 'plano'); tela(); }
   function tela() {
