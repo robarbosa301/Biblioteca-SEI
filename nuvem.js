@@ -17,28 +17,48 @@
   const carregar = src => new Promise((ok, erro) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => erro(new Error('não carregou ' + src)); document.head.appendChild(s); });
 
   /* ---------- tela de entrada ---------- */
-  const css = `.nv-fundo[hidden]{display:none}.nv-fundo{position:fixed;inset:0;z-index:50;background:#03144a;display:flex;align-items:center;justify-content:center;padding:16px}
-    .nv-caixa{background:#fff;border-radius:18px;max-width:420px;width:100%;padding:22px;box-shadow:0 12px 40px rgba(0,0,0,.4);text-align:center;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#10213f}
-    .nv-caixa h2{margin:6px 0 4px;color:#0b2a5b;font-size:21px}.nv-caixa p{margin:6px 0;color:#425476}
-    .nv-caixa img{width:84px}.nv-caixa input{font:inherit;width:100%;padding:10px 12px;border:1px solid #cdd8ea;border-radius:10px;margin:8px 0}
-    .nv-b{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font:700 15px system-ui,Arial;border-radius:12px;padding:11px 14px;margin:8px 0;cursor:pointer;border:1px solid #cdd8ea;background:#fff;color:#0b2a5b}
-    .nv-b.g{background:#1a73e8;color:#fff;border-color:#1a73e8}.nv-ou{color:#8a97b1;font-size:13px;margin:10px 0 2px}.nv-erro{color:#b3261e;font-weight:600}
-    .nv-sair{font:600 13px system-ui;background:none;border:0;color:#1a73e8;cursor:pointer;margin-top:8px;text-decoration:underline}`;
+  const css = `.nv-fundo[hidden]{display:none}
+    .nv-fundo{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto;
+      background:radial-gradient(1200px 600px at 15% 10%,#1f6ff0 0,transparent 60%),radial-gradient(900px 500px at 90% 95%,#19b7f0 0,transparent 55%),linear-gradient(160deg,#04185a,#0a2f9a 55%,#0b1f6b);
+      font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#10213f}
+    .nv-fundo:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.10) 1px,transparent 1.5px) 0 0/22px 22px;pointer-events:none}
+    .nv-caixa{position:relative;display:grid;grid-template-columns:1fr;background:#fff;border-radius:24px;max-width:430px;width:100%;overflow:hidden;box-shadow:0 30px 80px rgba(0,8,40,.55),0 0 0 1px rgba(255,255,255,.15);margin:auto}
+    .nv-arte{position:relative;background:linear-gradient(180deg,#012a86,#0446c4 55%,#012a86);aspect-ratio:1024/446;overflow:hidden}
+    .nv-arte img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+    .nv-arte:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:26px;background:#fff;clip-path:ellipse(70% 100% at 50% 100%)}
+    .nv-corpo{padding:6px 26px 22px;text-align:center}
+    .nv-corpo h2{margin:2px 0 2px;color:#0b2a6b;font:800 22px/1.2 Poppins,Inter,system-ui,sans-serif}.nv-corpo p{margin:4px 0 10px;color:#4a5b7d}
+    .nv-campo{position:relative;margin:10px 0;text-align:left}
+    .nv-campo i{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-style:normal;font-size:16px;opacity:.75}
+    .nv-campo input{font:inherit;width:100%;box-sizing:border-box;padding:13px 44px 13px 40px;border:1.5px solid #d3ddef;border-radius:14px;background:#f6f9ff;color:#10213f;transition:border-color .15s,box-shadow .15s,background .15s}
+    .nv-campo input:focus{outline:none;border-color:#1a5fe0;background:#fff;box-shadow:0 0 0 4px rgba(26,95,224,.15)}
+    .nv-olho{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;font-size:17px;padding:6px;opacity:.7}
+    .nv-b{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;font:700 15.5px Inter,system-ui,Arial;border-radius:14px;padding:13px 14px;margin:10px 0;cursor:pointer;border:1.5px solid #d3ddef;background:#fff;color:#0b2a5b;text-decoration:none;transition:transform .1s,box-shadow .15s}
+    .nv-b:hover{box-shadow:0 6px 16px rgba(10,40,120,.15)}.nv-b:active{transform:translateY(1px)}
+    .nv-b.g{background:linear-gradient(180deg,#ffe14d,#ffc700);color:#0b2a6b;border-color:#e8b400;box-shadow:0 6px 18px rgba(255,190,0,.35);font-size:16px}
+    .nv-b svg{width:20px;height:20px}
+    .nv-links{display:flex;justify-content:space-between;gap:8px;margin:2px 2px 0}
+    .nv-ou{display:flex;align-items:center;gap:10px;color:#8a97b1;font-size:13px;margin:12px 0 2px}.nv-ou:before,.nv-ou:after{content:"";flex:1;height:1px;background:#e1e8f4}
+    .nv-erro{color:#b3261e!important;font-weight:600;background:#fdecea;border-radius:10px;padding:8px 10px}
+    .nv-sair{font:700 13.5px Inter,system-ui;background:none;border:0;color:#1a5fe0;cursor:pointer;margin-top:6px;padding:4px}
+    .nv-rod{margin-top:14px;font-size:11.5px;color:#8a97b1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    @media (min-width:820px){.nv-caixa{max-width:470px}.nv-corpo{padding:8px 34px 24px}}`;
   let fundo = null;
-  function tela(html) { if (!fundo) { const st = document.createElement('style'); st.textContent = css; document.head.append(st); fundo = document.createElement('div'); fundo.className = 'nv-fundo'; document.body.append(fundo); } fundo.hidden = false; fundo.innerHTML = `<div class="nv-caixa"><img src="assets/docs/mascote-sei.png?v=14" alt="">${html}</div>`; return fundo; }
+  function tela(html) { if (!fundo) { const st = document.createElement('style'); st.textContent = css; document.head.append(st); fundo = document.createElement('div'); fundo.className = 'nv-fundo'; document.body.append(fundo); } fundo.hidden = false; fundo.innerHTML = `<div class="nv-caixa"><div class="nv-arte"><img src="assets/portal/login-topo.jpg?v=3" alt="Sistema de Ensino Incentivo"></div><div class="nv-corpo">${html}<div class="nv-rod">Sistema de Ensino Incentivo · São Miguel do Guamá – PA</div></div></div>`; return fundo; }
   const fechar = () => { if (fundo) fundo.hidden = true; };
   function telaEntrar(msg, modo) {
     if (AREA === 'livre') return fechar();
     const novo = modo === 'novo';
-    const f = tela(`<img src="assets/docs/logo-sei.png" alt=""><h2>${AREA === 'familia' ? 'Área das Famílias' : 'Biblioteca SEI'}</h2>
-      <p>${novo ? 'Primeiro acesso: crie a sua senha com o e-mail que a escola cadastrou.' : AREA === 'familia' ? 'Entre com o e-mail que a escola cadastrou para você.' : 'Entre com o seu e-mail e senha.'}</p>
+    const f = tela(`<h2>${AREA === 'familia' ? 'Área das Famílias' : novo ? 'Primeiro acesso' : 'Bem-vindo(a)!'}</h2>
+      <p>${novo ? 'Crie a sua senha usando o e-mail que a escola cadastrou.' : AREA === 'familia' ? 'Entre com o e-mail que a escola cadastrou para você.' : 'Entre para acessar a Biblioteca Digital SEI.'}</p>
       ${msg ? `<p class="nv-erro">${esc(msg)}</p>` : ''}
-      <input id="nv-email" type="email" placeholder="seu e-mail" autocomplete="email" value="${esc(localStorage.getItem('sei-ultimo-email') || '')}">
-      <input id="nv-senha" type="password" placeholder="${novo ? 'crie uma senha (mínimo 6 letras ou números)' : 'senha'}" autocomplete="${novo ? 'new-password' : 'current-password'}">
-      ${novo ? '<input id="nv-senha2" type="password" placeholder="repita a senha" autocomplete="new-password">' : ''}
-      <button class="nv-b g" id="nv-ok">${novo ? '✅ Criar minha senha' : '🔐 Entrar'}</button>
-      ${novo ? '<button class="nv-sair" id="nv-volta">Já tenho senha</button>' : '<div style="display:flex;justify-content:space-between;gap:8px"><button class="nv-sair" id="nv-novo">Primeiro acesso</button><button class="nv-sair" id="nv-esq">Esqueci a senha</button></div>'}
-      <p class="nv-ou">ou</p><button class="nv-b" id="nv-google">🔵 Entrar com o Google (mesmo e-mail)</button>`);
+      <div class="nv-campo"><i>✉️</i><input id="nv-email" type="email" placeholder="Seu e-mail" autocomplete="email" value="${esc(localStorage.getItem('sei-ultimo-email') || '')}"></div>
+      <div class="nv-campo"><i>🔒</i><input id="nv-senha" type="password" placeholder="${novo ? 'Crie uma senha (mínimo 6)' : 'Sua senha'}" autocomplete="${novo ? 'new-password' : 'current-password'}"><button type="button" class="nv-olho" data-olho="nv-senha" title="Mostrar a senha">👁️</button></div>
+      ${novo ? '<div class="nv-campo"><i>🔒</i><input id="nv-senha2" type="password" placeholder="Repita a senha" autocomplete="new-password"></div>' : ''}
+      <button class="nv-b g" id="nv-ok">${novo ? 'Criar minha senha' : 'Entrar'}</button>
+      ${novo ? '<button class="nv-sair" id="nv-volta">‹ Já tenho senha</button>' : '<div class="nv-links"><button class="nv-sair" id="nv-novo">Primeiro acesso</button><button class="nv-sair" id="nv-esq">Esqueci a senha</button></div>'}
+      <p class="nv-ou">ou</p><button class="nv-b" id="nv-google"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com o Google</button>`);
+    f.querySelectorAll('[data-olho]').forEach(b => b.onclick = () => { const i = f.querySelector('#' + b.dataset.olho); i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? '👁️' : '🙈'; });
     const em = () => f.querySelector('#nv-email').value.trim().toLowerCase(), se = () => f.querySelector('#nv-senha').value;
     f.querySelector('#nv-google').onclick = entrarGoogle;
     f.querySelector('#nv-senha').onkeydown = e => { if (e.key === 'Enter') f.querySelector('#nv-ok').click(); };
