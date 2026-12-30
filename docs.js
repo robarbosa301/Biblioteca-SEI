@@ -2113,12 +2113,42 @@ Ressalva
   document.addEventListener('sei-nuvem', () => { try { if (typeof tela === 'function' && document.getElementById('docs')) tela(); } catch (e) {} });
   const meus = () => Object.entries(TIPOS).filter(([k, t]) => (!OCULTOS.has(k) || ehDiretor()) && (SETOR !== 'secretaria' || !seg || (seg === 'rh') === SO_EQUIPE.includes(k)) && t.setores.includes(SETOR) && (SETOR !== 'financeiro' || (t.fin || []).includes(fg)));
   let todosHor = [], profs = [], modo = null, planosTodos = [];
+  // Folha de ponto: uma folha pronta para cada pessoa cadastrada pela Secretaria
+  let pontoSalvas = false, pontoMes = null, pontoTurnos = 'Manhã e tarde', pontoPessoas = [];
+  const P_FN = { direcao: 'Direção', secretaria: 'Secretaria', coordenacao: 'Coordenação', professor: 'Professor(a)', aee: 'Professor(a) do AEE', financeiro: 'Financeiro', apoio: 'Apoio' };
+  const P_ORD = ['direcao', 'coordenacao', 'secretaria', 'financeiro', 'professor', 'aee', 'apoio'];
+  const P_GR = { direcao: '⭐ Direção', coordenacao: '🧩 Coordenação', secretaria: '🗂️ Secretaria', financeiro: '💰 Financeiro', professor: '👩‍🏫 Professores', aee: '🤝 AEE', apoio: '🧹 Apoio' };
+  const pontoDoc = l => { const dir = pontoPessoas.find(x => x.perfil === 'direcao'); return { tipo: 'frequencia', setor: 'secretaria', seg: 'rh', mes: pontoMes, turnos: pontoTurnos, diretor: dir ? dir.nome : '', gerente: '', extras: '', data: hoje(), funcs: l.map(x => `${x.nome} — ${x.cargo || P_FN[x.perfil] || ''}`).join('\n') }; };
+  async function telaPonto() {
+    const p = $('#docs'); if (!pontoMes) { const x = new Date(); pontoMes = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; }
+    try { pontoPessoas = window.seiDados ? (await window.seiDados.listar('pessoas')) : []; } catch (e) { pontoPessoas = []; }
+    pontoPessoas = pontoPessoas.filter(x => x.ativo !== false && x.perfil !== 'familias' && x.nome).sort((a, b) => (P_ORD.indexOf(a.perfil) - P_ORD.indexOf(b.perfil)) || String(a.nome).localeCompare(String(b.nome), 'pt'));
+    const salvas = lista.filter(d => d.tipo === 'frequencia' && d.seg === 'rh').length;
+    const grupos = P_ORD.map(k => [k, pontoPessoas.filter(x => (P_ORD.includes(x.perfil) ? x.perfil : 'apoio') === k)]).filter(([, l]) => l.length);
+    p.innerHTML = `<nav class="trilha"><button class="b ghost" data-volta="seg">‹ Secretaria</button><span>›</span><b class="tr-atual">🕘 Folha de ponto</b></nav>
+      <p class="dica">Cada pessoa cadastrada na <b>Gestão Escolar › Cadastro</b> já tem a sua folha pronta, com nome e função. Escolha o mês e imprima ou baixe. Cadastrou alguém novo? A folha dele aparece aqui sozinha.</p>
+      <div class="ficha" style="margin:8px 0 12px;padding:12px 14px"><div class="g3">${lab('Mês', `<input type="month" id="ptMes" value="${pontoMes}">`)}${lab('Turnos', `<select id="ptTur">${['Manhã e tarde', 'Manhã', 'Tarde', 'Noite', 'Tarde e noite'].map(t => `<option ${t === pontoTurnos ? 'selected' : ''}>${t}</option>`).join('')}</select>`)}${lab('Já salvas', `<button class="b" data-ptsalvas="1">📁 Folhas salvas e editadas (${salvas})</button>`)}</div></div>
+      ${pontoPessoas.length ? `<div class="acoes"><b style="align-self:center">Todos (${pontoPessoas.length}, uma página por pessoa):</b><button class="b main" data-pt="imp" data-pq="*">🖨 Imprimir</button><button class="b" data-pt="pdf" data-pq="*">⬇ PDF</button><button class="b" data-pt="word" data-pq="*">⬇ Word</button><button class="b" data-pt="ver" data-pq="prof">👩‍🏫 Só professores</button><button class="b" data-pt="ver" data-pq="adm">🗂️ Só equipe</button></div>
+      ${grupos.map(([k, l]) => `<h3 style="margin:16px 0 8px;color:#fff">${P_GR[k]} <small>(${l.length})</small></h3><div class="pt-lista">${l.map(x => `<div class="pt-item" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff;color:#0b2a5b;border-radius:12px;padding:10px 12px;margin-bottom:8px"><span style="flex:1 1 220px"><b>${esc(x.nome)}</b><br><small>${esc(x.cargo || P_FN[x.perfil] || '')}</small></span><button class="b" data-pt="ver" data-pq="${x.id}">👁 Ver</button><button class="b" data-pt="imp" data-pq="${x.id}">🖨</button><button class="b" data-pt="word" data-pq="${x.id}">Word</button><button class="b" data-pt="pdf" data-pq="${x.id}">PDF</button><button class="b" data-pt="ed" data-pq="${x.id}">✏️ Editar</button></div>`).join('')}</div>`).join('')}`
+      : `<p class="dica">Ainda não há ninguém cadastrado. Cadastre os professores e funcionários em <a href="escola.html" style="color:#ffe27a">Gestão Escolar › Cadastro</a> e as folhas aparecem aqui.</p><div class="acoes"><button class="b main" data-pt="ed" data-pq="">➕ Folha em branco</button></div>`}`;
+    $('#ptMes').onchange = e => { pontoMes = e.target.value || pontoMes; }; $('#ptTur').onchange = e => { pontoTurnos = e.target.value; };
+    p.onclick = async e => { const b = e.target.closest('[data-pt],[data-ptsalvas]'); if (!b) return; e.stopPropagation();
+      if (b.dataset.ptsalvas) { pontoSalvas = true; tipo = 'frequencia'; tela(); return; }
+      const q = b.dataset.pq, l = q === '*' ? pontoPessoas : q === 'prof' ? pontoPessoas.filter(x => ['professor', 'aee'].includes(x.perfil)) : q === 'adm' ? pontoPessoas.filter(x => !['professor', 'aee'].includes(x.perfil)) : pontoPessoas.filter(x => x.id === q);
+      const d = pontoDoc(l), v = b.dataset.pt; const quem = l.length === 1 ? l[0].nome : q === 'prof' ? 'Professores' : q === 'adm' ? 'Equipe' : 'Toda a equipe';
+      if (v === 'ver') return verPrevia(d, `Folha de ponto — ${quem}`, true);
+      if (v === 'imp') return imprimir(d);
+      if (v === 'ed') { p.onclick = null; tipo = 'frequencia'; edit = d; tela(); scrollTo(0, 0); return; }
+      return baixar2(v, d); };
+  }
   async function carregar() { const t = await todos(); lista = t.filter(d => d.setor === SETOR || (TIPOS[d.tipo] && TIPOS[d.tipo].setores && !TIPOS[d.tipo].setores.includes(d.setor) && TIPOS[d.tipo].setores[0] === SETOR && ['secretaria', 'coordenacao'].includes(d.setor))).map(d => { if (d.setor !== SETOR) { d.setor = SETOR; if (SETOR === 'financeiro' && !d.grupo) d.grupo = 'rec'; } return d; }); todosHor = t.filter(d => d.tipo === 'horario'); profs = t.filter(d => d.tipo === 'professor').sort((a, b) => (a.ordem ?? a.criado ?? 0) - (b.ordem ?? b.criado ?? 0)); planosTodos = t.filter(d => d.tipo === 'plano'); tela(); }
   function tela() {
     const p = $('#docs');
     if (edit) return formulario();
     if (tipo !== 'recibo') canh = null;
     if (tipo === 'recibo' && canh) return telaCanhotos();
+    if (SETOR === 'secretaria' && seg === 'rh' && !edit && !pontoSalvas) return telaPonto();
+    $('#docs').onclick = null;
     const unico = meus().length === 1;
     if (unico) tipo = meus()[0][0];
     if (SETOR === 'horarios' && modo === 'profs') return telaProfs();
@@ -2242,6 +2272,8 @@ Ressalva
   function aviso(x) { let a = $('#aeeAviso'); if (!a) { a = document.createElement('div'); a.id = 'aeeAviso'; a.className = 'no-print'; document.body.append(a); } a.textContent = '✅ ' + x; a.hidden = false; clearTimeout(avT); avT = setTimeout(() => { a.hidden = true; }, 2500); }
   document.addEventListener('click', async e => {
     const b = e.target.closest('button,a'); if (!b) return;
+    if (b.dataset.volta === 'seg' && seg === 'rh' && pontoSalvas) { pontoSalvas = false; tipo = null; edit = null; tela(); return; }
+    if (b.dataset.volta === 'seg') pontoSalvas = false;
     if (b.dataset.t) { tipo = b.dataset.t; edit = null; tela(); scrollTo(0, 0); }
     if (b.dataset.et) { etapa = b.dataset.et; tela(); scrollTo(0, 0); }
     if (b.dataset.modo !== undefined) { modo = b.dataset.modo || null; editProf = null; tela(); scrollTo(0, 0); }
