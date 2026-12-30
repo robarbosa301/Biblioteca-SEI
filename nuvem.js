@@ -6,13 +6,18 @@
   const CFG = window.SEI_FIREBASE, D = window.seiDados; if (!CFG || !D) return;
   const V = 'assets/vendor/firebase/firebase-', VER = '-compat-10.14.1.js';
   const AREA = document.body.dataset.nuvem || 'equipe';
+  // quem pode abrir esta página (a Direção abre todas); vazio = toda a equipe. 'livre' = página aberta, sem tela de entrada
+  const PERFIS = (document.body.dataset.perfis || '').split(',').map(x => x.trim()).filter(Boolean);
+  const CASA = { direcao: 'escola.html', secretaria: 'secretaria.html', coordenacao: 'coordenacao.html', financeiro: 'financeiro.html', professor: 'aulas.html', aee: 'aee.html', familia: 'pais.html' };
+  const NOME_P = { direcao: 'Direção', secretaria: 'Secretaria', coordenacao: 'Coordenação', financeiro: 'Financeiro', professor: 'Professor(a)', aee: 'AEE', familia: 'Família' };
+  const ERRO = c => ({ 'auth/invalid-credential': 'E-mail ou senha incorretos.', 'auth/wrong-password': 'E-mail ou senha incorretos.', 'auth/user-not-found': 'Este e-mail ainda não tem senha. Toque em “Primeiro acesso”.', 'auth/invalid-email': 'Digite um e-mail válido.', 'auth/email-already-in-use': 'Este e-mail já tem senha. Use “Entrar” ou “Esqueci a senha”.', 'auth/weak-password': 'A senha precisa ter pelo menos 6 caracteres.', 'auth/too-many-requests': 'Muitas tentativas. Espere alguns minutos e tente de novo.', 'auth/network-request-failed': 'Sem internet. Verifique a conexão.' }[c] || ('Não foi possível: ' + c));
   const EQUIPE = ['direcao', 'secretaria', 'coordenacao', 'professor', 'aee', 'financeiro'], GESTAO = ['direcao', 'secretaria', 'coordenacao'];
   const COLS = ['cronograma', 'pessoas', 'alunos', 'notas', 'frequencia', 'boletins', 'comunicados', 'gastos'];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const carregar = src => new Promise((ok, erro) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => erro(new Error('não carregou ' + src)); document.head.appendChild(s); });
 
   /* ---------- tela de entrada ---------- */
-  const css = `.nv-fundo[hidden]{display:none}.nv-fundo{position:fixed;inset:0;z-index:50;background:rgba(3,20,70,.92);display:flex;align-items:center;justify-content:center;padding:16px}
+  const css = `.nv-fundo[hidden]{display:none}.nv-fundo{position:fixed;inset:0;z-index:50;background:#03144a;display:flex;align-items:center;justify-content:center;padding:16px}
     .nv-caixa{background:#fff;border-radius:18px;max-width:420px;width:100%;padding:22px;box-shadow:0 12px 40px rgba(0,0,0,.4);text-align:center;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#10213f}
     .nv-caixa h2{margin:6px 0 4px;color:#0b2a5b;font-size:21px}.nv-caixa p{margin:6px 0;color:#425476}
     .nv-caixa img{width:84px}.nv-caixa input{font:inherit;width:100%;padding:10px 12px;border:1px solid #cdd8ea;border-radius:10px;margin:8px 0}
@@ -22,14 +27,44 @@
   let fundo = null;
   function tela(html) { if (!fundo) { const st = document.createElement('style'); st.textContent = css; document.head.append(st); fundo = document.createElement('div'); fundo.className = 'nv-fundo'; document.body.append(fundo); } fundo.hidden = false; fundo.innerHTML = `<div class="nv-caixa"><img src="assets/docs/mascote-sei.png?v=14" alt="">${html}</div>`; return fundo; }
   const fechar = () => { if (fundo) fundo.hidden = true; };
-  function telaEntrar(msg) {
-    const f = tela(`<h2>${AREA === 'familia' ? 'Área das Famílias' : 'Biblioteca SEI'}</h2><p>${AREA === 'familia' ? 'Entre com o e-mail que a escola cadastrou para você.' : 'Entre com a sua conta para ver e sincronizar os dados da escola.'}</p>
-      ${msg ? `<p class="nv-erro">${esc(msg)}</p>` : ''}<button class="nv-b g" id="nv-google">🔵 Entrar com o Google</button>
-      <p class="nv-ou">ou receba um link de acesso no seu e-mail</p><input id="nv-email" type="email" placeholder="seu e-mail" autocomplete="email"><button class="nv-b" id="nv-link">✉️ Enviar link de acesso</button>`);
+  function telaEntrar(msg, modo) {
+    if (AREA === 'livre') return fechar();
+    const novo = modo === 'novo';
+    const f = tela(`<img src="assets/docs/logo-sei.png" alt=""><h2>${AREA === 'familia' ? 'Área das Famílias' : 'Biblioteca SEI'}</h2>
+      <p>${novo ? 'Primeiro acesso: crie a sua senha com o e-mail que a escola cadastrou.' : AREA === 'familia' ? 'Entre com o e-mail que a escola cadastrou para você.' : 'Entre com o seu e-mail e senha.'}</p>
+      ${msg ? `<p class="nv-erro">${esc(msg)}</p>` : ''}
+      <input id="nv-email" type="email" placeholder="seu e-mail" autocomplete="email" value="${esc(localStorage.getItem('sei-ultimo-email') || '')}">
+      <input id="nv-senha" type="password" placeholder="${novo ? 'crie uma senha (mínimo 6 letras ou números)' : 'senha'}" autocomplete="${novo ? 'new-password' : 'current-password'}">
+      ${novo ? '<input id="nv-senha2" type="password" placeholder="repita a senha" autocomplete="new-password">' : ''}
+      <button class="nv-b g" id="nv-ok">${novo ? '✅ Criar minha senha' : '🔐 Entrar'}</button>
+      ${novo ? '<button class="nv-sair" id="nv-volta">Já tenho senha</button>' : '<div style="display:flex;justify-content:space-between;gap:8px"><button class="nv-sair" id="nv-novo">Primeiro acesso</button><button class="nv-sair" id="nv-esq">Esqueci a senha</button></div>'}
+      <p class="nv-ou">ou</p><button class="nv-b" id="nv-google">🔵 Entrar com o Google (mesmo e-mail)</button>`);
+    const em = () => f.querySelector('#nv-email').value.trim().toLowerCase(), se = () => f.querySelector('#nv-senha').value;
     f.querySelector('#nv-google').onclick = entrarGoogle;
-    f.querySelector('#nv-link').onclick = async () => { const em = f.querySelector('#nv-email').value.trim().toLowerCase(); if (!/^\S+@\S+\.\S+$/.test(em)) return alert('Digite um e-mail válido.');
-      try { await auth.sendSignInLinkToEmail(em, { url: location.href.split('#')[0], handleCodeInApp: true }); localStorage.setItem('sei-email-link', em); tela(`<h2>📬 Confira seu e-mail</h2><p>Enviamos um link de acesso para <b>${esc(em)}</b>. Abra o e-mail <b>neste aparelho</b> e toque no link.</p><p style="font-size:13px">Não chegou? Veja a caixa de spam ou promoções.</p><button class="nv-sair" id="nv-volta">Voltar</button>`).querySelector('#nv-volta').onclick = () => telaEntrar(); }
-      catch (e) { telaEntrar('Não consegui enviar o link: ' + (e.code || e.message)); } };
+    f.querySelector('#nv-senha').onkeydown = e => { if (e.key === 'Enter') f.querySelector('#nv-ok').click(); };
+    f.querySelector('#nv-ok').onclick = async () => {
+      if (!/^\S+@\S+\.\S+$/.test(em())) return telaEntrar('Digite um e-mail válido.', modo);
+      localStorage.setItem('sei-ultimo-email', em());
+      try {
+        if (novo) { if (se().length < 6) return telaEntrar('A senha precisa ter pelo menos 6 caracteres.', modo); if (se() !== f.querySelector('#nv-senha2').value) return telaEntrar('As duas senhas não são iguais.', modo);
+          const r = await auth.createUserWithEmailAndPassword(em(), se()); await r.user.sendEmailVerification({ url: location.href.split('#')[0] }); }
+        else await auth.signInWithEmailAndPassword(em(), se());
+      } catch (e) { telaEntrar(ERRO(e.code || e.message), modo); }
+    };
+    if (novo) f.querySelector('#nv-volta').onclick = () => telaEntrar();
+    else {
+      f.querySelector('#nv-novo').onclick = () => telaEntrar('', 'novo');
+      f.querySelector('#nv-esq').onclick = async () => { if (!/^\S+@\S+\.\S+$/.test(em())) return telaEntrar('Digite o seu e-mail e toque de novo em “Esqueci a senha”.');
+        try { await auth.sendPasswordResetEmail(em(), { url: location.href.split('#')[0] }); tela(`<h2>📬 Confira seu e-mail</h2><p>Enviamos para <b>${esc(em())}</b> um link para criar uma senha nova.</p><p style="font-size:13px">Não chegou? Veja a caixa de spam ou promoções.</p><button class="nv-b g" id="nv-vt">Voltar para entrar</button>`); fundo.querySelector('#nv-vt').onclick = () => telaEntrar(); }
+        catch (e) { telaEntrar(ERRO(e.code || e.message)); } };
+    }
+  }
+  function telaConfirmar(user) {
+    tela(`<h2>📬 Confirme o seu e-mail</h2><p>Enviamos um link de confirmação para <b>${esc(user.email)}</b>. Abra o e-mail, toque no link e volte aqui.</p><p style="font-size:13px">Não chegou? Veja a caixa de spam ou promoções.</p>
+      <button class="nv-b g" id="nv-ja">✅ Já confirmei</button><button class="nv-b" id="nv-re">✉️ Enviar de novo</button><button class="nv-sair" id="nv-sair">Entrar com outra conta</button>`);
+    fundo.querySelector('#nv-ja').onclick = async () => { await user.reload(); if (auth.currentUser && auth.currentUser.emailVerified) { await auth.currentUser.getIdToken(true); aoEntrar(auth.currentUser); } else alert('Ainda não aparece confirmado. Toque no link do e-mail e tente de novo.'); };
+    fundo.querySelector('#nv-re').onclick = async () => { try { await user.sendEmailVerification({ url: location.href.split('#')[0] }); alert('Enviado de novo.'); } catch (e) { alert(ERRO(e.code || e.message)); } };
+    fundo.querySelector('#nv-sair').onclick = () => auth.signOut();
   }
   async function entrarGoogle() {
     const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
@@ -89,12 +124,14 @@
   }
   async function aoEntrar(user) {
     if (!user) { D.nuvem.usuario = null; parar.forEach(f => f()); parar = []; document.dispatchEvent(new Event('sei-nuvem-sair')); return telaEntrar(); }
-    if (!user.emailVerified) { await auth.signOut(); return telaEntrar('Este e-mail ainda não foi confirmado. Use o Google ou o link de acesso.'); }
-    tela('<h2>⏳ Entrando…</h2><p>Buscando seus dados.</p>');
+    if (!user.emailVerified) return AREA === 'livre' ? fechar() : telaConfirmar(user);
+    if (AREA !== 'livre') tela('<h2>⏳ Entrando…</h2><p>Buscando seus dados.</p>');
     const u = await perfilDe(user);
-    if (!u || u.ativo === false) return telaEspera(user.email);
+    if (!u || u.ativo === false) return AREA === 'livre' ? fechar() : telaEspera(user.email);
+    if (AREA === 'livre' && !EQUIPE.includes(u.perfil)) return fechar();
     const certo = AREA === 'familia' ? u.perfil === 'familia' || u.perfil === 'direcao' : EQUIPE.includes(u.perfil);
     if (!certo) { tela(`<h2>🚪 Área errada</h2><p>Esta conta é de ${u.perfil === 'familia' ? '<b>família</b>' : '<b>equipe</b>'}.</p><a class="nv-b g" href="${u.perfil === 'familia' ? 'pais.html' : 'escola.html'}">Ir para a minha área</a><button class="nv-sair" id="nv-sair">Sair</button>`); fundo.querySelector('#nv-sair').onclick = () => auth.signOut(); return; }
+    if (certo && AREA === 'equipe' && PERFIS.length && u.perfil !== 'direcao' && !PERFIS.includes(u.perfil)) { tela(`<h2>🔒 Área restrita</h2><p>A sua conta é de <b>${esc(NOME_P[u.perfil] || u.perfil)}</b> e não tem acesso a esta área.</p><a class="nv-b g" href="${CASA[u.perfil] || 'index.html'}">Ir para a minha área</a><a class="nv-b" href="index.html">Página inicial</a><button class="nv-sair" id="nv-sair">Sair</button>`); fundo.querySelector('#nv-sair').onclick = () => auth.signOut(); return; }
     D.nuvem.usuario = { email: u.email, nome: u.nome || user.displayName || u.email, perfil: u.perfil, pessoaId: u.pessoaId || '', alunos: u.alunos || [] };
     fechar(); await enviarLocais(D.nuvem.usuario).catch(() => {}); ouvir(D.nuvem.usuario);
     document.dispatchEvent(new CustomEvent('sei-nuvem', { detail: D.nuvem.usuario }));
@@ -113,7 +150,7 @@
     apagarUsuario: email => ref('usuarios', email).delete()
   };
   (async () => {
-    tela('<h2>⏳ Conectando…</h2>');
+    if (AREA !== 'livre') tela('<h2>⏳ Conectando…</h2>');
     try { await carregar(V + 'app' + VER); await carregar(V + 'auth' + VER); await carregar(V + 'firestore' + VER); }
     catch (e) { tela(`<h2>📴 Sem conexão</h2><p>Não consegui carregar a nuvem. Verifique a internet e tente de novo.</p><button class="nv-b g" onclick="location.reload()">↻ Tentar de novo</button>`); return; }
     firebase.initializeApp(CFG); auth = firebase.auth(); db = firebase.firestore();

@@ -22,9 +22,12 @@
   async function carregar() {
     await A.sincronizar();
     todas = await A.todas();
-    const ps = [...new Set([...A.professores(), ...todas.map(a => a.professor)].filter(Boolean))].sort();
+    let ps = [...new Set([...A.professores(), ...todas.map(a => a.professor)].filter(Boolean))].sort();
     const atual = A.professorAtual();
     const dc = new Set(A.doCadastro());
+    // com login na nuvem, o professor só vê o próprio diário e a própria caderneta
+    const U = window.seiDados && window.seiDados.nuvem && window.seiDados.nuvem.usuario;
+    if (U && (U.perfil === 'professor' || U.perfil === 'aee')) { const meu = A.professorAtual() || U.nome; ps.length = 0; ps.push(meu); if ($('#pfNovo')) $('#pfNovo').hidden = true; }
     $('#prof').innerHTML = ps.length ? ps.map(p => `<option value="${esc(p)}" ${p === atual ? 'selected' : ''}>${esc(p)}${dc.has(p) ? ' ✓' : ''}</option>`).join('') : '<option value="">(nenhum)</option>';
     opcoes(); desenhar();
   }
@@ -286,5 +289,6 @@
     catch (err) { alert('Este arquivo não é uma cópia de aulas da Biblioteca SEI.'); }
   };
   try { window.seiDados && window.seiDados.ouvir(ev => { if (ev && (ev.col === 'pessoas' || ev.tipo === 'usuario')) carregar(); }); } catch (e) {}
+  document.addEventListener('sei-nuvem', () => carregar());
   carregar();
 })();
