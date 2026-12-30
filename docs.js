@@ -50,6 +50,9 @@
       em: { nome: 'Ensino Médio', icone: '🔬', desc: '1ª e 2ª série e Convênio (3ª série)', turmas: ['1ª série (Médio)', '2ª série (Médio)', '3ª série (Convênio)'] },
       pv: { nome: 'Pré-vestibular', icone: '🎓', desc: 'Turmas do pré-vestibular', turmas: ['Pré-vestibular'] } });
   }
+  // Secretaria: bloco próprio da equipe (folha de ponto), fora dos segmentos de alunos
+  const SO_EQUIPE = ['frequencia', 'equipe'];
+  if (SETOR === 'secretaria') SEGS.rh = { nome: 'Folha de ponto', icone: '🕘', desc: 'Entrada e saída da equipe', turmas: [] };
   const TEM_SEG = SETOR === 'secretaria' || SETOR === 'coordenacao';
   let seg = null, segDoc = null;
   // Financeiro: o que a escola recebe (alunos), o que paga (equipe) e aluguel de salas
@@ -1320,14 +1323,21 @@ Prática e tira-dúvidas`;
   TIPOS.material.prontos = Object.keys(MAT_TURMAS).map(t => ({ nome: 'Lista de material 2027 — ' + t, sub: 'Entrega até 15/01/2027 · 2 listas por folha', dados: { ano: '2027', turma: t, itens: MAT_TURMAS[t], prazo: '2027-01-15', copias: '2' } }));
   const DSEM = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
   TIPOS.frequencia = {
-    nome: 'Frequência de funcionários', icone: '🕘', desc: 'Folha de ponto do mês (uma página por funcionário)', setores: ['secretaria', 'financeiro'], fin: ['pag'],
+    nome: 'Folha de ponto (frequência dos funcionários)', rotulo: 'Nova folha de ponto', icone: '🕘', desc: 'Entrada e saída do mês, uma página por funcionário — puxa professores e equipe do cadastro', setores: ['secretaria', 'financeiro'], fin: ['pag'],
     titulo: d => `Frequência — ${MESES[+(d.mes || '').slice(5, 7) - 1] || ''} de ${(d.mes || '').slice(0, 4)}`,
     novo: () => { const x = new Date(); return { mes: `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`, turnos: 'Manhã e tarde', data: hoje() }; },
     form: d => `<div class="g3">${lab('Mês', inp('mes', d.mes, '', 'month'))}${lab('Turnos', sel('turnos', d.turnos || 'Manhã e tarde', ['Manhã e tarde', 'Manhã', 'Tarde', 'Noite', 'Tarde e noite']))}${lab('Diretor(a)', inp('diretor', d.diretor))}</div>
       ${lab('Funcionários (um por linha: Nome — Função)', `<textarea id="funcs" data-ed="sem" rows="8" placeholder="Maria da Silva — Secretária&#10;João Souza — Porteiro">${esc(d.funcs || '')}</textarea>`, 1)}
+      <div class="acoes"><button type="button" class="b" id="fqPuxar">👥 Puxar professores e equipe do cadastro</button><select id="fqQuem"><option value="">Todos</option><option value="prof">Só professores</option><option value="adm">Só equipe (sem professores)</option></select></div>
       <div class="g2">${lab('Gerente / responsável', inp('gerente', d.gerente))}${lab('Outros dias sem expediente (ex.: 20/11, 24/12)', inp('extras', d.extras))}</div>
       <p class="dica">Sábados, domingos e feriados nacionais do mês saem marcados sozinhos.</p>`,
     campos: ['mes', 'turnos', 'diretor', 'funcs', 'gerente', 'extras', 'data'],
+    depois: async () => { const FN = { direcao: 'Direção', secretaria: 'Secretaria', coordenacao: 'Coordenação', professor: 'Professor(a)', aee: 'Professor(a) do AEE', financeiro: 'Financeiro', apoio: 'Apoio' }, ORD = ['direcao', 'coordenacao', 'secretaria', 'financeiro', 'professor', 'aee', 'apoio'];
+      const puxar = async () => { let ps = []; try { ps = window.seiDados ? await window.seiDados.listar('pessoas') : []; } catch (e) {} const q = $('#fqQuem').value;
+        ps = ps.filter(x => x.ativo !== false && x.perfil !== 'familias' && (!q || (q === 'prof') === ['professor', 'aee'].includes(x.perfil))).sort((a, b) => (ORD.indexOf(a.perfil) - ORD.indexOf(b.perfil)) || String(a.nome).localeCompare(String(b.nome), 'pt'));
+        if (!ps.length) { alert('Nenhum funcionário cadastrado ainda. Cadastre a equipe em Gestão Escolar › Cadastro.'); return; }
+        $('#funcs').value = ps.map(x => `${x.nome} — ${x.cargo || FN[x.perfil] || ''}`).join('\n'); $('#funcs').dispatchEvent(new Event('input', { bubbles: true })); };
+      $('#fqPuxar').onclick = puxar; if (!$('#funcs').value.trim()) { let n = 0; try { n = window.seiDados ? (await window.seiDados.listar('pessoas')).length : 0; } catch (e) {} if (n) puxar(); } },
     doc: d => { const [y, m] = (d.mes || '').split('-').map(Number); if (!y) return cab('FREQUÊNCIA DE FUNCIONÁRIOS');
       const nd = new Date(y, m, 0).getDate(); const fer = {}; feriadosDe(y).forEach(e => { fer[e.de] = e.tipo === 'Feriado' ? 'FERIADO' : 'PONTO FACULTATIVO'; });
       (d.extras || '').split(/[,;\s]+/).forEach(x => { const q = /^(\d{1,2})\/(\d{1,2})$/.exec(x); if (q) fer[`${y}-${q[2].padStart(2, '0')}-${q[1].padStart(2, '0')}`] = 'SEM EXPEDIENTE'; });
@@ -2101,7 +2111,7 @@ Ressalva
   const OCULTOS = new Set(['avprof', 'avaluno', 'equipe']);
   const ehDiretor = () => { const D = window.seiDados; return !!(D && D.nuvem && D.nuvem.usuario && D.nuvem.usuario.perfil === 'direcao'); };
   document.addEventListener('sei-nuvem', () => { try { if (typeof tela === 'function' && document.getElementById('docs')) tela(); } catch (e) {} });
-  const meus = () => Object.entries(TIPOS).filter(([k, t]) => (!OCULTOS.has(k) || ehDiretor()) && t.setores.includes(SETOR) && (SETOR !== 'financeiro' || (t.fin || []).includes(fg)));
+  const meus = () => Object.entries(TIPOS).filter(([k, t]) => (!OCULTOS.has(k) || ehDiretor()) && (SETOR !== 'secretaria' || !seg || (seg === 'rh') === SO_EQUIPE.includes(k)) && t.setores.includes(SETOR) && (SETOR !== 'financeiro' || (t.fin || []).includes(fg)));
   let todosHor = [], profs = [], modo = null, planosTodos = [];
   async function carregar() { const t = await todos(); lista = t.filter(d => d.setor === SETOR || (TIPOS[d.tipo] && TIPOS[d.tipo].setores && !TIPOS[d.tipo].setores.includes(d.setor) && TIPOS[d.tipo].setores[0] === SETOR && ['secretaria', 'coordenacao'].includes(d.setor))).map(d => { if (d.setor !== SETOR) { d.setor = SETOR; if (SETOR === 'financeiro' && !d.grupo) d.grupo = 'rec'; } return d; }); todosHor = t.filter(d => d.tipo === 'horario'); profs = t.filter(d => d.tipo === 'professor').sort((a, b) => (a.ordem ?? a.criado ?? 0) - (b.ordem ?? b.criado ?? 0)); planosTodos = t.filter(d => d.tipo === 'plano'); tela(); }
   function tela() {
@@ -2153,8 +2163,8 @@ Ressalva
     }
     const t = TIPOS[tipo]; const ordT = d => TURMAS.indexOf(d.turma) * 100 + ((d.classe || ' ').charCodeAt(0) % 100); const l = lista.filter(d => d.tipo === tipo && doSeg(d) && (!etapa || etapaDe(d.turma) === etapa)).sort((a, b) => tipo === 'horario' ? ordT(a) - ordT(b) : (b.data || b.ano || '').localeCompare(a.data || a.ano || '') || (b.criado || 0) - (a.criado || 0));
     const voltaTxt = etapa ? 'Etapas' : unico ? '' : seg ? SEGS[seg].nome : fs ? GRUPOS.pag.subs[fs].nome : fg ? GRUPOS[fg].nome : { secretaria: 'Secretaria', coordenacao: 'Coordenação', avisos: 'Avisos', financeiro: 'Financeiro' }[SETOR];
-    p.innerHTML = `${voltaTxt && (!unico || etapa) ? `<nav class="trilha"><button class="b ghost" data-volta="1">‹ ${esc(voltaTxt)}</button><span>›</span><b class="tr-atual">${t.icone} ${etapa ? ETAPAS[etapa].nome : t.nome}</b></nav>` : ''}
-      <div class="acoes"><button class="b main" id="novoDoc">➕ Novo ${t.nome.toLowerCase().split(' /')[0]}</button><button class="b" id="verModelo">👁 Ver modelo</button>${tipo === 'recibo' ? '<button class="b main" id="emBranco">🖨 Recibos em branco · 3 por folha</button><button class="b main" id="emBranco5">🖨 Recibos em branco · 5 por folha</button>' : ''}</div>
+    p.innerHTML = `${unico && seg && !etapa ? `<nav class="trilha"><button class="b ghost" data-volta="seg">‹ ${SETOR === 'coordenacao' ? 'Coordenação' : 'Secretaria'}</button><span>›</span><b class="tr-atual">${t.icone} ${t.nome}</b></nav>` : ''}${voltaTxt && (!unico || etapa) ? `<nav class="trilha"><button class="b ghost" data-volta="1">‹ ${esc(voltaTxt)}</button><span>›</span><b class="tr-atual">${t.icone} ${etapa ? ETAPAS[etapa].nome : t.nome}</b></nav>` : ''}
+      <div class="acoes"><button class="b main" id="novoDoc">➕ ${t.rotulo || 'Novo ' + t.nome.toLowerCase().split(' /')[0]}</button><button class="b" id="verModelo">👁 Ver modelo</button>${tipo === 'recibo' ? '<button class="b main" id="emBranco">🖨 Recibos em branco · 3 por folha</button><button class="b main" id="emBranco5">🖨 Recibos em branco · 5 por folha</button>' : ''}</div>
       ${tipo === 'recibo' ? `<button class="b cn-pasta-bt" data-canh="*">📁 Canhotos guardados <span>${l.filter(x => x.branco !== 'sim').length}</span></button>` : ''}
       ${tipo === 'recibo' && l.length ? `<div class="rc-lote"><b>🧾 Em bloco:</b> marque os recibos (☑) e imprima ou baixe todos juntos num PDF só. <span class="rc-lote-ac"><button class="b ghost" id="loteTodos">☑ Marcar todos</button><select id="loteN"><option value="3">3 por folha</option><option value="5">5 por folha</option></select><button class="b main" id="loteVer" disabled>🖨 Imprimir / ⬇ PDF em bloco (<span id="loteQt">0</span>)</button></span><small>Para um só recibo, use o botão dele: 🖨 Imprimir / ⬇ PDF. Na prévia você escolhe colorido ou preto e branco.</small></div>` : ''}
       ${t.prontos ? `<h4 class="pr-h">📌 Prontos para usar</h4><div class="cards prontos">${t.prontos.map((x, i) => `<article class="aula pronto"><div class="topo"><b>Pronto</b><span class="tag">${t.icone}</span></div><h3>${esc(x.nome)}</h3><p class="dica">${esc(x.sub || '')}</p><div class="acoes"><button class="b" data-pver="${i}">👁 Ver</button><button class="b main" data-pusar="${i}">✏️ Usar este</button></div></article>`).join('')}</div>${l.length ? '<h4 class="pr-h">Meus documentos</h4>' : ''}` : ''}
