@@ -162,7 +162,7 @@
       titulo: d => `Boletim — ${d.aluno || ''} (${d.turma || ''})`,
       novo: () => ({ ano: String(new Date().getFullYear()), turma: '6º ano', notas: {} }),
       form: d => `<div class="g3">${lab('Aluno(a)', inp('aluno', d.aluno))}${lab('Turma', sel('turma', d.turma, turmasAtuais()))}${lab('Letra / turno', inp('classe', d.classe, 'A, B, Manhã'))}</div>
-        <div class="g3">${lab('Ano', inp('ano', d.ano))}${lab('Média para aprovação', inp('minima', d.minima || '6,0'))}${lab('Data de emissão', inp('data', d.data || hoje(), '', 'date'))}</div>
+        <div class="g3">${lab('Ano', inp('ano', d.ano))}${lab('Média para aprovação', inp('minima', d.minima || '7,0'))}${lab('Data de emissão', inp('data', d.data || hoje(), '', 'date'))}</div>
         <h4>Foto do aluno</h4>${fotoCampo(d)}<h4>Notas</h4><div class="bol-puxa"><button type="button" class="b" id="bolPuxa">↻ Puxar notas e faltas da caderneta</button><small id="bolPuxaMsg">As notas e faltas lançadas na Gestão Escolar (Diário) entram sozinhas ao escolher o aluno. Tudo continua editável.</small></div><div class="tab"><table class="notas" id="notas"></table></div>${lab('Observações', txt('obs', d.obs, '', 2), 1)}`,
       campos: ['aluno', 'turma', 'classe', 'ano', 'minima', 'data', 'obs'],
       depois: async d => { ligaFoto(d); const montar = async () => { const ds = await disciplinas(v('turma')); const n = d.notas || {}; $('#notas').innerHTML = `<thead><tr><th>Disciplina</th>${COLS.map(c => `<th>${c[1]}</th>`).join('')}<th>Média</th><th>Faltas</th></tr></thead><tbody>${ds.map(x => `<tr data-d="${esc(x)}"><td>${esc(x)}</td>${COLS.map(c => `<td><input class="nt" data-c="${c[0]}" inputmode="decimal" value="${esc((n[x] || {})[c[0]] || '')}"></td>`).join('')}<td class="md">${esc(media(n[x]))}</td><td><input class="nt" data-c="faltas" inputmode="numeric" value="${esc((n[x] || {}).faltas || '')}"></td></tr>`).join('')}</tbody>`; }; await montar();
@@ -377,9 +377,10 @@
       if (a.situacao === 'Desistente') return { n: a.nome, r: 'Desistente', o: 'DESISTENTE', m: {} };
       if (a.situacao === 'Transferido') return { n: a.nome, r: 'Transferido(a)', o: 'TRANSFERIDO(A)', m: {} };
       const ns = ((((bol.find(x => x.id === a.id) || {}).anos || {})[ano]) || {}).notas || {}, m = {}; let pend = false, rep = false;
-      Object.entries(ns).forEach(([disc, d]) => { const v = ['1ª Avaliação', '2ª Avaliação', '3ª Avaliação', '4ª Avaliação'].map(k => numR(d[k])).filter(x => x !== null); if (!v.length) return;
-        const med = v.reduce((s2, x) => s2 + x, 0) / v.length, rec = [d['Recuperação Final'], d['Recuperação'], d['2ª Recuperação'], d['1ª Recuperação']].map(numR).filter(x => x !== null), sg = siglaDe(disc);
-        if (med >= 6 || (rec.length && Math.max(...rec) >= 6)) m[sg] = 'ok'; else { m[sg] = 'x'; if (rec.length) rep = true; else pend = true; } });
+      Object.entries(ns).forEach(([disc, d]) => { const g = k => numR(d[k]); const v = ['1ª Avaliação', '2ª Avaliação', '3ª Avaliação', '4ª Avaliação'].map(g).filter(x => x !== null); if (!v.length) return;
+        const sg = siglaDe(disc), med = mediaSEI(g('1ª Avaliação'), g('2ª Avaliação'), g('1ª Recuperação'), g('3ª Avaliação'), g('4ª Avaliação'), g('2ª Recuperação'), g('Recuperação Final') ?? g('Recuperação'));
+        const fezRec2 = [g('2ª Recuperação'), g('Recuperação Final'), g('Recuperação')].some(x => x !== null);
+        if (med >= 7) m[sg] = 'ok'; else { m[sg] = 'x'; if (fezRec2) rep = true; else pend = true; } });
       const r = a.situacao === 'Retido' || rep ? 'Reprovado(a)' : pend ? 'Recuperação' : Object.keys(m).length ? 'Aprovado(a)' : '';
       return { n: a.nome, r, o: '', m };
     });
@@ -1602,9 +1603,15 @@ Ressalva
   }
   const COLS = [['a1', '1ª Aval.'], ['a2', '2ª Aval.'], ['r1', '1ª Rec.'], ['a3', '3ª Aval.'], ['a4', '4ª Aval.'], ['r2', '2ª Rec.']];
   const num = s => { const n = parseFloat(String(s || '').replace(',', '.')); return isNaN(n) ? null : n; };
-  function media(n) { if (!n) return ''; const a = ['a1', 'a2', 'a3', 'a4'].map(k => num(n[k])); if (a.some(x => x === null)) return ''; // recuperação substitui a menor nota quando for maior
-    let l = [...a]; for (const r of ['r1', 'r2'].map(k => num(n[k])).filter(x => x !== null)) { const i = l.indexOf(Math.min(...l)); if (r > l[i]) l[i] = r; }
-    return (l.reduce((s, x) => s + x, 0) / 4).toFixed(1).replace('.', ','); }
+  // Regra SEI: 1ª Rec. troca a menor nota entre a 1ª e a 2ª avaliação (se for maior);
+  // 2ª Rec. troca a menor das 4 notas (se for maior). Média de aprovação: 7.
+  function mediaSEI(a1, a2, r1, a3, a4, r2, rf) { const ok = x => typeof x === 'number' && !isNaN(x);
+    let s1 = [a1, a2]; if (ok(r1) && ok(a1) && ok(a2)) { const i = a1 <= a2 ? 0 : 1; if (r1 > s1[i]) s1[i] = r1; }
+    let v = [...s1, a3, a4]; const tem = v.filter(ok); if (!tem.length) return null;
+    if (v.every(ok)) for (const r of [r2, rf]) if (ok(r)) { const i = v.indexOf(Math.min(...v)); if (r > v[i]) v[i] = r; }
+    return Math.round(v.filter(ok).reduce((s, x) => s + x, 0) / v.filter(ok).length * 10) / 10; }
+  function media(n) { if (!n) return ''; const m = mediaSEI(num(n.a1), num(n.a2), num(n.r1), num(n.a3), num(n.a4), num(n.r2));
+    if (m === null || ['a1', 'a2', 'a3', 'a4'].some(k => num(n[k]) === null)) return ''; return m.toFixed(1).replace('.', ','); }
   const lerLinha = tr => Object.fromEntries([...tr.querySelectorAll('.nt')].map(i => [i.dataset.c, i.value.trim()]));
   const lerNotas = () => Object.fromEntries([...document.querySelectorAll('#notas tbody tr')].map(tr => [tr.dataset.d, lerLinha(tr)]));
   const DIAS = d => d === 'Segunda a sábado' ? ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'] : ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta'];
@@ -1749,7 +1756,7 @@ Ressalva
   const tintaHex = (hex, a) => { const m = /^#(..)(..)(..)$/.exec(hex); if (!m) return hex; return '#' + [1, 2, 3].map(i => Math.round(255 - (255 - parseInt(m[i], 16)) * a).toString(16).padStart(2, '0')).join(''); };
   const iniciais = n => (n || '').trim().split(/\s+/).filter(w => w.length > 2 || /^[A-ZÁÉÍÓÚ]/.test(w)).map(w => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || '?';
   function docBoletim(d) {
-    const n = d.notas || {}; const ds = Object.keys(n); const min = num(d.minima) || 6;
+    const n = d.notas || {}; const ds = Object.keys(n); const min = num(d.minima) || 7;
     const medias = ds.map(x => num(media(n[x]))).filter(v => v !== null);
     const mg = medias.length ? medias.reduce((a, b) => a + b, 0) / medias.length : null;
     const faltas = ds.reduce((a, x) => a + (parseInt(n[x].faltas) || 0), 0);
@@ -1763,7 +1770,7 @@ Ressalva
         <td class="bol-st" rowspan="2"><small>MÉDIA GERAL</small><b style="color:${mg === null ? '#7a869a' : mg >= min ? '#0a9d74' : '#e53935'}">${mg === null ? '—' : mg.toFixed(1).replace('.', ',')}</b></td>
         <td class="bol-st" rowspan="2"><small>FALTAS</small><b>${faltas}</b></td>
         <td class="bol-st" rowspan="2"><small>SITUAÇÃO</small><em style="background:${sit[1]}">${sit[0]}</em></td></tr>
-        <tr><td class="bol-tags"><i>${esc(tur || '—')}</i><i>Ano letivo ${esc(d.ano || '')}</i><i>Média mínima ${esc(d.minima || '6,0')}</i></td></tr></table>
+        <tr><td class="bol-tags"><i>${esc(tur || '—')}</i><i>Ano letivo ${esc(d.ano || '')}</i><i>Média mínima ${esc(d.minima || '7,0')}</i></td></tr></table>
       <table class="bol-t"><thead><tr><th class="bd">Disciplina</th>${COLS.map(c => `<th>${c[1].replace('Aval.', 'Av.')}</th>`).join('')}<th class="bm">Média</th><th>Faltas</th><th>Situação</th></tr></thead><tbody>
       ${ds.map(x => { const m = media(n[x]); const mn = num(m); const c = corDisc(x); const st = mn === null ? ['', ''] : mn >= min ? ['Aprovado', '#0a9d74'] : ['Recuperação', '#e53935'];
         return `<tr><td class="bd"><i style="background:${c}"></i>${esc(x)}</td>${COLS.map(cc => nota(n[x][cc[0]])).join('')}<td class="bm" ${mn === null ? '' : `style="background:${mn >= min ? '#0a9d74' : '#e53935'};color:#fff"`}><b>${esc(m || '—')}</b></td><td class="bf">${esc(n[x].faltas || '0')}</td><td class="bs">${st[0] ? `<em style="color:${st[1]};border-color:${st[1]}">${st[0]}</em>` : ''}</td></tr>`; }).join('')}</tbody></table>

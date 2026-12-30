@@ -18,23 +18,27 @@
     : [['inicio', '🏠', 'Início'], ['desemp', '📊', 'Desempenho'], ['estudo', '📚', 'Estudos']];
   let filho = '', aba = (location.hash || '').slice(1) || 'inicio';
   if (!ABAS.some(([k]) => k === aba)) aba = 'inicio';
-  // média do período: as 4 avaliações; cada recuperação troca a menor nota, se for maior
-  const AV4 = ['1ª Avaliação', '2ª Avaliação', '3ª Avaliação', '4ª Avaliação'];
-  function media(n) { const v = AV4.map(k => n[k]).filter(x => typeof x === 'number'); if (!v.length) return null;
-    for (const r of ['1ª Recuperação', '2ª Recuperação', 'Recuperação']) if (typeof n[r] === 'number') { const i = v.indexOf(Math.min(...v)); if (n[r] > v[i]) v[i] = n[r]; }
-    return Math.round(v.reduce((s, x) => s + x, 0) / v.length * 10) / 10; }
+    const AV4 = ['1ª Avaliação', '2ª Avaliação', '3ª Avaliação', '4ª Avaliação'];
+  // Regra SEI: 1ª Rec. troca a menor nota entre a 1ª e a 2ª avaliação (se for maior);
+  // 2ª Rec. troca a menor das 4 notas (se for maior). Média de aprovação: 7.
+  function mediaSEI(a1, a2, r1, a3, a4, r2, rf) { const ok = x => typeof x === 'number' && !isNaN(x);
+    let s1 = [a1, a2]; if (ok(r1) && ok(a1) && ok(a2)) { const i = a1 <= a2 ? 0 : 1; if (r1 > s1[i]) s1[i] = r1; }
+    let v = [...s1, a3, a4]; const tem = v.filter(ok); if (!tem.length) return null;
+    if (v.every(ok)) for (const r of [r2, rf]) if (ok(r)) { const i = v.indexOf(Math.min(...v)); if (r > v[i]) v[i] = r; }
+    return Math.round(v.filter(ok).reduce((s, x) => s + x, 0) / v.filter(ok).length * 10) / 10; }
+  function media(n) { const g = k => typeof n[k] === 'number' ? n[k] : null; return mediaSEI(g('1ª Avaliação'), g('2ª Avaliação'), g('1ª Recuperação'), g('3ª Avaliação'), g('4ª Avaliação'), g('2ª Recuperação'), g('Recuperação')); }
   const fmtN = n => n == null ? '—' : String(n).replace('.', ',');
   const brl = v => { const n = Number(String(v || '').replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3})/g, '').replace(',', '.')); return isFinite(n) && n ? n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : (v || ''); };
 
-  // gráfico de rendimento: média de cada disciplina, com a linha da média 6
+  // gráfico de rendimento: média de cada disciplina, com a linha da média 7
   function rendimento(b) {
     const ds = Object.keys(b.notas || {}).sort(); const ms = ds.map(d => [d, media(b.notas[d] || {})]).filter(([, m]) => m != null);
     if (!ms.length) return '';
-    const geral = Math.round(ms.reduce((s, [, m]) => s + m, 0) / ms.length * 10) / 10, abaixo = ms.filter(([, m]) => m < 6);
+    const geral = Math.round(ms.reduce((s, [, m]) => s + m, 0) / ms.length * 10) / 10, abaixo = ms.filter(([, m]) => m < 7);
     return `<section class="es-sec"><h2>📈 Rendimento <small>média de cada disciplina</small></h2>
-      <div class="es-num"><div style="--c:${geral >= 6 ? '#2e7d32' : '#b3261e'}"><b>${fmtN(geral)}</b><span>média geral</span></div><div style="--c:#1e4fb8"><b>${ms.length - abaixo.length}</b><span>disciplina(s) na média</span></div><div style="--c:#b3261e"><b>${abaixo.length}</b><span>abaixo de 6</span></div></div>
-      <div class="pa-graf">${ms.map(([d, m]) => `<div class="pa-barra"><span class="pa-d">${esc(d)}</span><span class="pa-t"><i style="width:${Math.min(100, m * 10)}%;background:${m >= 8 ? '#2e7d32' : m >= 6 ? '#1e4fb8' : '#d93025'}"></i><em style="left:60%"></em></span><b style="color:${m < 6 ? '#b3261e' : '#0b2a5b'}">${fmtN(m)}</b></div>`).join('')}</div>
-      <p class="es-dica" style="margin-top:6px">A linha tracejada é a média 6. ${abaixo.length ? `${FAM ? 'Vale acompanhar de perto' : 'Capriche mais em'}: <b>${abaixo.map(([d]) => esc(d)).join(', ')}</b>.` : FAM ? 'Parabéns! Todas as disciplinas estão na média.' : 'Parabéns! Você está na média em todas as disciplinas. 🎉'}</p></section>`;
+      <div class="es-num"><div style="--c:${geral >= 7 ? '#2e7d32' : '#b3261e'}"><b>${fmtN(geral)}</b><span>média geral</span></div><div style="--c:#1e4fb8"><b>${ms.length - abaixo.length}</b><span>disciplina(s) na média</span></div><div style="--c:#b3261e"><b>${abaixo.length}</b><span>abaixo de 6</span></div></div>
+      <div class="pa-graf">${ms.map(([d, m]) => `<div class="pa-barra"><span class="pa-d">${esc(d)}</span><span class="pa-t"><i style="width:${Math.min(100, m * 10)}%;background:${m >= 8 ? '#2e7d32' : m >= 7 ? '#1e4fb8' : '#d93025'}"></i><em style="left:70%"></em></span><b style="color:${m < 6 ? '#b3261e' : '#0b2a5b'}">${fmtN(m)}</b></div>`).join('')}</div>
+      <p class="es-dica" style="margin-top:6px">A linha tracejada é a média 7. ${abaixo.length ? `${FAM ? 'Vale acompanhar de perto' : 'Capriche mais em'}: <b>${abaixo.map(([d]) => esc(d)).join(', ')}</b>.` : FAM ? 'Parabéns! Todas as disciplinas estão na média.' : 'Parabéns! Você está na média em todas as disciplinas. 🎉'}</p></section>`;
   }
   async function financeiro(a) {
     const rs = (await D.listar('recibos')).filter(r => r.alunoId === a.id).sort((p, q) => (q.data || '').localeCompare(p.data || ''));

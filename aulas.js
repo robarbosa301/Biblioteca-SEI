@@ -133,6 +133,13 @@
   }
   /* ---------- CADERNETA DIGITAL: o Diário de aula alimenta; notas e faltas vêm da Gestão Escolar ---------- */
   let cad = { turma: '', disc: '', ano: String(new Date().getFullYear()) };
+  // Regra SEI: 1ª Rec. troca a menor nota entre a 1ª e a 2ª avaliação (se for maior);
+  // 2ª Rec. troca a menor das 4 notas (se for maior). Média de aprovação: 7.
+  function mediaSEI(a1, a2, r1, a3, a4, r2, rf) { const ok = x => typeof x === 'number' && !isNaN(x);
+    let s1 = [a1, a2]; if (ok(r1) && ok(a1) && ok(a2)) { const i = a1 <= a2 ? 0 : 1; if (r1 > s1[i]) s1[i] = r1; }
+    let v = [...s1, a3, a4]; const tem = v.filter(ok); if (!tem.length) return null;
+    if (v.every(ok)) for (const r of [r2, rf]) if (ok(r)) { const i = v.indexOf(Math.min(...v)); if (r > v[i]) v[i] = r; }
+    return Math.round(v.filter(ok).reduce((s, x) => s + x, 0) / v.filter(ok).length * 10) / 10; }
   const AVS = ['1ª Avaliação', '2ª Avaliação', '1ª Recuperação', '3ª Avaliação', '4ª Avaliação', '2ª Recuperação'], AV4 = ['1ª Avaliação', '2ª Avaliação', '3ª Avaliação', '4ª Avaliação'];
   // mesmo nome de disciplina escrito de jeitos diferentes (Português = Língua Portuguesa)
   const nD = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^lingua /, '').replace(/^(portugues|lp)$/, 'portuguesa').replace(/^ingles$/, 'inglesa').replace(/^artes$/, 'arte').trim();
@@ -171,7 +178,8 @@
   }
   function htmlCaderneta(d, paraArquivo) {
     const nt = (al, av) => { const n = d.notas.find(x => x.av === av); const v = n && n.valores ? n.valores[al.id] : undefined; return v === undefined ? '' : String(v).replace('.', ','); };
-    const media = al => { const v = AV4.map(av => { const n = d.notas.find(x => x.av === av); return n && n.valores ? n.valores[al.id] : undefined; }).filter(x => x !== undefined); return v.length ? (Math.round(v.reduce((s, x) => s + x, 0) / v.length * 10) / 10).toString().replace('.', ',') : ''; };
+    const nota = (al, av) => { const n = d.notas.find(x => x.av === av); const v = n && n.valores ? n.valores[al.id] : undefined; return typeof v === 'number' ? v : null; };
+    const media = al => { const m = mediaSEI(...['1ª Avaliação', '2ª Avaliação', '1ª Recuperação', '3ª Avaliação', '4ª Avaliação', '2ª Recuperação'].map(av => nota(al, av))); return m === null ? '' : String(m).replace('.', ','); };
     const faltas = al => d.freq.filter(x => (x.faltas || []).includes(al.id)).length;
     const th = 'style="background:#0b2a6b;color:#ffffff;border:1px solid #c9d6ec;padding:4px 5px;font-size:9pt;text-align:left;word-wrap:break-word"', td = 'style="border:1px solid #c9d6ec;padding:4px 6px;font-size:9.5pt;vertical-align:top"', tdc = 'style="border:1px solid #c9d6ec;padding:4px 6px;font-size:9.5pt;text-align:center"';
     const h3 = t => `<h3 style="color:#0b2a6b;font-size:12pt;margin:14px 0 6px;border-bottom:3px solid #ffd21c;padding-bottom:2px">${t}</h3>`;
