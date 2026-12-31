@@ -2242,7 +2242,7 @@ Ressalva
     // prévia ao vivo
     let pvT = null, pvN = 0;
     const escalaPv = () => { const box = $('#pvBox'), pag = $('#pvPag'); if (!box || !pag) return; const k = box.clientWidth / pag.offsetWidth; pag.style.transform = `scale(${k})`; box.style.height = Math.ceil(pag.offsetHeight * k) + 'px'; };
-    const atualizaPv = async () => { const meu = ++pvN; try { const d = JSON.parse(JSON.stringify(edit)); Object.assign(d, ler(t.campos)); if (t.extra) t.extra(d);
+    const atualizaPv = async () => { const meu = ++pvN; if (!edit) return; try { const d = JSON.parse(JSON.stringify(edit)); Object.assign(d, ler(t.campos)); if (t.extra) t.extra(d);
         if (window.seiFolha) await prepFolha(d); if (meu !== pvN || !$('#pvPag')) return; segDoc = d.seg || null; nCab = 0; const pag = $('#pvPag');
         pag.innerHTML = via1(t.doc(d)); pag.style.setProperty('--pvfundo', FOLHA && FOLHA.fundo ? `url(${FOLHA.fundo})` : 'none');
         await Promise.all([...pag.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))); escalaPv(); } catch (e) { console.warn('prévia', e); } };
