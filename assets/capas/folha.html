@@ -1,0 +1,117 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Folha · Educação Infantil · SEI</title><style>
+@font-face{font-family:F;src:url(Fredoka.ttf);font-weight:300 700}
+@font-face{font-family:B;src:url(Baloo.ttf);font-weight:400 800}
+@font-face{font-family:P;src:url(Poppins-Bold.ttf)}
+*{box-sizing:border-box}body{margin:0}
+@page{size:A4;margin:0}
+@media print{html,body{width:210mm;height:297mm;overflow:hidden}.pg{transform:scale(.6401);transform-origin:0 0}}
+body.pb .pg{filter:grayscale(1) contrast(1.08) brightness(1.04)}
+.cont{position:absolute;left:34px;right:34px;top:132px;bottom:24px;display:flex;flex-direction:column;gap:18px;overflow:hidden}
+.cont .tx{font:500 38px/1.45 F;color:#0b2a8a;white-space:pre-wrap;word-break:break-word}
+.cont .im{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.cont .im img{max-width:100%;max-height:100%;object-fit:contain}
+.enun b{font:600 30px F;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg{position:relative;width:1240px;height:1754px;overflow:hidden;font-family:F;color:#0b2a8a;background:#fff}
+.ab{position:absolute}
+.ficha{position:absolute;left:60px;right:60px;top:356px;height:150px;background:#fff;border-radius:28px;box-shadow:0 12px 26px rgba(0,40,110,.22);display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:1fr 1fr;padding:16px 30px;gap:6px 34px;z-index:6}
+.cp{display:flex;align-items:center;gap:12px;font:700 29px F;color:#0b2a8a;white-space:nowrap}
+.cp .ic{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:0 0 46px}.cp .ic img{width:34px}
+.cp span.l{flex:1;border-bottom:4px dotted #8fb3ea;height:28px}
+.pill{font:700 32px F;border-radius:30px;padding:2px 22px;color:#0b2a8a}
+.area{position:absolute;left:56px;right:56px;top:540px;bottom:120px;background:#fff;border-radius:34px}
+.enun{position:absolute;left:28px;right:28px;top:24px;min-height:84px;border-radius:22px;background:#f2f7ff;border:4px solid #cfe0ff;display:flex;align-items:center;gap:16px;padding:10px 22px;font:700 30px F;color:#0b2a8a}.enun i{flex:1;border-bottom:4px dotted #9bbbe8;height:30px}.enun img{width:58px}
+.rod{position:absolute;left:0;right:0;bottom:16px;text-align:center;font:20px P}
+.linhas{position:absolute;left:30px;right:30px;top:130px;bottom:30px;background:repeating-linear-gradient(transparent 0 78px,#dbe8fb 78px 81px)}
+</style></head><body><div class="pg" id="pg"></div><script>
+const q=new URLSearchParams(location.search),D=q.get('d')||'A',K=q.get('k')||'atv',T=q.get('t')||'Pré II',VAZIO=q.get('vazio')==='1';
+let EN='',CT='',IMG='';
+if(!VAZIO){try{const o=JSON.parse(localStorage.getItem('sei-folha-ei-txt')||'{}');EN=o.e||'';CT=o.c||'';if(q.get('img')==='1')IMG=localStorage.getItem('sei-folha-ei-img')||''}catch(e){}}
+if(q.get('pb')==='1')document.body.classList.add('pb');
+const escH=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pg=document.getElementById('pg');
+const COR=['#ffd23f','#7fe0ff','#ff9ec4','#a6f07a','#ffb36b','#c7a6ff'];
+const TAR=K==='tar', TXT=TAR?'Tarefa de casa':'Atividade', FR=TAR?'Capriche e mostre para a família!':'Hora de aprender brincando!';
+// ---------- peças da cena ----------
+const quadro=(x,y,w,h)=>{const sz=TAR?Math.min(84,w/8.2):Math.min(104,w/5.6);const cx=w/2;
+ const giz=(d,tx,ty,s=1,o=.55)=>`<g transform="translate(${tx} ${ty}) scale(${s})" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="${o}">${d}</g>`;
+ const sol='<circle cx="0" cy="0" r="14"/>'+Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return `<path d="M${Math.cos(a)*20} ${Math.sin(a)*20} L${Math.cos(a)*30} ${Math.sin(a)*30}"/>`}).join('');
+ const estrela='<path d="M0 -18 L5 -6 L18 -6 L8 2 L12 15 L0 7 L-12 15 L-8 2 L-18 -6 L-5 -6 Z"/>';
+ const coracao='<path d="M0 14 C -20 0, -14 -16, 0 -6 C 14 -16, 20 0, 0 14 Z"/>';
+ const casa='<path d="M-18 4 L0 -14 L18 4 M-13 0 V18 H13 V0 M-4 18 V8 H4 V18"/>';
+ const nuvem='<path d="M-24 8 C -30 -4, -16 -12, -8 -6 C -4 -18, 14 -16, 14 -4 C 26 -6, 28 10, 16 10 Z"/>';
+ return `<div class="ab" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:3">
+  <div style="position:absolute;inset:0;border-radius:18px;background:linear-gradient(#d9a066,#b97a3f);box-shadow:0 10px 18px rgba(0,30,80,.35),inset 0 2px 0 rgba(255,255,255,.4)"></div>
+  <div style="position:absolute;left:16px;right:16px;top:16px;bottom:30px;border-radius:8px;background:radial-gradient(ellipse at 40% 30%,#3b8a58,#245f3c 70%,#1d4f32);overflow:hidden">
+   <svg width="${w-32}" height="${h-46}" style="position:absolute;left:0;top:0">
+    ${giz(sol,42,42,.9,.6)}${giz(estrela,w-76,36,.9,.6)}${giz(casa,w-130,40,.8,.45)}${giz(coracao,34,h-74,.8,.5)}${giz(nuvem,w-150,h-72,.9,.45)}
+    <text x="58" y="${h-62}" font-family="F" font-weight="600" font-size="24" fill="#fff" opacity=".45">ABC</text><text x="${w-110}" y="${h-62}" font-family="F" font-weight="600" font-size="24" fill="#fff" opacity=".45">1 2 3</text>
+   </svg>
+   <svg width="${w-32}" height="${sz*1.25}" style="position:absolute;left:0;top:${(h-46)/2-sz*0.95}px;overflow:visible"><g font-family="F" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke-linejoin="round">
+    <text x="${cx-16}" y="${sz}" font-size="${sz}" stroke="#163f27" stroke-width="12" fill="#163f27" transform="translate(0,5)">${TXT}</text>
+    <text x="${cx-16}" y="${sz}" font-size="${sz}" stroke="#fff" stroke-width="6">${[...TXT].map((c,i)=>`<tspan fill="${c===' '?'none':COR[i%COR.length]}">${c}</tspan>`).join('')}</text></g></svg>
+   <div style="position:absolute;left:0;right:0;top:${(h-46)/2+sz*0.42}px;text-align:center;font:600 ${Math.min(28,w/21)}px F;color:#fff;opacity:.92;letter-spacing:.5px">${FR}</div>
+  </div>
+  <div style="position:absolute;left:10px;right:10px;bottom:6px;height:22px;border-radius:6px;background:linear-gradient(#c98b4b,#9c6530);box-shadow:0 4px 6px rgba(0,0,0,.25)"></div>
+  <div style="position:absolute;left:${w*0.18}px;bottom:24px;width:46px;height:12px;border-radius:6px;background:#fff;transform:rotate(-4deg)"></div>
+  <div style="position:absolute;left:${w*0.18+56}px;bottom:24px;width:34px;height:12px;border-radius:6px;background:#ffd23f"></div>
+  <div style="position:absolute;left:${w*0.18+96}px;bottom:24px;width:30px;height:12px;border-radius:6px;background:#ff9ec4;transform:rotate(6deg)"></div>
+  <div style="position:absolute;left:${w*0.62}px;bottom:24px;width:70px;height:22px;border-radius:5px;background:linear-gradient(#5c7cff 0 45%,#e9e2d0 45%);box-shadow:0 2px 3px rgba(0,0,0,.3)"></div>
+  <img src="3d-red_apple.webp" style="position:absolute;right:${w*0.07}px;bottom:24px;width:${Math.min(62,h*0.19)}px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))">
+ </div>`};
+// mascote sentado de verdade: o quadril fica na altura do topo dos livros e os pés tocam o chão
+const sentado=(x,chao,H)=>{const W=H*900/1273, assento=H*0.275, bw=W*1.06;
+ return `<div class="ab" style="left:${x}px;top:${chao-H}px;width:${bw}px;height:${H}px;z-index:4">
+  <div style="position:absolute;left:-4%;right:-4%;bottom:-10px;height:22px;border-radius:50%;background:radial-gradient(rgba(10,30,80,.38),rgba(10,30,80,0) 70%)"></div>
+  <svg style="position:absolute;left:0;bottom:0;overflow:visible" width="${bw}" height="${assento}" viewBox="0 0 200 80" preserveAspectRatio="none"><g stroke="#0b2a8a" stroke-width="4" stroke-linejoin="round">
+   <rect x="2" y="42" width="196" height="36" rx="8" fill="#ff4d6d"/><rect x="14" y="49" width="164" height="22" rx="4" fill="#fff4e0"/>
+   <rect x="10" y="4" width="182" height="38" rx="8" fill="#ffc400"/><rect x="22" y="11" width="150" height="24" rx="4" fill="#fff4e0"/></g></svg>
+  <img src="mascote-sentado.webp" style="position:absolute;left:${(bw-W)/2}px;bottom:0;height:${H}px;filter:drop-shadow(0 8px 8px rgba(0,30,90,.35))">
+ </div>`};
+const bloco=(l,c,x,y,sz,rot=0)=>`<svg class="ab" style="left:${x}px;top:${y}px;overflow:visible;z-index:4" width="${sz}" height="${sz}" viewBox="0 0 100 100"><g transform="rotate(${rot} 50 50)" stroke="#0b2a8a" stroke-width="5" stroke-linejoin="round"><rect x="8" y="8" width="84" height="84" rx="12" fill="${c}"/><rect x="20" y="20" width="60" height="60" rx="7" fill="#fff"/><text x="50" y="70" font-family="F" font-weight="700" font-size="50" fill="${c}" stroke="none" text-anchor="middle">${l}</text></g></svg>`;
+const potinho=(x,y,sz)=>`<svg class="ab" style="left:${x}px;top:${y}px;overflow:visible;z-index:4" width="${sz}" height="${sz*1.3}" viewBox="0 0 100 130"><g stroke="#0b2a8a" stroke-width="5" stroke-linejoin="round">${[['#ff4d6d',-14,22],['#ffc400',-4,10],['#5ec430',6,16],['#2f80ff',14,26],['#7b4dff',0,30]].map(([c,a,t])=>`<g transform="rotate(${a} 50 120)"><rect x="42" y="${t}" width="16" height="70" fill="${c}"/><path d="M42 ${t} L50 ${t-16} L58 ${t} Z" fill="${c}"/></g>`).join('')}<path d="M14 62 H86 L78 124 H22 Z" fill="#ffd6e0"/><path d="M18 80 H82" stroke="#ff4d6d"/><text x="50" y="112" font-family="F" font-weight="700" font-size="22" fill="#0b2a8a" stroke="none" text-anchor="middle">SEI</text></g></svg>`;
+const img3d=(n,x,chao,w,r=0,z=4)=>`<div class="ab" style="left:${x}px;top:${chao-w}px;width:${w}px;height:${w}px;z-index:${z}"><div style="position:absolute;left:10%;right:10%;bottom:-6px;height:12px;border-radius:50%;background:radial-gradient(rgba(10,30,80,.35),rgba(10,30,80,0) 70%)"></div><img src="3d-${n}.webp" style="position:absolute;inset:0;width:100%;transform:rotate(${r}deg)"></div>`;
+// cantinho sob a logo: mochila, potinho de lápis e blocos ABC (tudo apoiado no chão)
+const cantinho=(x,chao,k=1)=>img3d('backpack',x,chao,104*k)+potinho(x+104*k,chao-88*k,68*k)+bloco('A','#ff4d6d',x+176*k,chao-58*k,58*k,-4)+bloco('B','#2f80ff',x+232*k,chao-58*k,58*k,3)+bloco('C','#5ec430',x+204*k,chao-112*k,56*k,-6);
+// ---------- ficha, corpo ----------
+const ICB=['#fff3c4','#e3f2ff','#ffe3ec','#e6f8dc'], PILL={A:'#ffe27a',B:'#ffd23f',C:'#bfe0ff'}[D];
+const ficha=(st='')=>`<div class="ficha" style="${st}">
+ <div class="cp"><span class="ic" style="background:${ICB[0]}"><img src="3d-star.webp"></span>Nome:<span class="l"></span></div>
+ <div class="cp"><span class="ic" style="background:${ICB[1]}"><img src="3d-sun_with_face.webp"></span>Data:<span class="l" style="flex:0 0 46px"></span>/<span class="l" style="flex:0 0 46px"></span>/<span class="l" style="flex:0 0 70px"></span></div>
+ <div class="cp"><span class="ic" style="background:${ICB[2]}"><img src="3d-red_apple.webp"></span>Professor(a):<span class="l"></span></div>
+ <div class="cp"><span class="ic" style="background:${ICB[3]}"><img src="3d-teddy_bear.webp"></span>Turma: <b class="pill" style="background:${PILL}">${T}</b></div></div>`;
+const recado=(x,r,b)=>TAR?`<div class="ab" style="left:${x}px;right:${r}px;bottom:${b}px;height:150px;border-radius:24px;background:#eef6ff;border:4px dashed #7aa7e8;display:grid;grid-template-columns:1.5fr 1fr;z-index:2">
+ <div style="padding:14px 22px;font:700 26px F;border-right:4px dashed #7aa7e8"><img src="3d-blue_heart.webp" style="width:30px;vertical-align:-6px"> Recado para a família:<div style="margin-top:20px;border-bottom:3px dotted #9bbbe8"></div><div style="margin-top:34px;border-bottom:3px dotted #9bbbe8"></div></div>
+ <div style="padding:14px 22px;font:700 26px F;text-align:center"><img src="3d-pencil.webp" style="width:30px;vertical-align:-6px"> Visto do responsável<div style="margin:56px 10px 0;border-bottom:3px solid #0b2a8a"></div></div></div>`:'';
+const area=(st,extra='')=>{const tem=CT||IMG;return `<div class="area" style="${st}"><div class="enun"><img src="3d-pencil.webp">Enunciado:${VAZIO?'':EN?`<b>${escH(EN)}</b>`:'<i></i>'}</div>${tem?'':extra}${tem?`<div class="cont" style="${TAR?'bottom:190px':''}">${CT?`<div class="tx">${escH(CT)}</div>`:''}${IMG?`<div class="im"><img src="${IMG}"></div>`:''}</div>`:''}</div>`};
+const rod=c=>`<div class="rod" style="color:${c}">Sistema de Ensino Incentivo • Educação Infantil • São Miguel do Guamá – PA</div>`;
+const CH=344; // linha do chão
+let h='';
+if(D==='A'){ // sala de aula azul
+ h=`<div class="ab" style="left:0;right:0;top:0;height:440px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 40px,transparent 40px 80px),linear-gradient(180deg,#5aa8ff,#2f7dff)"></div>
+  <div class="ab" style="left:0;right:0;top:${CH-26}px;height:122px;background:linear-gradient(#ffd99a,#f2b866);box-shadow:inset 0 6px 0 #fff3dc"></div>
+  <div class="ab" style="left:0;right:0;top:440px;bottom:0;background:linear-gradient(#f4f9ff,#eaf4ff)"></div>
+  <img class="ab" src="../docs/logo-sei.png" style="left:34px;top:20px;width:300px;z-index:3;filter:drop-shadow(0 6px 8px rgba(0,30,90,.35))">
+  ${cantinho(30,CH)}${sentado(352,CH,300)}${quadro(590,22,620,310)}
+  ${ficha()}${area('border:6px solid #fff;box-shadow:0 0 0 8px #5aa8ff,0 18px 30px rgba(0,40,110,.15)')}${recado(90,90,150)}${rod('#5a7bb5')}`;}
+if(D==='C'){ // sala ensolarada
+ h=`<div class="ab" style="left:0;right:0;top:0;height:440px;overflow:hidden;background:linear-gradient(180deg,#ffb300,#ffd23f 70%,#ffe27a)"><div class="ab" style="left:50%;top:-1000px;width:2400px;height:2400px;margin-left:-1200px;background:repeating-conic-gradient(rgba(255,255,255,.3) 0 7.5deg,transparent 7.5deg 15deg);border-radius:50%"></div></div>
+  <div class="ab" style="left:0;right:0;top:${CH-26}px;height:122px;background:linear-gradient(#ff8a3d,#ff7a00);box-shadow:inset 0 6px 0 #ffd0a8"></div>
+  <div class="ab" style="left:0;right:0;top:${CH+48}px;height:48px;background:#1e74ff"></div>
+  <div class="ab" style="left:0;right:0;top:440px;bottom:0;background:#fff8e8"></div>
+  <img class="ab" src="../docs/logo-sei.png" style="left:34px;top:20px;width:300px;z-index:3;filter:drop-shadow(0 6px 8px rgba(140,80,0,.35))">
+  ${cantinho(30,CH)}${sentado(352,CH,300)}${quadro(590,22,620,310)}
+  ${ficha()}${area('border:6px solid #fff;box-shadow:0 0 0 8px #ff7a00,0 0 0 14px #fff,0 0 0 22px #1e74ff')}${recado(100,100,150)}${rod('#b0702a')}`;}
+if(D==='B'){ // caderno
+ const C2=300;
+ h=`<div class="ab" style="inset:0;background:#0b2a8a"></div>
+  <div class="ab" style="left:110px;top:40px;right:40px;bottom:50px;background:#fffdf6;border-radius:26px;box-shadow:0 14px 0 #061a5c;overflow:hidden">
+   <div style="position:absolute;left:0;right:0;top:0;height:${C2-40-20}px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 40px,transparent 40px 80px),linear-gradient(135deg,#2f7dff,#0b3fae)"></div>
+   <div style="position:absolute;left:0;right:0;top:${C2-40-20}px;height:110px;background:linear-gradient(#ffd99a,#f2b866);box-shadow:inset 0 6px 0 #fff3dc"></div>
+   <div style="position:absolute;left:96px;top:${C2+60}px;bottom:0;width:4px;background:#ff8fa3"></div></div>
+  <div class="ab" style="left:58px;top:90px;bottom:90px;width:110px;display:flex;flex-direction:column;justify-content:space-between;z-index:7">${'<i style="display:block;height:30px;border-radius:18px;background:linear-gradient(#e9eef8,#9aa7c0);box-shadow:0 4px 0 #061a5c"></i>'.repeat(14)}</div>
+  <img class="ab" src="../docs/logo-sei.png" style="left:190px;top:52px;width:230px;z-index:3;filter:drop-shadow(0 6px 8px rgba(0,10,50,.45))">
+  ${cantinho(186,C2,.78)}${sentado(434,C2,240)}${quadro(630,56,550,250)}
+  ${ficha('left:220px;right:80px;top:312px')}${area('left:220px;right:80px;top:496px;border:5px solid #cfe0ff','<div class="linhas"></div>')}${recado(240,100,150)}
+  <div class="rod" style="color:#9fb6ea;bottom:10px">Sistema de Ensino Incentivo • Educação Infantil • São Miguel do Guamá – PA</div>`;}
+pg.innerHTML=h;
+Promise.all([document.fonts.ready,...[...document.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r}))]).then(()=>{document.body.dataset.pronto=1;try{parent.postMessage({folhaPronta:1},'*')}catch(e){}if(q.get('imprimir')==='1')setTimeout(()=>print(),400)});
+</script></body></html>

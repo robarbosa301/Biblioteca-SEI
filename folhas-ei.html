@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Folhas da Educação Infantil · SEI</title><meta name="description" content="Folhas de atividade e tarefa de casa da Educação Infantil do Sistema de Ensino Incentivo: editar no site, baixar em Word e PDF.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b2a5b">
+<link rel="stylesheet" href="aulas.css?v=3-aval">
+<link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="assets/portal/apple-touch-icon.png?v=2">
+<style>
+.cp-wrap{max-width:1180px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:860px){.cp-wrap{grid-template-columns:minmax(0,1fr)}.cp-prev{position:static;order:-1;width:min(100%,420px);justify-self:center}}
+.cp-box{background:#fff;border-radius:16px;padding:16px 18px;color:#1d2b4f;box-shadow:0 8px 22px rgba(0,10,40,.25)}
+.cp-box h2{margin:0 0 10px;font-size:1.05rem;color:#0b2a6b}
+.cp-box h2+p{margin:-4px 0 10px;color:#5a6b8c;font-size:.92rem}
+.cp-est{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.cp-est button{border:3px solid #dbe6f7;border-radius:12px;padding:6px;background:#f6f9ff;cursor:pointer;font:700 .9rem system-ui;color:#0b2a6b;display:flex;flex-direction:column;gap:6px;align-items:center}
+.cp-est button img{width:100%;aspect-ratio:1240/1754;object-fit:cover;border-radius:6px;display:block}
+.cp-est button.on{border-color:#1a73e8;background:#e8f1ff;box-shadow:0 0 0 3px rgba(26,115,232,.2)}
+.cp-tog{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.cp-tog button{border:2px solid #dbe6f7;border-radius:12px;padding:10px;background:#f6f9ff;cursor:pointer;font:700 .95rem system-ui;color:#0b2a6b}
+.cp-tog button.on{border-color:#1a73e8;background:#1a73e8;color:#fff}
+.cp-g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}
+.cp-box label{display:flex;flex-direction:column;gap:4px;font:700 .88rem system-ui;color:#0b2a6b}
+.cp-box input,.cp-box select{min-width:0;width:100%;box-sizing:border-box;font:15px system-ui;padding:9px 10px;border:1px solid #b9cce6;border-radius:9px}
+.cp-foto{border:2px dashed #9dbbe8;border-radius:14px;padding:12px;margin-bottom:14px;background:#f7fbff}
+.cp-foto[hidden],.cp-box label[hidden]{display:none}
+.cp-foto .lin{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.cp-foto input[type=range]{padding:0}
+.cp-bt{display:flex;flex-wrap:wrap;gap:8px}
+.cp-bt button,.cp-bt label.bt{font:700 15px system-ui;padding:10px 14px;border-radius:10px;border:1px solid #b9cce6;background:#fff;color:#0b2a6b;cursor:pointer}
+.cp-bt .main{background:#1a73e8;color:#fff;border-color:#1a73e8}
+.cp-dica{font-size:.86rem;color:#5a6b8c;margin:10px 0 0;line-height:1.45}
+.cp-prev{position:sticky;top:12px}
+.cp-pv{position:relative;width:100%;aspect-ratio:1240/1754;border-radius:12px;overflow:hidden;background:#e9f1ff;box-shadow:0 10px 26px rgba(0,10,40,.35)}
+.cp-pv iframe{position:absolute;left:0;top:0;width:1240px;height:1754px;border:0;transform-origin:0 0}
+.cp-msg{min-height:1.2em;font:700 .9rem system-ui;color:#0b7a3e;margin-top:8px}
+.fo-txt textarea{width:100%;box-sizing:border-box;font:16px system-ui;padding:10px;border:1px solid #b9cce6;border-radius:9px;min-height:150px;resize:vertical}
+.fo-img{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}
+.cp-box label.ck{flex-direction:row;align-items:center;gap:8px;margin:4px 0 14px}.cp-box label.ck input{width:auto}
+</style>
+</head>
+<body>
+<header class="no-print">
+  <a class="b" href="index.html">‹ Biblioteca</a>
+  <h1>📝 Folhas da Educação Infantil <small>Atividade e Tarefa de casa</small></h1>
+  <a class="b" href="capas.html">📒 Capas</a>
+</header>
+<main class="cp-wrap">
+  <section class="cp-box">
+    <h2>1. Tipo de folha</h2>
+    <div class="cp-tog" id="tipo"><button data-k="atv" class="on">✏️ Atividade</button><button data-k="tar">🏠 Tarefa de casa</button></div>
+    <h2>2. Escolha o estilo</h2>
+    <div class="cp-est" id="est">
+      <button data-d="A" class="on"><img src="assets/capas/prev-folha-atvA.jpg" alt="Estilo Céu azul">Céu azul</button>
+      <button data-d="B"><img src="assets/capas/prev-folha-atvB.jpg" alt="Estilo Caderno espiral">Caderno espiral</button>
+      <button data-d="C"><img src="assets/capas/prev-folha-atvC.jpg" alt="Estilo Sol e cores">Sol e cores</button>
+    </div>
+    <h2>3. Turma</h2>
+    <div class="cp-g2">
+      <label>Turma<select id="tur"><option>Maternal</option><option>Pré I</option><option selected>Pré II</option><option value="__">Outra…</option></select></label>
+      <label id="outraL" hidden>Nome da turma<input id="outra" maxlength="14" placeholder="Ex.: Pré II B"></label>
+    </div>
+    <h2>4. Conteúdo (opcional)</h2>
+    <p>Escreva aqui ou deixe em branco para a criança fazer à mão.</p>
+    <div class="fo-txt">
+      <label>Enunciado<input id="en" maxlength="90" placeholder="Ex.: Pinte as figuras que começam com a letra A."></label>
+      <label style="margin-top:10px">Texto da atividade<textarea id="ct" placeholder="Escreva a atividade, palavras para copiar, perguntas…"></textarea></label>
+    </div>
+    <div class="fo-img cp-bt"><label class="bt">🖼 Colocar imagem (desenho para pintar, figura…)<input type="file" id="arq" accept="image/*" hidden></label><button type="button" id="tirar">Tirar a imagem</button></div>
+    <label class="ck"><input type="checkbox" id="pb"> Imprimir em preto e branco</label>
+    <h2>5. Baixar ou imprimir</h2>
+    <div class="cp-bt">
+      <button class="main" id="imp">🖨 Imprimir / salvar PDF (A4)</button>
+      <button id="word">⬇ Word (editar no Word)</button>
+      <button id="limpar">Limpar texto</button>
+    </div>
+    <div class="cp-msg" id="msg"></div>
+    <p class="cp-dica"><b>PDF:</b> toque em “Imprimir / salvar PDF” e escolha <b>Salvar como PDF</b>, papel <b>A4</b>, margens <b>nenhuma</b> e <b>gráficos de fundo</b> ligados.<br>
+    <b>Word:</b> o cabeçalho e a moldura vêm como fundo da página, e o enunciado e o texto vêm prontos para editar. A imagem não vai para o Word: lá, use <b>Inserir › Imagem</b>.<br>
+    O texto e a imagem ficam guardados só neste aparelho.</p>
+  </section>
+  <section class="cp-prev">
+    <div class="cp-pv" id="pv"><iframe id="fr" title="Prévia da folha" loading="eager"></iframe></div>
+  </section>
+</main>
+<script src="assets/vendor/jszip.min.js"></script>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var st = { d: 'A', k: 'atv' }, fr = $('#fr'), KI = 'sei-folha-ei-img', KT = 'sei-folha-ei-txt';
+  try { var o = JSON.parse(localStorage.getItem('sei-folha-ei-op') || 'null'); if (o) { st.d = o.d || 'A'; st.k = o.k || 'atv'; if (o.t) $('#tur').value = o.t; if (o.o) $('#outra').value = o.o; $('#pb').checked = !!o.pb; } } catch (e) {}
+  try { var tx = JSON.parse(localStorage.getItem(KT) || '{}'); $('#en').value = tx.e || ''; $('#ct').value = tx.c || ''; } catch (e) {}
+  var turma = function () { return $('#tur').value === '__' ? ($('#outra').value.trim() || 'Turma') : $('#tur').value; };
+  var temImg = function () { try { return !!localStorage.getItem(KI); } catch (e) { return false; } };
+  var url = function (extra) {
+    return 'assets/capas/folha.html?d=' + st.d + '&k=' + st.k + '&t=' + encodeURIComponent(turma()) + ($('#pb').checked ? '&pb=1' : '') + (temImg() ? '&img=1' : '') + (extra || '') + '&n=' + Date.now();
+  };
+  var esc = function () { fr.style.transform = 'scale(' + ($('#pv').clientWidth / 1240) + ')'; };
+  var tm = null;
+  function atualizar() {
+    document.querySelectorAll('#est button').forEach(function (b) { b.classList.toggle('on', b.dataset.d === st.d); b.querySelector('img').src = 'assets/capas/prev-folha-' + st.k + b.dataset.d + '.jpg'; });
+    document.querySelectorAll('#tipo button').forEach(function (b) { b.classList.toggle('on', b.dataset.k === st.k); });
+    $('#outraL').hidden = $('#tur').value !== '__';
+    try { localStorage.setItem('sei-folha-ei-op', JSON.stringify({ d: st.d, k: st.k, t: $('#tur').value, o: $('#outra').value, pb: $('#pb').checked })); localStorage.setItem(KT, JSON.stringify({ e: $('#en').value, c: $('#ct').value })); } catch (e) {}
+    clearTimeout(tm); tm = setTimeout(function () { fr.src = url(); }, 250); esc();
+  }
+  $('#est').onclick = function (e) { var b = e.target.closest('button'); if (b) { st.d = b.dataset.d; atualizar(); } };
+  $('#tipo').onclick = function (e) { var b = e.target.closest('button'); if (b) { st.k = b.dataset.k; atualizar(); } };
+  ['#tur', '#outra', '#en', '#ct', '#pb'].forEach(function (s) { $(s).addEventListener('input', atualizar); });
+  $('#arq').onchange = function (e) {
+    var f = e.target.files[0]; e.target.value = ''; if (!f) return; $('#msg').textContent = 'Preparando a imagem…';
+    var img = new Image(); img.onload = function () {
+      var k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
+      try { localStorage.setItem(KI, c.toDataURL('image/jpeg', 0.88)); $('#msg').textContent = 'Imagem colocada.'; } catch (er) { $('#msg').textContent = 'A imagem é grande demais para guardar. Tente outra.'; }
+      atualizar();
+    }; img.onerror = function () { $('#msg').textContent = 'Não consegui abrir essa imagem.'; }; img.src = URL.createObjectURL(f);
+  };
+  $('#tirar').onclick = function () { try { localStorage.removeItem(KI); } catch (e) {} $('#msg').textContent = 'Imagem retirada.'; atualizar(); };
+  $('#limpar').onclick = function () { $('#en').value = ''; $('#ct').value = ''; atualizar(); };
+  $('#imp').onclick = function () { atualizar(); var w = window.open(url('&imprimir=1'), '_blank'); if (!w) location.href = url('&imprimir=1'); };
+  var SLUG = { 'Maternal': 'maternal', 'Pré I': 'pre-i', 'Pré II': 'pre-ii' };
+  var xe = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  // posições (px da folha 1240x1754 → twips: 1px = 9,6 twips)
+  var POS = { A: { l: 106, r: 106, t: 592, ind: 262 }, C: { l: 106, r: 106, t: 592, ind: 262 }, B: { l: 270, r: 130, t: 548, ind: 262 } };
+  var tw = function (px) { return Math.round(px * 9.6); };
+  var cinza = function (buf) { return new Promise(function (ok, no) { var im = new Image(); im.onload = function () { var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; var g = c.getContext('2d'); g.filter = 'grayscale(1) contrast(1.08) brightness(1.04)'; g.drawImage(im, 0, 0); if (g.filter === 'none') { var d = g.getImageData(0, 0, c.width, c.height), a = d.data; for (var i = 0; i < a.length; i += 4) { var y = .3 * a[i] + .59 * a[i + 1] + .11 * a[i + 2]; a[i] = a[i + 1] = a[i + 2] = y; } g.putImageData(d, 0, 0); } c.toBlob(function (b) { b.arrayBuffer().then(ok); }, 'image/jpeg', .88); }; im.onerror = no; im.src = URL.createObjectURL(new Blob([buf], { type: 'image/jpeg' })); }); };
+  $('#word').onclick = async function () {
+    var t = turma(), sl = SLUG[t];
+    if (!sl) { $('#msg').textContent = 'O Word pronto existe para Maternal, Pré I e Pré II. Para outra turma, use “Imprimir / salvar PDF”.'; return; }
+    $('#msg').textContent = 'Montando o Word…';
+    try {
+      var img = await (await fetch('assets/capas/word-folha/' + st.k + '-' + st.d + '-' + sl + '.jpg?v=1')).arrayBuffer();
+      if ($('#pb').checked) img = await cinza(img);
+      var p = POS[st.d], W = 7560000, H = 10692000, z = new JSZip();
+      var M = { t: tw(p.t), r: tw(p.r), b: tw(st.k === 'tar' ? 330 : 150), l: tw(p.l) };
+      var run = function (txt, sz, bold) { return '<w:r><w:rPr><w:rFonts w:ascii="Arial Rounded MT Bold" w:hAnsi="Arial Rounded MT Bold" w:cs="Arial"/>' + (bold ? '<w:b/>' : '') + '<w:color w:val="0B2A8A"/><w:sz w:val="' + sz + '"/></w:rPr><w:t xml:space="preserve">' + xe(txt) + '</w:t></w:r>'; };
+      var paras = '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:ind w:left="' + tw(p.ind) + '"/></w:pPr>' + run($('#en').value || ' ', 30, true) + '</w:p>';
+      var linhas = $('#ct').value.split('\n');
+      paras += linhas.map(function (l, i) { return '<w:p><w:pPr><w:spacing w:before="' + (i ? 0 : tw(70)) + '" w:after="60" w:line="440" w:lineRule="auto"/></w:pPr>' + run(l, 36) + '</w:p>'; }).join('');
+      z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+      z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+      z.file('word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdImg" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/folha.jpg"/></Relationships>');
+      z.file('word/media/folha.jpg', img);
+      z.file('word/document.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr><w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="0" behindDoc="1" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV><wp:extent cx="' + W + '" cy="' + H + '"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="1" name="Folha"/><wp:cNvGraphicFramePr/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="folha.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + W + '" cy="' + H + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p>' + paras + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="' + M.t + '" w:right="' + M.r + '" w:bottom="' + M.b + '" w:left="' + M.l + '" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>');
+      var blob = await z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (st.k === 'tar' ? 'Tarefa-de-casa-' : 'Atividade-') + t.replace(/\s+/g, '-') + ($('#pb').checked ? '-PB' : '') + '.docx'; document.body.append(a); a.click(); a.remove();
+      $('#msg').textContent = 'Word baixado.';
+    } catch (e) { $('#msg').textContent = 'Não consegui montar o Word agora. Tente de novo.'; }
+  };
+  addEventListener('resize', esc); atualizar();
+})();
+</script>
+<script src="offline.js?v=3"></script>
+</body>
+</html>
