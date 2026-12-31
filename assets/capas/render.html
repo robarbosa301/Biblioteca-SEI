@@ -1,0 +1,163 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=1240"><title>Capa do caderno · SEI</title><meta name="robots" content="noindex"><style>
+@font-face{font-family:F;src:url(Fredoka.ttf);font-weight:300 700}
+@font-face{font-family:B;src:url(Baloo.ttf);font-weight:400 800}
+@font-face{font-family:P;src:url(Poppins-Bold.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#fff}
+@page{size:A4;margin:0}
+@media print{html,body{width:210mm;height:297mm;overflow:hidden}.pg{transform:scale(.6401);transform-origin:0 0}}
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:repeating-linear-gradient(45deg,#f3f8ff 0 22px,#e8f1ff 22px 44px);border:6px dashed #8fb3ea;border-radius:inherit;color:#5a7bb5;font:700 44px F;text-align:center}
+.ph i{font-style:normal;font-size:120px;line-height:1}
+.fimg{width:100%;height:100%;display:block;object-fit:cover}
+.pg{position:relative;width:1240px;height:1754px;overflow:hidden;font-family:F}
+.e{position:absolute;font-family:'Noto Color Emoji';line-height:1}
+.ab{position:absolute}
+.rod{position:absolute;left:0;right:0;bottom:20px;text-align:center;font:22px P}
+/* ===== A: Arco-íris ===== */
+.A{background:radial-gradient(circle at 50% 30%,#ffffff 0,#dff3ff 40%,#9fd8ff 100%)}
+.A .bol{position:absolute;inset:0;background:radial-gradient(circle,rgba(30,116,255,.10) 3px,transparent 3.5px) 0 0/44px 44px}
+.A .foto{position:absolute;left:170px;top:690px;width:900px;height:635px;background:#fff;padding:26px 26px 90px;border-radius:14px;transform:rotate(-3deg);box-shadow:0 30px 50px rgba(0,40,110,.28)}
+.A .foto .img{width:100%;height:100%;border-radius:8px;background-size:100% 100%;background-position:center}
+.A .foto .leg{position:absolute;left:0;right:0;bottom:18px;text-align:center;font:700 44px B;color:#0b2a8a}
+.fita{position:absolute;width:190px;height:58px;background:rgba(255,214,0,.85);box-shadow:0 3px 6px rgba(0,0,0,.12)}
+.A .grama{position:absolute;left:-40px;right:-40px;bottom:0;height:300px;background:#62bd3c;border-radius:55% 45% 0 0/40% 40% 0 0}
+.A .grama2{position:absolute;left:-40px;right:-40px;bottom:0;height:230px;background:#4aa82c;border-radius:40% 60% 0 0/50% 50% 0 0}
+.selo{position:absolute;display:flex;align-items:center;justify-content:center;flex-direction:column;border-radius:50%;color:#fff;text-align:center}
+/* ===== B: Caderno ===== */
+.B{background:#0b2a8a}
+.B .doo{position:absolute;inset:0;opacity:.13}
+.B .papel{position:absolute;left:120px;top:60px;right:60px;bottom:60px;background:#fffdf6;border-radius:24px;box-shadow:0 20px 0 #061a5c;background-image:repeating-linear-gradient(transparent 0 58px,#cfe0ff 58px 61px);overflow:hidden}
+.B .papel:before{content:"";position:absolute;left:110px;top:0;bottom:0;width:4px;background:#ff8fa3}
+.B .esp{position:absolute;left:62px;top:110px;bottom:110px;width:120px;display:flex;flex-direction:column;justify-content:space-between}
+.B .esp i{display:block;height:34px;border-radius:20px;background:linear-gradient(#e9eef8,#9aa7c0);box-shadow:0 4px 0 #061a5c;width:120px}
+.B .foto{position:absolute;left:250px;top:750px;width:860px;height:547px;border-radius:30px;padding:18px;background:conic-gradient(#ff3d7f 0 12.5%,#ffb300 0 25%,#7ccf2b 0 37.5%,#1e74ff 0 50%,#ff3d7f 0 62.5%,#ffb300 0 75%,#7ccf2b 0 87.5%,#1e74ff 0);box-shadow:0 18px 30px rgba(0,30,90,.25)}
+.B .foto .img{width:100%;height:100%;border-radius:18px;background-size:100% 100%;background-position:center;border:8px solid #fff}
+/* ===== C: Jardim do sol ===== */
+.C{background:linear-gradient(180deg,#ffcf3f 0%,#ffe27a 30%,#bdeaff 62%,#7fd0ff 100%)}
+.C .raios{position:absolute;left:50%;top:430px;width:2600px;height:2600px;margin:-1300px 0 0 -1300px;background:repeating-conic-gradient(rgba(255,255,255,.28) 0 7.5deg,transparent 7.5deg 15deg);border-radius:50%}
+.C .foto{position:absolute;left:50%;top:668px;width:1150px;height:700px;margin-left:-575px;border-radius:50%;background:radial-gradient(ellipse,#ffffff 55%,#e3f3ff 100%);box-shadow:0 0 0 18px #ff7a00,0 0 0 34px #fff,0 0 0 50px #1e74ff,0 30px 60px rgba(0,40,110,.3)}
+.C .foto .img{position:absolute;left:50%;top:50%;width:850px;height:521px;margin:-260px 0 0 -425px;border-radius:34px;z-index:2;background-size:100% 100%;background-position:center;box-shadow:0 0 0 10px #fff,0 0 0 16px #ffc400,0 14px 30px rgba(0,40,110,.25);overflow:hidden}
+.C .onda{position:absolute;left:0;right:0;bottom:0;height:430px;z-index:4}
+.C .fotoOv{position:absolute;left:50%;top:690px;width:980px;height:660px;margin-left:-490px;border-radius:50%;padding:22px;box-sizing:border-box;background:#fff;box-shadow:0 0 0 18px #ff7a00,0 0 0 34px #fff,0 0 0 50px #1e74ff,0 30px 60px rgba(0,40,110,.3)}
+.C .fotoE{position:absolute;left:130px;top:672px;width:980px;height:761px;border-radius:50%;background-size:100% 100%;box-shadow:0 0 0 18px #ff7a00,0 0 0 34px #fff,0 0 0 50px #1e74ff,0 30px 60px rgba(0,40,110,.3);z-index:1}
+.C .fotoE2{position:absolute;left:45px;top:668px;width:1150px;height:700px;border-radius:50%;overflow:hidden;z-index:2;background:linear-gradient(#a9dcff,#d7efff 60%)}
+</style></head><body><div class="pg" id="pg"></div>
+<script>
+const q=new URLSearchParams(location.search), D=q.get('d')||'A', T=(q.get('t')||'Pré II').replace(/[<>&]/g,''), FOTO=q.get('f')==='1', ANO=(q.get('a')||'2027').replace(/[^0-9]/g,'').slice(0,4)||'2027';
+let SRC=''; try{SRC=localStorage.getItem('sei-capa-foto')||''}catch(e){} if(q.get('vazio')==='1')SRC='';
+const PX=+(q.get('px')||50), PY=+(q.get('py')||40), Z=Math.max(1,+(q.get('z')||1));
+const TK=n=>T.length>8?Math.round(n*8/T.length):n;
+const fotoTag=()=>SRC?`<img class="fimg" src="${SRC}" style="object-position:${PX}% ${PY}%;transform:scale(${Z});transform-origin:${PX}% ${PY}%">`:`<div class="ph"><i>📷</i>Coloque aqui a foto da turma</div>`;
+const pg=document.getElementById('pg'); pg.classList.add(D);
+const COR=['#1e74ff','#ffb300','#7ccf2b','#ff3d7f','#ff7a00','#8a4dff'];
+const arco=(txt,size,stroke)=>`<svg viewBox="0 0 1240 ${size*1.25}" width="1240" style="display:block;overflow:visible"><g font-family="F" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke-linejoin="round">
+  <text x="620" y="${size}" font-size="${size}" stroke="#0b2a8a" stroke-width="${stroke+16}" fill="#0b2a8a" transform="translate(0,10)">${txt}</text>
+  <text x="620" y="${size}" font-size="${size}" stroke="#0b2a8a" stroke-width="${stroke+16}" fill="#0b2a8a">${txt}</text>
+  <text x="620" y="${size}" font-size="${size}" stroke="#fff" stroke-width="${stroke}">${[...txt].map((c,i)=>`<tspan fill="${c===' '?'none':COR[i%COR.length]}">${c}</tspan>`).join('')}</text></g></svg>`;
+const linha=(txt,size,cor='#0b2a8a',st='#fff',sw=22)=>`<svg viewBox="0 0 1240 ${size*1.2}" width="1240" style="display:block;overflow:visible"><text x="620" y="${size}" font-family="F" font-weight="700" font-size="${size}" text-anchor="middle" fill="${cor}" stroke="${st}" stroke-width="${sw}" style="paint-order:stroke" stroke-linejoin="round">${txt}</text></svg>`;
+const conteudo=(img,w,W,H)=>FOTO?`<div class="img" style="position:relative;overflow:hidden">${fotoTag()}</div>`:`<div class="img" style="background:${img};position:relative">${cheiaHTML(W,H,'Oba! Hora de aprender!')}</div>`;
+const ident=`<div style="font:700 34px F;color:#0b2a8a;line-height:1"><div style="display:flex;gap:12px;align-items:flex-end;margin:0 0 26px">Nome:<span style="flex:1;border-bottom:4px dashed #7aa7e8"></span></div><div style="display:flex;gap:12px;align-items:flex-end">Professor(a):<span style="flex:1;border-bottom:4px dashed #7aa7e8"></span></div></div>`;
+
+const livros=(w)=>`<svg viewBox="0 0 400 230" width="${w}" style="display:block;overflow:visible"><g stroke="#0b2a8a" stroke-width="7" stroke-linejoin="round">
+ <rect x="20" y="150" width="360" height="70" rx="14" fill="#ff4d6d"/><rect x="40" y="162" width="300" height="46" rx="6" fill="#fff4e0"/><path d="M60 175h250M60 192h250" stroke="#e7c9a0" stroke-width="4"/>
+ <rect x="45" y="85" width="320" height="68" rx="14" fill="#ffc400"/><rect x="65" y="97" width="265" height="44" rx="6" fill="#fff4e0"/><path d="M85 110h220M85 127h220" stroke="#e7c9a0" stroke-width="4"/>
+ <rect x="30" y="22" width="330" height="66" rx="14" fill="#2f80ff" transform="rotate(-3 195 55)"/><rect x="52" y="34" width="270" height="42" rx="6" fill="#fff4e0" transform="rotate(-3 195 55)"/></g>
+ <text x="200" y="66" font-family="F" font-weight="700" font-size="30" fill="#0b2a8a" text-anchor="middle" transform="rotate(-3 195 55)">ABC 123</text></svg>`;
+const balao=(txt,fs)=>`<div style="position:absolute;z-index:3;background:#fff;border:6px solid #0b2a8a;border-radius:40px;padding:14px 26px;font:700 ${fs}px/1.1 F;color:#0b2a8a;box-shadow:0 8px 0 rgba(11,42,138,.25);white-space:nowrap">${txt}<span style="position:absolute;bottom:-30px;right:60px;width:0;height:0;border:18px solid transparent;border-top:24px solid #0b2a8a"></span><span style="position:absolute;bottom:-19px;right:63px;width:0;height:0;border:15px solid transparent;border-top:20px solid #fff"></span></div>`;
+// mascote sentado nos livros, com contorno de adesivo, balão e brilhos
+const cena=(w,txt='Vamos aprender brincando!')=>{const k=w/400;return `<div style="position:relative;width:${w}px;height:${Math.round(700*k)}px">
+ <div style="position:absolute;left:${20*k}px;top:${60*k}px;width:${360*k}px;height:${360*k}px;border-radius:50%;background:radial-gradient(rgba(255,230,90,.85),rgba(255,230,90,0) 70%)"></div>
+ <div style="position:absolute;left:0;bottom:0">${livros(w)}</div>
+ <img src="st-sentado.webp" style="position:absolute;left:${40*k}px;bottom:${145*k}px;width:${320*k}px;filter:drop-shadow(0 ${10*k}px ${8*k}px rgba(0,30,90,.35))">
+ <span class="e" style="left:${-10*k}px;top:${170*k}px;font-size:${60*k}px">✨</span><span class="e" style="right:${-5*k}px;top:${110*k}px;font-size:${55*k}px">⭐</span><span class="e" style="right:${10*k}px;bottom:${215*k}px;font-size:${70*k}px;transform:rotate(25deg)">🖍️</span>
+ ${txt?`<div style="position:absolute;left:${-150*k}px;top:${-30*k}px">${balao(txt,Math.round(30*k))}</div>`:''}</div>`};
+
+const bloco=(l,c,x,y,sz,rot=0)=>`<svg style="position:absolute;left:${x}px;top:${y}px;overflow:visible" width="${sz}" height="${sz}" viewBox="0 0 100 100"><g transform="rotate(${rot} 50 50)" stroke="#0b2a8a" stroke-width="5" stroke-linejoin="round"><path d="M20 30 L50 15 L80 30 L50 45 Z" fill="#fff" opacity=".55"/><rect x="12" y="22" width="76" height="70" rx="10" fill="${c}"/><rect x="22" y="32" width="56" height="50" rx="6" fill="#fff"/><text x="50" y="74" font-family="F" font-weight="700" font-size="44" fill="${c}" stroke="none" text-anchor="middle">${l}</text></g></svg>`;
+const potinho=(x,y,sz)=>`<svg style="position:absolute;left:${x}px;top:${y}px;overflow:visible" width="${sz}" height="${sz*1.3}" viewBox="0 0 100 130"><g stroke="#0b2a8a" stroke-width="5" stroke-linejoin="round">${[['#ff4d6d',-14,22],['#ffc400',-4,10],['#5ec430',6,16],['#2f80ff',14,26],['#7b4dff',0,30]].map(([c,a,t])=>`<g transform="rotate(${a} 50 120)"><rect x="42" y="${t}" width="16" height="70" fill="${c}"/><path d="M42 ${t} L50 ${t-16} L58 ${t} Z" fill="${c}"/></g>`).join('')}<path d="M14 62 H86 L78 124 H22 Z" fill="#ffd6e0"/><path d="M18 80 H82" stroke="#ff4d6d"/><text x="50" y="112" font-family="F" font-weight="700" font-size="22" fill="#0b2a8a" stroke="none" text-anchor="middle">SEI</text></g></svg>`;
+const balao2=(x,y,sz,c)=>`<svg style="position:absolute;left:${x}px;top:${y}px;overflow:visible" width="${sz}" height="${sz*1.6}" viewBox="0 0 60 96"><path d="M30 58 C 26 70, 36 78, 30 96" fill="none" stroke="#0b2a8a" stroke-width="2.5"/><ellipse cx="30" cy="30" rx="24" ry="29" fill="${c}" stroke="#0b2a8a" stroke-width="4"/><ellipse cx="21" cy="19" rx="6" ry="9" fill="#fff" opacity=".6"/><path d="M26 58 L34 58 L30 64 Z" fill="${c}" stroke="#0b2a8a" stroke-width="3"/></svg>`;
+// moldura cheia: cena 3D integrada — todos no mesmo chão, com sombra e luz
+const pe=(nome,W,H,x,base,sz,o={})=>{const w=sz*H;return `<div style="position:absolute;left:${x*W}px;bottom:${(1-base)*H}px;width:${w}px;${o.z?'z-index:'+o.z:''}">
+  ${o.sombra===false?'':`<div style="position:absolute;left:12%;right:12%;bottom:${-w*0.05}px;height:${w*0.12}px;border-radius:50%;background:radial-gradient(rgba(10,30,80,.38),rgba(10,30,80,0) 70%)"></div>`}
+  <img src="3d-${nome}.webp" style="position:relative;display:block;width:100%;${o.flip?'transform:scaleX(-1);':''}${o.rot?'transform:rotate('+o.rot+'deg)'+(o.flip?' scaleX(-1)':'')+';':''}"></div>`};
+const bebe=(W,H,x,base,sz,img,flip,z=5)=>`<div style="position:absolute;left:${x*W}px;bottom:${(1-base)*H}px;width:${sz*H*0.8}px;z-index:${z}">
+  <div style="position:absolute;left:8%;right:8%;bottom:${-sz*H*0.03}px;height:${sz*H*0.1}px;border-radius:50%;background:radial-gradient(rgba(10,30,80,.4),rgba(10,30,80,0) 70%)"></div>
+  <img src="${img}" style="position:relative;display:block;width:100%;${flip?'transform:scaleX(-1)':''};filter:drop-shadow(0 3px 3px rgba(0,20,70,.3))"></div>`;
+const cheiaHTML=(W,H,txt)=>{
+ const mw=H*0.44;
+ return `<div style="position:absolute;inset:0;overflow:hidden;border-radius:inherit;background:radial-gradient(ellipse at 50% 25%,#ffffff 0,#e3f3ff 45%,#bfe1ff 100%)">
+  <div style="position:absolute;left:-10%;right:-10%;bottom:0;height:${H*0.42}px;border-radius:50% 50% 0 0/${H*0.1}px ${H*0.1}px 0 0;background:linear-gradient(#ffe7a8,#ffcf6a)"></div>
+  <div style="position:absolute;left:50%;bottom:${H*0.01}px;width:${W*0.9}px;height:${H*0.36}px;margin-left:${-W*0.45}px;border-radius:50%;background:repeating-conic-gradient(from 0deg at 50% 50%,#ff8fa3 0 30deg,#ffd23f 30deg 60deg,#7ccf2b 60deg 90deg,#5aa8ff 90deg 120deg);opacity:.55"></div>
+  ${pe('balloon',W,H,0.03,0.2,0.16,{sombra:false,rot:-12})}${pe('balloon',W,H,0.17,0.13,0.12,{sombra:false,rot:-4})}${pe('balloon',W,H,0.8,0.16,0.13,{sombra:false,rot:8})}${pe('balloon',W,H,0.9,0.22,0.15,{sombra:false,rot:14})}${pe('abacus',W,H,0.66,0.2,0.12,{sombra:false,rot:-8})}${pe('parrot',W,H,0.67,0.36,0.11,{sombra:false})}${pe('hedgehog',W,H,0.27,0.84,0.12,{z:4,flip:true})}
+  ${pe('giraffe',W,H,-0.03,0.72,0.56,{flip:true})}
+  ${pe('elephant',W,H,0.75,0.72,0.38)}${pe('monkey',W,H,0.82,0.42,0.2,{sombra:false})}
+  <div style="position:absolute;left:${W*0.3}px;top:${H*0.03}px;width:${W*0.36}px;height:${H*0.3}px;border-radius:14px;background:linear-gradient(#2f7a4a,#1f5c36);border:${H*0.018}px solid #c98b4b;box-shadow:0 8px 14px rgba(0,30,90,.3);font:700 ${H*0.07}px F;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;text-shadow:0 0 2px rgba(255,255,255,.4)"><span style="margin-top:-${H*0.075}px;font-size:${H*0.05}px">Hora de aprender!</span><span style="font-size:${H*0.045}px;color:#ffe27a;margin-top:${H*0.012}px">A B C · 1 2 3</span></div>
+  ${pe('owl',W,H,0.27,0.1,0.11,{sombra:false})}
+  <div style="position:absolute;left:${(W-mw)/2}px;bottom:${H*0.29}px;width:${mw}px;z-index:2">
+    <div style="position:absolute;left:-4%;right:-4%;bottom:-${H*0.018}px;height:${H*0.05}px;border-radius:50%;background:radial-gradient(rgba(10,30,80,.4),rgba(10,30,80,0) 70%)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:-${H*0.075}px;height:${H*0.09}px;border-radius:0 0 50% 50%/0 0 ${H*0.03}px ${H*0.03}px;background:linear-gradient(90deg,#0a2470,#2f7dff 45%,#0b2a8a)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:-${H*0.012}px;height:${H*0.05}px;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#9cc8ff,#3d86ff 70%)"></div>
+    <img src="mascote-sentado.webp" style="position:relative;display:block;height:${H*0.44}px;margin:0 auto;filter:drop-shadow(0 ${H*0.01}px ${H*0.01}px rgba(0,20,70,.35))">
+  </div>
+  ${pe('zebra',W,H,0.0,0.84,0.22,{z:4,flip:true})}${pe('baby_chick',W,H,0.2,0.85,0.12,{z:4})}${pe('hatching_chick',W,H,0.69,0.85,0.11,{z:4})}${pe('hippopotamus',W,H,0.78,0.84,0.21,{z:4})}
+  ${pe('penguin',W,H,-0.02,1.0,0.17,{z:5})}${pe('tiger',W,H,0.1,1.0,0.2,{z:5,flip:true})}${pe('teddy_bear',W,H,0.24,1.0,0.16,{z:5})}${pe('chipmunk',W,H,0.37,1.01,0.16,{z:5,flip:true})}
+  ${pe('dog',W,H,0.52,1.01,0.17,{z:5})}${pe('rabbit',W,H,0.65,1.0,0.15,{z:5})}${pe('cat',W,H,0.77,1.0,0.19,{z:5})}${pe('duck',W,H,0.9,1.0,0.14,{z:5,flip:true})}
+  ${pe('sparkles',W,H,0.25,0.42,0.07,{sombra:false})}${pe('star',W,H,0.71,0.45,0.06,{sombra:false})}</div>`};
+// troca os emojis chapados pelos desenhos 3D (mesmo estilo do mascote)
+const MAP3D={'🌞':'sun_with_face','✏️':'pencil','🌼':'blossom','🌷':'tulip','🦋':'butterfly','🌻':'sunflower','🎨':'artist_palette','🖍️':'crayon','⭐':'star','🌟':'glowing_star','✨':'sparkles','🌈':'rainbow','🚀':'rocket','💙':'blue_heart','🧸':'teddy_bear','🍎':'red_apple','🧩':'puzzle_piece'};
+function trocar3D(){document.querySelectorAll('.e').forEach(e=>{const k=e.textContent.trim();if(!MAP3D[k])return;const fs=parseFloat(getComputedStyle(e).fontSize);e.innerHTML=`<img src="3d-${MAP3D[k]}.webp" style="width:${fs*1.15}px;display:block">`;e.style.filter='drop-shadow(0 6px 6px rgba(0,30,90,.25))';});
+ document.querySelectorAll('.leg,div').forEach(d=>{if(d.children.length===0&&/💙|🚀/.test(d.textContent)){d.innerHTML=d.innerHTML.replace('💙','<img src="3d-blue_heart.webp" style="height:1em;vertical-align:-.12em">').replace('🚀','<img src="3d-rocket.webp" style="height:1.1em;vertical-align:-.2em">');}});}
+let h='';
+if(D==='A'){
+ h=`<div class="bol"></div>
+ <svg class="ab" style="left:20px;top:170px" width="1200" height="640" viewBox="0 0 1200 640">${['#ff4d6d','#ff9f1c','#ffd60a','#5ec430','#2f80ff','#7b4dff'].map((c,i)=>`<path d="M ${70+i*42} 640 A ${530-i*42} ${530-i*42} 0 0 1 ${1130-i*42} 640" fill="none" stroke="${c}" stroke-width="44"/>`).join('')}</svg>
+ <div class="nuv"></div>
+ <img class="ab" src="../docs/logo-sei.png" style="left:50%;top:36px;width:300px;transform:translateX(-50%);filter:drop-shadow(0 8px 10px rgba(0,40,110,.25))">
+ <span class="e" style="left:60px;top:40px;font-size:150px">🌞</span>
+ <span class="e" style="right:70px;top:60px;font-size:110px;transform:rotate(15deg)">✏️</span>
+ <div class="ab" style="top:270px;left:0">${linha('Caderno de',118)}</div>
+ <div class="ab" style="top:400px;left:0">${arco('Atividades',200,18)}</div>
+ <div class="grama"></div><div class="grama2"></div>
+ <div class="foto">${conteudo('linear-gradient(#bfe6ff,#f2faff)',0,848,519)}<div class="leg">${FOTO?'Nossa turma 💙':'Este caderno é de: ____________'}</div></div>
+ <div class="fita" style="left:150px;top:690px;transform:rotate(-38deg)"></div><div class="fita" style="left:920px;top:650px;transform:rotate(32deg);background:rgba(255,77,109,.8)"></div>
+ <div class="selo" style="left:44%;top:1395px;transform:translateX(-50%);width:auto;height:auto;border-radius:90px;padding:18px 70px;background:linear-gradient(#2f80ff,#0b2a8a);box-shadow:0 12px 0 #061a5c,0 0 0 10px #fff,0 0 0 18px #ffd60a"><b style="font:700 ${TK(120)}px/1 F;white-space:nowrap">${T}</b></div>
+ <span class="e" style="left:70px;top:1440px;font-size:120px">🌼</span><span class="e" style="left:200px;top:1520px;font-size:90px">🌷</span><span class="e" style="right:80px;top:1430px;font-size:130px">🦋</span><span class="e" style="right:230px;top:1530px;font-size:90px">🌻</span>
+ ${FOTO?`<div class="ab" style="right:14px;top:1250px">${cena(250)}</div>`:''}
+ <div class="ab" style="left:0;right:240px;top:1605px;text-align:center;font:700 46px F;color:#fff;text-shadow:0 4px 0 #2d7a19">Aprender também é uma aventura!</div>
+ <div class="rod" style="color:#eaffdf">Sistema de Ensino Incentivo • São Miguel do Guamá – PA • ${ANO}</div>`;
+}
+if(D==='B'){
+ const ic=['✏️','⭐','📏','🎨','✂️','📚','🔤','🔢','🖍️','🌈'];
+ h=`<svg class="doo" width="1240" height="1754">${Array.from({length:60},(_,i)=>{const x=(i*197)%1240,y=(i*263)%1754;return `<text x="${x}" y="${y}" font-family="F" font-weight="700" font-size="${40+(i%3)*14}" fill="#fff" transform="rotate(${(i*37)%60-30} ${x} ${y})">${['ABC','123','★','✎','♥','☺','A','B','C','1','2','3'][i%12]}</text>`}).join('')}</svg>
+ <div class="papel">
+  <div class="ab" style="left:150px;right:30px;top:40px;display:flex;align-items:center;gap:20px"><img src="../docs/logo-sei.png" style="width:250px"><div style="flex:1;text-align:right;font:700 36px B;color:#8a97b1">Educação Infantil<br><span style="color:#0b2a8a;font-size:44px">Ano letivo ${ANO}</span></div></div>
+ </div>
+ <div class="esp">${'<i></i>'.repeat(14)}</div>
+ <div class="ab" style="left:120px;right:60px;top:300px">${linha('Caderno de',112,'#0b2a8a','#fffdf6',10)}</div>
+ <div class="ab" style="left:110px;top:420px;width:1070px;overflow:hidden">${arco('Atividades',190,16).replace('width="1240"','width="1070"').replace('viewBox="0 0 1240','viewBox="85 0 1070')}</div>
+ <div class="foto">${conteudo('linear-gradient(#dff0ff,#fff)',0,808,495)}</div>
+ <svg class="ab" style="left:110px;top:1385px" width="900" height="200" viewBox="0 0 1000 200"><defs><linearGradient id="lp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset=".5" stop-color="#ffb300"/><stop offset="1" stop-color="#f29100"/></linearGradient></defs>
+  <rect x="120" y="40" width="760" height="120" fill="url(#lp)"/><rect x="120" y="40" width="760" height="120" fill="none" stroke="#0b2a8a" stroke-width="8"/>
+  <path d="M880 40 L990 100 L880 160 Z" fill="#f7d7a8" stroke="#0b2a8a" stroke-width="8" stroke-linejoin="round"/><path d="M955 82 L990 100 L955 118 Z" fill="#0b2a8a"/>
+  <rect x="30" y="40" width="90" height="120" rx="20" fill="#ff8fa3" stroke="#0b2a8a" stroke-width="8"/><rect x="110" y="34" width="26" height="132" fill="#c9d3e6" stroke="#0b2a8a" stroke-width="8"/>
+  <text x="500" y="135" font-family="F" font-weight="700" font-size="${TK(100)}" fill="#0b2a8a" text-anchor="middle">${T}</text></svg>
+ ${FOTO?`<div class="ab" style="right:50px;top:1320px">${cena(205)}</div>`:''}
+ <div class="ab" style="left:200px;top:1590px;width:720px">${FOTO?`<div style="font:700 40px F;color:#0b2a8a;white-space:nowrap">Aprender também é uma aventura! 🚀</div>`:ident}</div>
+ <div class="rod" style="color:#9fb6ea;bottom:14px">Sistema de Ensino Incentivo • São Miguel do Guamá – PA</div>`;
+}
+if(D==='C'){
+ h=`<div class="raios"></div>
+ <img class="ab" src="../docs/logo-sei.png" style="left:50%;top:40px;width:310px;transform:translateX(-50%);filter:drop-shadow(0 8px 10px rgba(140,80,0,.3))">
+ <span class="e" style="left:50px;top:60px;font-size:120px">🎨</span><span class="e" style="right:60px;top:50px;font-size:120px">🖍️</span>
+ <div class="ab" style="top:280px;left:0">${linha('Caderno de',118,'#0b2a8a','#fff',24)}</div>
+ <div class="ab" style="top:405px;left:0">${arco('Atividades',200,18)}</div>
+ ${FOTO?`<div class="fotoOv"><div style="position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden">${fotoTag()}</div></div>`:`<div class="foto">`}${FOTO?'':''}${FOTO?``:`<div class="img" style="background:radial-gradient(#fff,#d9f1ff);position:relative">${cheiaHTML(850,521,'Oba! Hora de aprender!')}</div></div>`}
+ ${[[40,640,'⭐',80],[1110,650,'🌟',80],[40,1240,'🦋',100],[1090,1250,'🌈',110]].map(([x,y,c,s])=>`<span class="e" style="left:${x}px;top:${y}px;font-size:${s}px">${c}</span>`).join('')}
+ <svg class="onda" viewBox="0 0 1240 430" preserveAspectRatio="none" width="1240"><path d="M0 120 C 250 20, 450 200, 640 110 S 1000 30, 1240 120 L1240 430 L0 430 Z" fill="#ff7a00"/><path d="M0 170 C 250 70, 450 250, 640 160 S 1000 80, 1240 170 L1240 430 L0 430 Z" fill="#0346b4"/></svg>
+ <div class="ab" style="left:0;right:0;top:1440px;text-align:center;z-index:5"><span style="display:inline-block;background:#fff;border-radius:80px;padding:6px 64px;font:700 ${TK(112)}px/1.15 F;color:#0b2a8a;box-shadow:0 10px 0 #ffb300">${T}</span></div>
+ <div class="ab" style="left:0;right:0;top:1615px;text-align:center;font:700 48px F;color:#fff;z-index:5">${FOTO?'Aprender também é uma aventura!':'Nome: _______________________'}</div>
+ ${FOTO?`<div class="ab" style="left:14px;top:1300px;z-index:5">${cena(210,'')}</div>`:''}
+ <div class="rod" style="color:#cfe3ff;z-index:5">Sistema de Ensino Incentivo • São Miguel do Guamá – PA • ${ANO}</div>`;
+}
+pg.innerHTML=h; trocar3D();
+const pronto=()=>Promise.all([document.fonts.ready,...[...document.images].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r}))]);
+pronto().then(()=>{document.body.dataset.pronto='1'; try{parent.postMessage({capaPronta:1},'*')}catch(e){} if(q.get('imprimir')==='1')setTimeout(()=>print(),400);});
+</script></body></html>
